@@ -111,7 +111,8 @@ Simple settings at the top:
 - SOUND: turn all sound on or off.
 - VIBRATE: phone vibration when you take damage.
 - SHAKE: screen shake on big hits. Off by default.
-- DAMAGE NUMBERS: the red "-10" number when you get hurt.
+- DAMAGE NUMBERS: the "-N" numbers that show next to toilets you hit, and
+  the red "-10" when you get hurt.
 
 Advanced settings at the bottom:
 
@@ -120,6 +121,9 @@ Advanced settings at the bottom:
 - ZOOM: FAR, NORMAL or CLOSE game view.
 - DRAG SIZE: how far you drag for full move speed. Default is 40 px.
 - DIFFICULTY: EASY, NORMAL or HARD enemy HP and damage.
+- EPILEPTIC MODE: turns off flashing effects: the white hit flash on toilets,
+  the blink of an exploding toilet, and your blink while shielded. Off by
+  default.
 - AUTO-AIM: NEAREST, WEAKEST (lowest HP) or BOSS for what your weapons shoot.
 - FLOATING TEXT: wave, boss and ultimate messages above the player.
 - GROUND GRID: the tile grid on the floor.

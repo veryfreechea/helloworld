@@ -535,6 +535,7 @@
     dmgText: true,    // red "-10" damage numbers
     effects: 2,       // 0 off, 1 low, 2 full
     floatText: true,  // wave, boss and ultimate messages
+    epileptic: false, // reduces flashing effects
     grid: true,
     zoom: 1,          // 0.82 far, 1 normal, 1.25 close
     joySize: 40,      // drag distance in px for full speed
@@ -846,7 +847,7 @@
   // ---- State ----
   var state = "attract"; // attract | playing | levelup | gameover
   var player = null;
-  var enemies = [], bullets = [], orbs = [], floaters = [];
+  var enemies = [], bullets = [], orbs = [], floaters = [], dmgNums = [];
   var booms = [], bombs = [], bolts = [], ebullets = [], parts = [], fx = [], turrets = [], pools = [];
   var cam = { x: 0, y: 0 };
   var time = 0, kills = 0, best = 0;
@@ -972,6 +973,7 @@
     { type: "choice", key: "zoom", label: "ZOOM", opts: [["FAR", 0.82], ["NORMAL", 1], ["CLOSE", 1.25]] },
     { type: "range", key: "joySize", label: "DRAG SIZE", min: 24, max: 90, step: 2, fmt: function (v) { return v + " PX"; } },
     { type: "choice", key: "difficulty", label: "DIFFICULTY", opts: [["EASY", 0], ["NORMAL", 1], ["HARD", 2]] },
+    { type: "toggle", key: "epileptic", label: "EPILEPTIC MODE" },
     { type: "choice", key: "aim", label: "AUTO-AIM", opts: [["NEAREST", 0], ["WEAKEST", 1], ["BOSS", 2]] },
     { type: "toggle", key: "floatText", label: "FLOATING TEXT" },
     { type: "toggle", key: "grid", label: "GROUND GRID" },
@@ -1321,6 +1323,7 @@
     bullets = [];
     orbs = [];
     floaters = [];
+    dmgNums = [];
     booms = [];
     bombs = [];
     bolts = [];
@@ -1805,6 +1808,39 @@
     floaters.push({ x: x, y: ny, text: text, color: color, life: life, big: big });
   }
 
+  // Damage numbers pop up next to the toilet that was hit. Fast repeat hits on
+  // the same toilet add up into one number for a moment.
+  var MAX_DMGNUM = 24;
+  function addDmgNum(e, dmg) {
+    var amt = Math.max(1, Math.round(dmg));
+    for (var i = 0; i < dmgNums.length; i++) {
+      var n = dmgNums[i];
+      if (n.e === e) {
+        n.amt += amt;
+        n.life = 0.75;
+        n.text = "-" + n.amt;
+        return;
+      }
+    }
+    while (dmgNums.length >= MAX_DMGNUM) dmgNums.shift();
+    var nx = e.x + 2;
+    var ny = e.y - (e.r || 10) - 10;
+    for (var k = 0; k < dmgNums.length; k++) {
+      var o = dmgNums[k];
+      if (Math.abs(o.x - nx) < 20) ny = Math.min(ny, o.y - 10);
+    }
+    dmgNums.push({ e: e, x: nx, y: ny, amt: amt, text: "-" + amt, life: 0.75 });
+  }
+
+  function updateDmgNums(dt) {
+    for (var i = dmgNums.length - 1; i >= 0; i--) {
+      var n = dmgNums[i];
+      n.life -= dt;
+      n.y -= 14 * dt;
+      if (n.life <= 0) dmgNums.splice(i, 1);
+    }
+  }
+
   // AUTO-AIM setting: 0 = nearest, 1 = weakest (lowest HP), 2 = boss first.
   function nearestEnemy(x, y, maxDist) {
     var bestRange = maxDist * maxDist;
@@ -1879,6 +1915,7 @@
     }
     e.hp -= dmg;
     e.flash = 0.08;
+    if (settings.dmgText) addDmgNum(e, dmg);
     var l = Math.sqrt(vx * vx + vy * vy) || 1;
     var push = (kb || 2.5) * (e.type === "boss" ? 0.15 : 1);
     e.x = clamp(e.x + vx / l * push, WALL + 10, WORLD - WALL - 10);
@@ -2022,6 +2059,7 @@
     updateBolts(dt);
     updateFx(dt);
     updateFloaters(dt);
+    updateDmgNums(dt);
   }
 
   function updateEnemies(dt) {
@@ -2617,8 +2655,11 @@
       var row = rows[r];
       for (var i = 0; i < w; i++) {
         var ch = row[flip ? w - 1 - i : i];
-        var col = flash ? (ch === "k" ? "#94a3b8" : "#ffffff") : pal[ch];
+        var col = pal[ch];
+        // Only real sprite pixels flash. Empty cells stay empty, so the hitbox
+        // box around the toilet never flashes.
         if (!col) continue;
+        if (flash) col = (ch === "k" ? "#94a3b8" : "#ffffff");
         c.fillStyle = col;
         c.fillRect(px + i * cell, py + r * cell, sz, sz);
       }
@@ -3015,7 +3056,8 @@
       var en = enemies[i];
       if (en.x < ox - 60 || en.x > ox + VIEW_W + 60 || en.y < oy - 60 || en.y > oy + VIEW_H + 60) continue;
       var rows = enemyRows(en);
-      var flash = en.flash > 0 || (en.type === "exploder" && en.fuse > 0 && Math.floor(animTime * 20) % 2 === 0);
+      var blink = en.type === "exploder" && en.fuse > 0 && Math.floor(animTime * 20) % 2 === 0;
+      var flash = !settings.epileptic && (en.flash > 0 || blink);
       drawShadow(ctx, en.x, en.y + en.cell * 6, en.cell * 5.5, en.cell * 2);
       drawSprite(ctx, rows, enemyPal(en), en.x, en.y, false, en.cell, flash);
       if (en.type === "exploder" && en.fuse > 0) {
@@ -3106,9 +3148,9 @@
       }
     }
 
-    // Player: Cameraman.
+    // Player: Cameraman. Epileptic mode keeps him steady instead of blinking.
     drawShadow(ctx, player.x, player.y + 12, 10, 4);
-    if (!(player.invuln > 0 && Math.floor(animTime * 16) % 2 === 0)) {
+    if (settings.epileptic || !(player.invuln > 0 && Math.floor(animTime * 16) % 2 === 0)) {
       drawSprite(ctx, CAM_ROWS, CAM_PAL, player.x, player.y, player.face, 2, false);
     }
 
@@ -3174,6 +3216,24 @@
         ctx.font = fl.big ? "bold 12px 'Silkscreen', monospace" : "bold 8px 'Silkscreen', monospace";
         ctx.fillStyle = fl.color;
         ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y));
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Damage numbers next to the toilets that were hit
+    if (dmgNums.length > 0) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 9px 'Silkscreen', monospace";
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#05060f";
+      for (i = 0; i < dmgNums.length; i++) {
+        var dn = dmgNums[i];
+        ctx.globalAlpha = Math.min(1, dn.life / 0.3);
+        var dtx = Math.round(dn.x), dty = Math.round(dn.y);
+        ctx.strokeText(dn.text, dtx, dty);
+        ctx.fillStyle = "#fb923c";
+        ctx.fillText(dn.text, dtx, dty);
       }
       ctx.globalAlpha = 1;
     }
