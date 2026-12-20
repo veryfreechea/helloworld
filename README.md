@@ -1,4 +1,4 @@
-# 🚽 Skibidi Survivor
+# 📷 Lensfire
 
 A small pixel-art survival game in the style of Survivor.io, with Skibidi Toilet
 characters. It is one HTML file with no build step and no libraries. The pixel

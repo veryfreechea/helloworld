@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Skibidi Survivor">
-<title>Skibidi Survivor</title>
+<meta name="apple-mobile-web-app-title" content="Lensfire">
+<title>Lensfire</title>
 <style>
   /* Pixel fonts (SIL Open Font License): Press Start 2P by CodeMan38, Silkscreen by Jason Kottke. */
   @font-face {
@@ -490,7 +490,7 @@
     </div>
   </div>
   <div id="overlay">
-    <div class="ov-title" id="ovTitle">SKIBIDI SURVIVOR</div>
+    <div class="ov-title" id="ovTitle">LENSFIRE</div>
     <div class="ov-sub" id="ovSub"></div>
     <div id="ovChoices"></div>
   </div>
@@ -524,9 +524,14 @@
   var MAX_LVL = 5;
   var OVER_LVL = 8;
   var TAU = Math.PI * 2;
-  var BEST_KEY = "skibidi_survivor_best";
-  var MUTE_KEY = "skibidi_survivor_muted";
-  var SETTINGS_KEY = "skibidi_survivor_settings";
+  var BEST_KEY = "lensfire_best";
+  var MUTE_KEY = "lensfire_muted";
+  var SETTINGS_KEY = "lensfire_settings";
+  // Old keys from before the rename. They are read once so saved best times and
+  // settings carry over.
+  var OLD_BEST_KEY = "skibidi_survivor_best";
+  var OLD_MUTE_KEY = "skibidi_survivor_muted";
+  var OLD_SETTINGS_KEY = "skibidi_survivor_settings";
   var DEFAULT_SETTINGS = {
     sound: true,
     volume: 70,
@@ -887,7 +892,7 @@
   var joy = null;
 
   try {
-    best = parseFloat(window.localStorage.getItem(BEST_KEY) || "0") || 0;
+    best = parseFloat(window.localStorage.getItem(BEST_KEY) || window.localStorage.getItem(OLD_BEST_KEY) || "0") || 0;
   } catch (e) {
     best = 0;
   }
@@ -1011,13 +1016,13 @@
     var k;
     for (k in DEFAULT_SETTINGS) settings[k] = DEFAULT_SETTINGS[k];
     try {
-      var raw = window.localStorage.getItem(SETTINGS_KEY);
+      var raw = window.localStorage.getItem(SETTINGS_KEY) || window.localStorage.getItem(OLD_SETTINGS_KEY);
       if (raw) {
         var o = JSON.parse(raw);
         for (k in DEFAULT_SETTINGS) {
           if (o && typeof o[k] === typeof DEFAULT_SETTINGS[k]) settings[k] = o[k];
         }
-      } else if (window.localStorage.getItem(MUTE_KEY) === "1") {
+      } else if (window.localStorage.getItem(MUTE_KEY) === "1" || window.localStorage.getItem(OLD_MUTE_KEY) === "1") {
         settings.sound = false;
       }
     } catch (e) { /* keep defaults */ }
@@ -1314,7 +1319,7 @@
     resetRun();
     showOverlay("", "", false, false);
     ovTitle.className = "ov-title title-card";
-    ovTitle.innerHTML = "<span class='tc-line tc-a'>SKIBIDI</span><span class='tc-line tc-b'>SURVIVOR</span>";
+    ovTitle.innerHTML = "<span class='tc-line'><span class='tc-a'>LENS</span><span class='tc-b'>FIRE</span></span>";
     ovSub.innerHTML = "<span class='tc-start'>TAP TO START</span>";
     updateHud();
   }

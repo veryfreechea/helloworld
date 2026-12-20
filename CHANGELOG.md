@@ -4,7 +4,8 @@ This file lists every change made to the project, from the first commit to the
 latest. Entries are in order, oldest first. Each entry shows the commit and
 what was asked for and what was added.
 
-The game is **Skibidi Survivor**: a single-file pixel-art survival game in the
+The game is now **Lensfire**. It was called **Skibidi Survivor** until the
+rename in entry 23. It is a single-file pixel-art survival game in the
 style of Survivor.io, with Skibidi Toilet characters. The game lives in
 `index.html`. It is a fan game; Skibidi Toilet is a series by DaFuq!?Boom!.
 
@@ -244,6 +245,19 @@ Added:
   from the repo. The game no longer uses them because all three fonts are
   embedded inside `index.html`.
 - Updated the README and this changelog to match.
+
+## 23. Renamed the game to Lensfire
+
+- Renamed **Skibidi Survivor** to **Lensfire** everywhere in the game and repo:
+  browser tab title, iPhone home screen name, default title text, README
+  heading and this changelog.
+- New start screen title card: one line reading **LENS** (pink) + **FIRE**
+  (yellow) in the pixel title font, still with a blinking "TAP TO START".
+- Renamed the saved data keys to `lensfire_best`, `lensfire_settings` and
+  `lensfire_muted`. The game reads the old `skibidi_survivor_*` keys once as a
+  fallback, so your saved best time and settings carry over.
+- The Skibidi Toilet names inside the game (toilets, weapons, lore text) stay
+  the same, because those are the characters of the fan game.
 
 ---
 
