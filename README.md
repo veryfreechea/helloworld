@@ -2,13 +2,14 @@
 
 A small pixel-art survival game in the style of Survivor.io, with Skibidi Toilet
 characters. It is one self-contained HTML file with no dependencies and no build
-step.
+step. It is a fan game. Skibidi Toilet is a series by DaFuq!?Boom!.
 
 ### Play
 
 Open `index.html` in a browser. That is all.
 
-- You are a Cameraman in a closed arena. Skibidi Toilets come in waves.
+- You are a Cameraman of The Alliance in a closed arena. Skibidi Toilets come
+  in waves. The Alliance is the Cameramen, the Speakermen and the TV Men.
 - You shoot at the nearest toilet by yourself. Just move to dodge and kite them.
 - Each wave has a set number of toilets. Clear the whole wave to start the next
   one. The HUD shows the wave number and how many enemies are left.
@@ -23,7 +24,8 @@ Open `index.html` in a browser. That is all.
 
 ### Weapons and ultimates
 
-You start with the Plunger Pistol. You can hold up to 6 weapons at once. Every
+The weapons come from The Alliance in the series. You start with the Camera
+Blaster (a Cameraman camera shot). You can hold up to 6 weapons at once. Every
 weapon has 5 normal levels.
 
 You start with **1 ultimate slot**. When a weapon reaches level 5 and you have
@@ -31,45 +33,53 @@ a free slot, its next card is an ULTIMATE. That card changes the weapon into a
 much stronger form. When all slots are full, other weapons at level 5 get
 OVERCLOCK cards instead, which raise them to level 6, 7 and 8.
 
-You gain **1 extra ultimate slot at level 8, 16, 24** and so on. On that level
-up, a special screen asks you to pick:
+**Extra ultimate slots are hard to get.** The first ultimate starts a timer.
+You gain **1 extra ultimate slot 9 levels after you get an ultimate** (and 9
+levels after each extra slot after that). On that level up, a special screen
+asks you to pick:
 
 - CONVERT an overclocked weapon into its ultimate form, or
 - SKIP. The slot stays free. Then you pick a normal card, and any level 5
   weapon can become ultimate as usual. An overclocked weapon can be converted
   on a later slot level.
 
-| Weapon | Ultimate | What it does |
-| --- | --- | --- |
-| Plunger Pistol | Hyper Plunger | 3 homing rail bolts that pierce every enemy |
-| Scatter Plunger | Mega Blaster | Huge piercing pellet blast |
-| Toilet Beam | Death Ray | Wide laser that hits every enemy in a line |
-| Plunger Orbit | Plunger Vortex | Giant ring of 8 spinning plungers |
-| Boomerang Plunger | Plunger Cyclone | Twin giant cyclones that fly out and back |
-| Toilet Bomb | Toilet Nuke | Massive nuke explosion |
-| Tesla Flush | Toilet Storm | Lightning chain that stuns |
-| Gas Flame | Inferno | Wide burning cone |
-| Lens Flash | Supernova | Huge blast around you, plus stun |
-| CCTV Turret | CCTV Network | Twin rapid-fire turrets that stay in place |
-| Toxic Flush | Acid Flood | Giant lasting acid pool |
-| Frost Flush | Absolute Zero | Huge ice ring with a long freeze |
+| Weapon | Ultimate | What it does | Lore |
+| --- | --- | --- | --- |
+| Camera Blaster | Titan Railgun | 3 homing rail bolts that pierce every enemy | Cameraman camera shots. The railgun is Titan Cameraman's weapon |
+| Knife Launcher | Spear Launcher | Huge blast of energized plasma spears | Titan Speakerman launches knives and spears |
+| Camera Laser | Disintegrator Beam | Wide laser that hits every enemy in a line | Camera lens laser. The disintegrator beam is Titan TV Man's |
+| Plunger Orbit | Spiked Plunger Vortex | Giant ring of 8 spinning plungers | Plungerman's plungers and his spiked plunger |
+| Plunger Boomerang | Spiked Plunger Cyclone | Twin giant cyclones that fly out and back | Plungerman throws his plungers |
+| Rocket Launcher | Core Meltdown | Massive core blast | Cameramen use rocket launchers. The Titans run on energy cores |
+| Soundwave Blaster | Titan Sonic Boom | Sound chain that stuns | Speakerman soundwave attacks |
+| Core Flame | Titan Inferno | Wide burning cone of blue core flame | Titan Cameraman's blue core flame |
+| Camera Flash | Death Screen | Huge blast around you, plus stun | Camera flashlights. The death screen is Titan TV Man's |
+| Shoulder CCTV | Twin Shoulder Cannons | CCTVs orbit you and shoot for you | Titan Cameraman's twin shoulder CCTVs and shoulder cannons |
+| Acid Sprayer | Acid Flood | Giant lasting acid pool | Titan Cameraman's Acid Sprayer |
+| TV Static | Hypnosis Screen | Huge ring that slows enemies for a long time | TV Men screens, and Titan TV Man's hypnosis screen |
 
 ### Passive upgrades
 
-Damage, attack speed, move speed, pickup range, max HP, crit chance, crit
-damage, bonus XP, health regen, damage reduction, a bigger damage boost at a
-cost of max HP, a heal, and a Spare Heart that saves you from death once.
+Alliance gear and upgrades: Core Overcharge (damage), Quick Servos (attack
+speed), Jetpack Boost (move speed), Magnetic Pull (pickup range), Metal Plates
+(max HP), Circular Lens (crit chance), Footage Recording (bonus XP), Repair
+Crew (health regen), Backup Unit (saves you from death once), Core Armor
+(damage reduction), Focused Laser (crit damage), Core Overload (more damage,
+less max HP) and Field Repair (heal).
 
 ### Enemies
 
-- Basic Toilet: the normal one.
-- Fast Toilet: small, green, and quick.
-- Splitter Toilet: purple. Splits into 2 mini toilets when it dies.
-- Spitter Toilet: orange. Keeps its distance and spits at you.
-- Boom Toilet: yellow. Blinks, then explodes near you.
-- Tank Toilet: grey and armoured, with red eyes. Slow and tough.
-- G-Man Toilet: the boss, on every 5th wave. A boss wave has fewer normal
-  toilets. G-Man 2.0 and Super G-Man add bullet rings and helpers.
+- Normal Skibidi Toilet: the basic infantry of the toilet army. White, with a
+  red flush handle.
+- Fast Skibidi Toilet: small, green, and quick, like the fast rocket toilets.
+- Large Skibidi Toilet: grey and armoured, with red eyes. Slow and tough.
+- Chief Scientist Toilet: purple. The toilet inventor. Splits into 2 Parasitic
+  Skibidi Toilets when it dies.
+- Parasitic Skibidi Toilet: tiny purple toilets made by the Chief Scientist.
+- Astro Trooper: orange Astro Toilet. Keeps its distance and fires plasma.
+- Overloaded Core Toilet: yellow. Its core blows up near you.
+- G-Toilet: the boss, on every 5th wave. A boss wave has fewer normal toilets.
+  G-Toilet 2.0 fires bullet rings. G-Toilet 3.0 also calls Parasitic Toilets.
 
 ### Controls
 

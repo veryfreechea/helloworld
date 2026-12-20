@@ -291,7 +291,7 @@
   var WORLD = 1440, WALL = 24;
   var MAX_ENEMIES = 80;
   var WAVE_BOSS_EVERY = 5;
-  var ULT_SLOT_EVERY = 8;
+  var ULT_SLOT_EVERY = 9;
   var MAX_WEAPONS = 6;
   var MAX_LVL = 5;
   var OVER_LVL = 8;
@@ -346,7 +346,7 @@
     "..wwggggggww.."
   ];
 
-  // G-Man Toilet: the boss. Suit, black hair, sunglasses, evil grin.
+  // G-Toilet: the boss. Suit, black hair, sunglasses, evil grin.
   var GMAN_ROWS = [
     ".kkkkkkkkkkkk.",
     ".kttttttttttk.",
@@ -381,37 +381,37 @@
     return e.type === "boss" ? ENEMY_PAL["boss" + e.tier] : ENEMY_PAL[e.type];
   }
 
-  // ---- Weapons: 8 weapons, each with 5 levels and an ultimate form ----
+  // ---- Weapons: 12 Alliance weapons, each with 5 levels and an ultimate form ----
   var WEAPONS = {
-    pistol:  { name: "PLUNGER PISTOL", ult: "HYPER PLUNGER", tag: "Rapid piercing shots at the nearest enemy", ultTag: "3 homing rail bolts. Pierces EVERYTHING.", up: "+damage, +2 pierce, faster" },
-    shotgun: { name: "SCATTER PLUNGER", ult: "MEGA BLASTER", tag: "Wide spray of pellets", ultTag: "Huge piercing blast", up: "+1 pellet, +damage, +pierce" },
-    beam:    { name: "TOILET BEAM", ult: "DEATH RAY", tag: "Laser that pierces all enemies in a line", ultTag: "Wide burning ray of doom", up: "+damage, +range, +width" },
-    orbit:   { name: "PLUNGER ORBIT", ult: "PLUNGER VORTEX", tag: "Spinning plungers around you", ultTag: "Giant ring of spinning death", up: "+1 orbiter, +damage, +radius" },
-    boomer:  { name: "BOOMERANG PLUNGER", ult: "PLUNGER CYCLONE", tag: "Flies out, hits all, comes back", ultTag: "Twin giant cyclones", up: "+damage, +size, faster" },
-    bomb:    { name: "TOILET BOMB", ult: "TOILET NUKE", tag: "Lobbed bomb. Big explosion.", ultTag: "Massive nuke blast", up: "+damage, +blast size, faster" },
-    tesla:   { name: "TESLA FLUSH", ult: "TOILET STORM", tag: "Lightning that chains between enemies", ultTag: "Mega chain + stun", up: "+2 chains, +damage, faster" },
-    flame:   { name: "GAS FLAME", ult: "INFERNO", tag: "Burning cone of fire", ultTag: "Wide inferno cone", up: "+damage, +range, +width" },
-    flash:   { name: "LENS FLASH", ult: "SUPERNOVA", tag: "Light burst hits everything around you", ultTag: "Huge blast + stun", up: "+damage, +radius, faster" },
-    turret:  { name: "CCTV TURRET", ult: "CCTV NETWORK", tag: "Drops a turret that shoots for you", ultTag: "Twin rapid-fire turrets", up: "+damage, +time, faster" },
-    acid:    { name: "TOXIC FLUSH", ult: "ACID FLOOD", tag: "Poison puddle burns enemies over time", ultTag: "Giant lasting acid pool", up: "+damage, +size, faster" },
-    frost:   { name: "FROST FLUSH", ult: "ABSOLUTE ZERO", tag: "Ice ring that slows nearby enemies", ultTag: "Huge ring, long freeze", up: "+damage, +radius, faster" }
+    pistol:  { name: "CAMERA BLASTER", ult: "TITAN RAILGUN", tag: "Cameraman camera shots that pierce enemies", ultTag: "3 homing rail bolts. Pierces EVERYTHING.", up: "+damage, +2 pierce, faster" },
+    shotgun: { name: "KNIFE LAUNCHER", ult: "SPEAR LAUNCHER", tag: "Speakerman throws a wide spray of knives", ultTag: "Huge blast of energized plasma spears", up: "+1 knife, +damage, +pierce" },
+    beam:    { name: "CAMERA LASER", ult: "DISINTEGRATOR BEAM", tag: "Cameraman lens laser pierces all enemies in a line", ultTag: "Wide disintegrating ray of the Titan TV Man", up: "+damage, +range, +width" },
+    orbit:   { name: "PLUNGER ORBIT", ult: "SPIKED PLUNGER VORTEX", tag: "Plungerman's plungers spin around you", ultTag: "Giant ring of spinning spiked plungers", up: "+1 plunger, +damage, +radius" },
+    boomer:  { name: "PLUNGER BOOMERANG", ult: "SPIKED PLUNGER CYCLONE", tag: "Thrown plunger flies out, hits all, comes back", ultTag: "Twin giant spiked plunger cyclones", up: "+damage, +size, faster" },
+    bomb:    { name: "ROCKET LAUNCHER", ult: "CORE MELTDOWN", tag: "Cameraman rocket. Big explosion.", ultTag: "Massive reactor core blast", up: "+damage, +blast size, faster" },
+    tesla:   { name: "SOUNDWAVE BLASTER", ult: "TITAN SONIC BOOM", tag: "Speakerman soundwave chains between enemies", ultTag: "Mega sound chain + stun", up: "+2 chains, +damage, faster" },
+    flame:   { name: "CORE FLAME", ult: "TITAN INFERNO", tag: "Titan Cameraman's blue core flame cone", ultTag: "Wide inferno cone", up: "+damage, +range, +width" },
+    flash:   { name: "CAMERA FLASH", ult: "DEATH SCREEN", tag: "Camera flash bursts around you", ultTag: "Huge TV death screen blast + stun", up: "+damage, +radius, faster" },
+    turret:  { name: "SHOULDER CCTV", ult: "TWIN SHOULDER CANNONS", tag: "A shoulder CCTV orbits you and shoots for you", ultTag: "Rapid-fire shoulder cannons orbit you", up: "+damage, +time, faster" },
+    acid:    { name: "ACID SPRAYER", ult: "ACID FLOOD", tag: "Acid puddle burns enemies over time", ultTag: "Giant lasting acid pool", up: "+damage, +size, faster" },
+    frost:   { name: "TV STATIC", ult: "HYPNOSIS SCREEN", tag: "TV static ring slows nearby enemies", ultTag: "Huge hypnosis ring, long freeze", up: "+damage, +radius, faster" }
   };
 
-  // ---- Passive upgrades ----
+  // ---- Passive upgrades: Alliance gear and upgrades ----
   var PASSIVES = {
-    dmg:    { name: "PAPER TALISMAN", desc: "+15% damage for all weapons", max: 8 },
-    rate:   { name: "TURBO FLUSH", desc: "+12% attack speed for all weapons", max: 6 },
-    speed:  { name: "SWIFT SNEAKERS", desc: "+12 move speed", max: 5 },
-    magnet: { name: "MAGNET ROLL", desc: "+40% orb pickup range", max: 4 },
-    maxhp:  { name: "HEAVY ARMOR", desc: "+25 max HP and heal 25", max: 5 },
-    crit:   { name: "CRIT LENS", desc: "+8% chance to deal double damage", max: 5 },
-    xp:     { name: "GOLDEN ROLL", desc: "+20% XP from orbs", max: 4 },
-    regen:  { name: "FIRST AID KIT", desc: "Heal 1 HP per second", max: 4 },
-    spare:  { name: "SPARE HEART", desc: "Cheat death once and heal to 60%", max: 1 },
-    armor:  { name: "IRON SKIN", desc: "-12% damage taken", max: 4 },
-    critdmg:{ name: "HEAVY CRIT", desc: "+30% crit damage", max: 4 },
-    glass:  { name: "GLASS CANNON", desc: "+20% damage, -8 max HP", max: 3 },
-    heal:   { name: "TOILET BREAK", desc: "Restore 40 HP", max: 99 }
+    dmg:    { name: "CORE OVERCHARGE", desc: "+15% damage for all weapons", max: 8 },
+    rate:   { name: "QUICK SERVOS", desc: "+12% attack speed for all weapons", max: 6 },
+    speed:  { name: "JETPACK BOOST", desc: "+12 move speed", max: 5 },
+    magnet: { name: "MAGNETIC PULL", desc: "+40% roll pickup range", max: 4 },
+    maxhp:  { name: "METAL PLATES", desc: "+25 max HP and heal 25", max: 5 },
+    crit:   { name: "CIRCULAR LENS", desc: "+8% chance to deal double damage", max: 5 },
+    xp:     { name: "FOOTAGE RECORDING", desc: "+20% XP from rolls", max: 4 },
+    regen:  { name: "REPAIR CREW", desc: "Heal 1 HP per second", max: 4 },
+    spare:  { name: "BACKUP UNIT", desc: "Cheat death once and heal to 60%", max: 1 },
+    armor:  { name: "CORE ARMOR", desc: "-12% damage taken", max: 4 },
+    critdmg:{ name: "FOCUSED LASER", desc: "+30% crit damage", max: 4 },
+    glass:  { name: "CORE OVERLOAD", desc: "+20% damage, -8 max HP", max: 3 },
+    heal:   { name: "FIELD REPAIR", desc: "Restore 40 HP", max: 99 }
   };
 
   // ---- DOM references ----
@@ -620,9 +620,9 @@
     resetRun();
     showOverlay(
       "SKIBIDI SURVIVOR",
-      "CLEAR WAVES OF TOILETS &middot; EACH WAVE IS BIGGER<br>" +
-      "12 WEAPONS &middot; EXTRA ULTIMATE SLOT EVERY 8 LEVELS<br>" +
-      "BOSS EVERY 5 WAVES &middot; YOU SHOOT BY YOURSELF &middot; JUST MOVE<br>" +
+      "THE ALLIANCE VS THE SKIBIDI TOILETS<br>" +
+      "CLEAR WAVES &middot; 12 ALLIANCE WEAPONS &middot; G-TOILET EVERY 5 WAVES<br>" +
+      "EXTRA ULTIMATE SLOT 9 LEVELS AFTER EACH ULTIMATE<br>" +
       "<span style='color:#fde047'>PRESS AN ARROW KEY OR TAP TO START</span>",
       false
     );
@@ -689,7 +689,7 @@
       invuln: 0,
       face: false,
       ultSlots: 1,
-      nextSlotLvl: ULT_SLOT_EVERY,
+      nextSlotLvl: 0,
       pas: {},
       weapons: [makeWeapon("pistol")]
     };
@@ -748,6 +748,8 @@
     var w = findWeapon(wid);
     if (!w) return;
     w.evolved = true;
+    // The first ultimate starts the clock for the next extra slot.
+    if (player.nextSlotLvl === 0) player.nextSlotLvl = player.level + ULT_SLOT_EVERY;
     addFloater("ULTIMATE: " + WEAPONS[wid].ult + "!", player.x, player.y - 30, "#fde047", true);
     fx.push({ x: player.x, y: player.y, r0: 8, r1: 90, life: 0.4, maxLife: 0.4, color: "#fde047", lw: 4 });
     burst(player.x, player.y, 18, "#fde047", 170, 3.5);
@@ -1180,7 +1182,7 @@
       gridCd: 3,
       dead: false
     });
-    var names = ["G-MAN TOILET!", "G-MAN 2.0!", "SUPER G-MAN!"];
+    var names = ["G-TOILET!", "G-TOILET 2.0!", "G-TOILET 3.0!"];
     addFloater(names[tier - 1], player.x, player.y - 30, "#f472b6", true);
     shake = Math.max(shake, 0.3);
     sfx("boss");
@@ -1533,7 +1535,7 @@
           player.xp -= xpNeed();
           player.level++;
           pendingLevels++;
-          if (player.level >= player.nextSlotLvl) {
+          while (player.nextSlotLvl > 0 && player.level >= player.nextSlotLvl) {
             player.ultSlots++;
             player.nextSlotLvl += ULT_SLOT_EVERY;
             pendingSlot = true;
@@ -1618,7 +1620,7 @@
           w.cd = Math.max(0.5, 0.95 - lv * 0.06) * (ev ? 0.75 : 1) * player.cdMul;
           base = Math.atan2(t.y - player.y, t.x - player.x);
           n = ev ? 11 : 4 + lv;
-          dmg = (6 + lv * 2) * (ev ? 2 : 1) * player.dmgMul;
+          dmg = (7 + lv * 2) * (ev ? 2 : 1) * player.dmgMul;
           pierce = 1 + Math.floor(lv / 2) + (ev ? 4 : 0);
           for (k = 0; k < n; k++) {
             a = base + (Math.random() - 0.5) * (ev ? 1.0 : 0.8);
@@ -1700,11 +1702,11 @@
           if (w.cd > 0) break;
           t = nearestEnemy(player.x, player.y, 260);
           if (!t) { w.cd = 0.1; break; }
-          w.cd = Math.max(1.1, 2.6 - lv * 0.22) * (ev ? 0.65 : 1) * player.cdMul;
+          w.cd = Math.max(1.0, 2.4 - lv * 0.22) * (ev ? 0.65 : 1) * player.cdMul;
           bombs.push({
             sx: player.x, sy: player.y, tx: t.x, ty: t.y,
-            t: 0, dur: 0.4, dmg: (24 + lv * 10) * (ev ? 2.4 : 1) * player.dmgMul,
-            rad: ev ? 95 : 38 + lv * 5, ev: ev
+            t: 0, dur: 0.4, dmg: (28 + lv * 12) * (ev ? 2.4 : 1) * player.dmgMul,
+            rad: ev ? 100 : 42 + lv * 5, ev: ev
           });
           sfx("lob");
           break;
@@ -1735,8 +1737,8 @@
           if (w.cd > 0) break;
           t = nearestEnemy(player.x, player.y, fr + 40);
           if (!t) { w.cd = 0.08; break; }
-          w.cd = Math.max(1.1, 2.8 - lv * 0.25) * (ev ? 0.65 : 1) * player.cdMul;
-          dmg = (14 + lv * 7) * (ev ? 2.3 : 1) * player.dmgMul;
+          w.cd = Math.max(0.9, 2.4 - lv * 0.24) * (ev ? 0.65 : 1) * player.cdMul;
+          dmg = (16 + lv * 8) * (ev ? 2.3 : 1) * player.dmgMul;
           fx.push({ x: player.x, y: player.y, r0: 8, r1: fr, life: 0.3, maxLife: 0.3, color: ev ? "#fde047" : "#e0f2fe", lw: 4 });
           for (k = 0; k < enemies.length; k++) {
             var fl2 = enemies[k];
@@ -1757,9 +1759,9 @@
           if (w.cd > 0) break;
           t = nearestEnemy(player.x, player.y, rr2 + 30);
           if (!t) { w.cd = 0.1; break; }
-          w.cd = Math.max(0.9, 2.4 - lv * 0.2) * (ev ? 0.6 : 1) * player.cdMul;
-          dmg = (6 + lv * 4) * (ev ? 2.2 : 1) * player.dmgMul;
-          var sl = ev ? 2.4 : 1.0 + lv * 0.1;
+          w.cd = Math.max(0.8, 2.2 - lv * 0.2) * (ev ? 0.6 : 1) * player.cdMul;
+          dmg = (8 + lv * 5) * (ev ? 2.2 : 1) * player.dmgMul;
+          var sl = ev ? 2.6 : 1.2 + lv * 0.15;
           fx.push({ x: player.x, y: player.y, r0: 8, r1: rr2, life: 0.35, maxLife: 0.35, color: "#a5f3fc", lw: 3 });
           for (k = 0; k < enemies.length; k++) {
             var fl3 = enemies[k];
@@ -1778,9 +1780,9 @@
           if (w.cd > 0) break;
           t = nearestEnemy(player.x, player.y, 240);
           if (!t) { w.cd = 0.15; break; }
-          w.cd = Math.max(2.5, 5.5 - lv * 0.5) * (ev ? 0.65 : 1) * player.cdMul;
+          w.cd = Math.max(1.8, 4.2 - lv * 0.45) * (ev ? 0.65 : 1) * player.cdMul;
           var maxT = ev ? 6 : 4;
-          var tlife = ev ? 9 : 4 + lv;
+          var tlife = ev ? 14 : 6 + lv;
           if (turrets.length >= maxT) turrets.shift();
           turrets.push({ x: player.x, y: player.y, life: tlife, maxLife: tlife, cd: 0.15, lvl: lv, ev: ev });
           sfx("pickup");
@@ -1790,10 +1792,10 @@
           if (w.cd > 0) break;
           t = nearestEnemy(player.x, player.y, 260);
           if (!t) { w.cd = 0.1; break; }
-          w.cd = Math.max(1.4, 3.0 - lv * 0.25) * (ev ? 0.65 : 1) * player.cdMul;
+          w.cd = Math.max(1.2, 2.8 - lv * 0.25) * (ev ? 0.65 : 1) * player.cdMul;
           var plife = ev ? 6 : 2.5 + lv * 0.2;
           if (pools.length >= 6) pools.shift();
-          pools.push({ x: t.x, y: t.y, r: ev ? 72 : 30 + lv * 4, life: plife, maxLife: plife, lvl: lv, ev: ev, tick: 0 });
+          pools.push({ x: t.x, y: t.y, r: ev ? 76 : 32 + lv * 4, life: plife, maxLife: plife, lvl: lv, ev: ev, tick: 0 });
           sfx("fizz");
           break;
         }
@@ -1823,21 +1825,26 @@
   }
 
   function tickTurrets(dt) {
-    for (var i = turrets.length - 1; i >= 0; i--) {
+    var n = turrets.length;
+    for (var i = n - 1; i >= 0; i--) {
       var tu = turrets[i];
       tu.life -= dt;
       if (tu.life <= 0) { turrets.splice(i, 1); continue; }
+      // Shoulder CCTV: orbit the player, so it stays in the fight.
+      var oa = animTime * 1.6 + i * (TAU / Math.max(1, n));
+      tu.x = player.x + Math.cos(oa) * 22;
+      tu.y = player.y - 6 + Math.sin(oa) * 16;
       if (tu.cd > 0) tu.cd -= dt;
       if (tu.cd > 0) continue;
-      var t = nearestEnemy(tu.x, tu.y, 280);
+      var t = nearestEnemy(tu.x, tu.y, 300);
       if (!t) { tu.cd = 0.08; continue; }
-      tu.cd = (tu.ev ? 0.16 : 0.3) * player.cdMul;
+      tu.cd = (tu.ev ? 0.12 : 0.24) * player.cdMul;
       var a = Math.atan2(t.y - tu.y, t.x - tu.x);
       bullets.push({
         x: tu.x + Math.cos(a) * 6, y: tu.y + Math.sin(a) * 6,
-        vx: Math.cos(a) * 430, vy: Math.sin(a) * 430,
-        life: 0.75, r: 3,
-        dmg: (7 + tu.lvl * 4) * (tu.ev ? 2.2 : 1) * player.dmgMul,
+        vx: Math.cos(a) * 440, vy: Math.sin(a) * 440,
+        life: 0.8, r: 3,
+        dmg: (9 + tu.lvl * 5) * (tu.ev ? 2.2 : 1) * player.dmgMul,
         pierce: 1 + Math.floor(tu.lvl / 2) + (tu.ev ? 2 : 0),
         hits: [], kind: "shot", homing: false, kb: 2
       });
@@ -1853,7 +1860,7 @@
       p.tick -= dt;
       if (p.tick > 0) continue;
       p.tick = 0.3;
-      var dmg = (4 + p.lvl * 2) * (p.ev ? 2 : 1) * player.dmgMul;
+      var dmg = (5 + p.lvl * 2.5) * (p.ev ? 2 : 1) * player.dmgMul;
       for (var j = 0; j < enemies.length; j++) {
         var e = enemies[j];
         if (e.dead) continue;
