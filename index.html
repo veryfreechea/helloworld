@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Skibidi Pac">
-<title>Skibidi Pac-Man</title>
+<meta name="apple-mobile-web-app-title" content="Skibidi Survivor">
+<title>Skibidi Survivor</title>
 <style>
   html, body { margin: 0; padding: 0; background: #05060f; overscroll-behavior: none; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -20,7 +20,7 @@
     align-items: flex-start;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: calc(16px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    padding: calc(14px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(20px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
     box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;
@@ -28,13 +28,13 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
-  #game { width: 100%; max-width: 480px; padding: 0 12px; box-sizing: border-box; }
+  #game { width: 100%; max-width: 420px; padding: 0 12px; box-sizing: border-box; }
   #title {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     text-align: center;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
-    letter-spacing: 4px;
+    letter-spacing: 3px;
     color: #f472b6;
     text-shadow: 0 0 14px rgba(244, 114, 182, .6);
   }
@@ -43,7 +43,7 @@
     justify-content: space-between;
     align-items: flex-end;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     font-size: 11px;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -56,12 +56,44 @@
     font-size: 14px;
     text-shadow: 0 0 8px rgba(253, 224, 71, .45);
   }
-  #lives { color: #f8fafc; font-size: 14px; letter-spacing: 2px; line-height: 1; }
+  #bars { margin-bottom: 8px; }
+  #hpBar {
+    position: relative;
+    height: 16px;
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  #hpFill { height: 100%; width: 100%; background: #22c55e; transition: width .12s linear; }
+  #hpText {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+  }
+  #xpBar {
+    height: 6px;
+    background: #1e293b;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #xpFill { height: 100%; width: 0%; background: #38bdf8; transition: width .1s linear; }
   #stageWrap {
     position: relative;
     border: 3px solid #3b82f6;
     box-shadow: 0 0 18px rgba(59, 130, 246, .45), inset 0 0 30px rgba(59, 130, 246, .15);
-    background: #05060f;
+    background: #060a16;
     line-height: 0;
     cursor: pointer;
     touch-action: none;
@@ -100,11 +132,13 @@
     justify-content: center;
     gap: 8px;
     text-align: center;
-    padding: 14px;
+    padding: 12px;
     box-sizing: border-box;
-    background: rgba(5, 6, 15, .74);
+    background: rgba(5, 6, 15, .76);
     pointer-events: none;
+    line-height: 1.3;
   }
+  #overlay.interactive { pointer-events: auto; background: rgba(5, 6, 15, .86); }
   #overlay.hidden { display: none; }
   .ov-title {
     font-size: 19px;
@@ -121,13 +155,39 @@
     max-width: 290px;
     line-height: 1.7;
   }
+  #ovChoices { display: none; flex-direction: column; gap: 6px; width: 100%; max-width: 250px; margin-top: 4px; }
+  #ovChoices.active { display: flex; }
+  #ovChoices button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid #3b82f6;
+    border-radius: 4px;
+    background: #0f1b3d;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-align: left;
+    line-height: 1.5;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #ovChoices button:active { background: #1d4ed8; border-color: #60a5fa; }
+  #ovChoices .cn { font-weight: 800; color: #fde047; font-size: 12px; width: 12px; flex: none; }
+  #ovChoices b { color: #fde047; }
   #pad {
     display: grid;
     grid-template-columns: repeat(3, 58px);
-    grid-template-rows: repeat(2, 44px);
+    grid-template-rows: repeat(2, 42px);
     gap: 6px;
     justify-content: center;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   #pad button {
     -webkit-appearance: none;
@@ -162,19 +222,24 @@
 </head>
 <body>
 <div id="game">
-  <h1 id="title">SKIBIDI PAC</h1>
+  <h1 id="title">SKIBIDI SURVIVOR</h1>
   <div id="hud">
-    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
-    <div class="stat"><span class="lbl">Round</span><span class="val" id="round">1</span></div>
-    <div class="stat"><span class="lbl">High</span><span class="val" id="high">0</span></div>
-    <div class="stat"><span class="lbl">Lives</span><span id="lives">&#128701;&#128701;&#128701;</span></div>
+    <div class="stat"><span class="lbl">Time</span><span class="val" id="time">0:00</span></div>
+    <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
+    <div class="stat"><span class="lbl">Kills</span><span class="val" id="kills">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span class="val" id="best">0:00</span></div>
+  </div>
+  <div id="bars">
+    <div id="hpBar"><div id="hpFill"></div><span id="hpText">HP 100/100</span></div>
+    <div id="xpBar"><div id="xpFill"></div></div>
   </div>
   <div id="stageWrap">
-    <canvas id="cv" width="304" height="320"></canvas>
+    <canvas id="cv" width="320" height="340"></canvas>
     <div id="scan"></div>
     <div id="overlay">
-      <div class="ov-title" id="ovTitle">SKIBIDI PAC</div>
+      <div class="ov-title" id="ovTitle">SKIBIDI SURVIVOR</div>
       <div class="ov-sub" id="ovSub"></div>
+      <div id="ovChoices"></div>
     </div>
   </div>
   <div id="pad">
@@ -183,52 +248,41 @@
     <button class="down" data-dir="down" aria-label="Down">&#9660;</button>
     <button class="right" data-dir="right" aria-label="Right">&#9654;</button>
   </div>
-  <div id="hint">Arrows / WASD &middot; P pause &middot; Swipe on mobile</div>
+  <div id="hint">WASD / Arrows / drag to move &middot; auto-fire &middot; P pause</div>
 </div>
 <script>
 (function () {
   "use strict";
 
-  // Maze legend: '#' wall, '.' toilet-paper roll, 'o' plunger (power pellet).
-  var MAZE = [
-    "###################",
-    "#........#........#",
-    "#.##.###.#.###.##.#",
-    "#o##.###.#.###.##o#",
-    "#.................#",
-    "#.##.#.#####.#.##.#",
-    "#....#...#...#....#",
-    "####.###.#.###.####",
-    "#......#...#......#",
-    "#.####.#.#.#.####.#",
-    "#....#.......#....#",
-    "####.#.#####.#.####",
-    "#........#........#",
-    "#.##.###.#.###.##.#",
-    "#o.#.....G.....#.o#",
-    "##.#.#.#####.#.#.##",
-    "#....#...#...#....#",
-    "#.######.#.######.#",
-    "#.................#",
-    "###################"
-  ];
+  // ---- Constants ----
+  var VIEW_W = 320, VIEW_H = 340;
+  var WORLD = 1440, WALL = 24;
+  var MAX_ENEMIES = 70;
+  var BEST_KEY = "skibidi_survivor_best";
 
-  var TILE = 16, COLS = 19, ROWS = 20;
-  var DIRS = [{ x: 0, y: -1 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }]; // up, left, down, right
-  var PLAYER_START = { x: 9, y: 10 };
-  var GHOST_HOMES = [{ x: 8, y: 14 }, { x: 9, y: 14 }, { x: 10, y: 14 }, { x: 11, y: 14 }];
-  var PLAYER_SPEED = 6.4; // tiles per second
-  var GHOST_TYPES = [
-    { color: "#3b82f6", speed: 5.0, eye: "cam",   corner: { x: 17, y: 1 } },
-    { color: "#ef4444", speed: 5.1, eye: "speak", corner: { x: 1, y: 1 } },
-    { color: "#a855f7", speed: 4.9, eye: "tv",    corner: { x: 17, y: 18 } },
-    { color: "#f97316", speed: 4.6, eye: "cam",   corner: { x: 1, y: 18 } }
-  ];
-  var BEST_KEY = "skibidi_pac_high";
+  var DEFS = {
+    basic: { hp: 18, speed: 34, r: 7, dmg: 8, xp: 1, cell: 2 },
+    fast:  { hp: 10, speed: 64, r: 5, dmg: 6, xp: 1, cell: 2 },
+    tank:  { hp: 55, speed: 25, r: 9, dmg: 14, xp: 3, cell: 3 },
+    boss:  { hp: 240, speed: 28, r: 14, dmg: 20, xp: 15, cell: 4 }
+  };
 
-  // ---- Pixel sprites (8x8 grids, each cell drawn as 2x2 pixels) ----
-  var PAL_TOILET = { h: "#5b3a1e", s: "#f6c99b", k: "#1a1325", w: "#f8fafc", g: "#94a3b8", r: "#dc2626" };
-  var TOILET_OPEN = [
+  // ---- Pixel sprites (8x8 grids) ----
+  // Cameraman: the player.
+  var CAM_ROWS = [
+    "..cccc..",
+    ".cccccc.",
+    "ccwwwwcc",
+    "ccwkkwcc",
+    "ccwwwwcc",
+    "cccccccc",
+    "cccccccc",
+    "cc.cc.cc"
+  ];
+  var CAM_PAL = { c: "#3b82f6", w: "#f8fafc", k: "#0f172a" };
+
+  // Skibidi Toilet: the enemy. Mouth open, singing.
+  var TOILET_ROWS = [
     ".hhhhhh.",
     "hhhhhhhh",
     "hssssssh",
@@ -238,446 +292,575 @@
     ".wwggww.",
     "..wwww.."
   ];
-  var TOILET_CLOSED = [
-    ".hhhhhh.",
-    "hhhhhhhh",
-    "hssssssh",
-    "hskssksh",
-    "hssrrssh",
-    "wwwwwwww",
-    ".wwggww.",
-    "..wwww.."
-  ];
-  var GHOST_BODY = [
-    "..cccc..",
-    ".cccccc.",
-    "cccccccc",
-    "cccccccc",
-    "cccccccc",
-    "cccccccc",
-    "cccccccc",
-    "cc.cc.cc"
-  ];
-  var EATEN_ROWS = [
-    "........",
-    "........",
-    ".ww..ww.",
-    ".wk..kw.",
-    ".ww..ww.",
-    "........",
-    "........",
-    "........"
-  ];
+  var ENEMY_PAL = {
+    basic: { h: "#5b3a1e", s: "#f6c99b", k: "#1a1325", w: "#f8fafc", g: "#94a3b8", r: "#dc2626" },
+    fast:  { h: "#14532d", s: "#a7f3d0", k: "#052e16", w: "#bbf7d0", g: "#22c55e", r: "#dc2626" },
+    tank:  { h: "#450a0a", s: "#fca5a5", k: "#1a1325", w: "#fecaca", g: "#ef4444", r: "#991b1b" },
+    boss:  { h: "#2e1065", s: "#d8b4fe", k: "#1a1325", w: "#e9d5ff", g: "#9333ea", r: "#dc2626" }
+  };
+  var FLASH_PAL = { h: "#ffffff", s: "#ffffff", k: "#1a1325", w: "#ffffff", g: "#ffffff", r: "#ffffff" };
 
-  function ghostSprite(eye, mode) {
-    if (mode === "eaten") {
-      return { rows: EATEN_ROWS, pal: { w: "#f8fafc", k: "#0f172a" } };
-    }
-    var rows = GHOST_BODY.slice();
-    if (mode === "fright") {
-      rows[2] = "cwwccwwc";
-      rows[3] = "cwkcckwc";
-      rows[4] = "cwwccwwc";
-      rows[5] = "ccwccwcc";
-    } else if (eye === "cam") {
-      rows[2] = "ccwwwwcc";
-      rows[3] = "ccwkkwcc";
-      rows[4] = "ccwwwwcc";
-    } else if (eye === "speak") {
-      rows[2] = "cwwccwwc";
-      rows[3] = "cwkcckwc";
-      rows[4] = "cwwccwwc";
-    } else {
-      rows[2] = "cwwwwwwc";
-      rows[3] = "cwrwwrwc";
-      rows[4] = "cwwwwwwc";
-    }
-    return { rows: rows, pal: { c: "#000000", w: "#f8fafc", k: "#0f172a", r: "#ef4444" } };
-  }
+  // ---- Upgrades (shown on level up) ----
+  var UPGRADES = [
+    { id: "dmg", name: "BIGGER LENS", desc: "+4 shot damage", max: 8,
+      apply: function () { player.dmg += 4; } },
+    { id: "rate", name: "RAPID SHUTTER", desc: "+18% fire rate", max: 6,
+      apply: function () { player.interval = Math.max(0.14, player.interval * 0.82); } },
+    { id: "multi", name: "WIDE ANGLE", desc: "+1 bullet per shot", max: 4,
+      apply: function () { player.shots += 1; } },
+    { id: "speed", name: "SWIFT SNEAKERS", desc: "+12 move speed", max: 5,
+      apply: function () { player.speed += 12; } },
+    { id: "pierce", name: "LASER FOCUS", desc: "Shots pierce +1 enemy", max: 4,
+      apply: function () { player.pierce += 1; } },
+    { id: "orbit", name: "PLUNGER ORBIT", desc: "+1 orbiting plunger", max: 4,
+      apply: function () { player.orbit += 1; } },
+    { id: "maxhp", name: "HEAVY ARMOR", desc: "+20 max HP and heal 20", max: 5,
+      apply: function () { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 20); } },
+    { id: "heal", name: "TOILET BREAK", desc: "Restore 40 HP", max: 99,
+      apply: function () { player.hp = Math.min(player.maxHp, player.hp + 40); } }
+  ];
 
   // ---- DOM references ----
   var cv = document.getElementById("cv");
   var ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   var stageWrap = document.getElementById("stageWrap");
+  var padEl = document.getElementById("pad");
   var ov = document.getElementById("overlay");
   var ovTitle = document.getElementById("ovTitle");
   var ovSub = document.getElementById("ovSub");
-  var elScore = document.getElementById("score");
-  var elRound = document.getElementById("round");
-  var elHigh = document.getElementById("high");
-  var elLives = document.getElementById("lives");
+  var ovChoices = document.getElementById("ovChoices");
+  var elTime = document.getElementById("time");
+  var elLevel = document.getElementById("level");
+  var elKills = document.getElementById("kills");
+  var elBest = document.getElementById("best");
+  var elHpFill = document.getElementById("hpFill");
+  var elHpText = document.getElementById("hpText");
+  var elXpFill = document.getElementById("xpFill");
 
-  // ---- Game state ----
-  var grid = null;
-  var pelletMap = new Map();
-  var pelletsLeft = 0;
+  // ---- State ----
+  var state = "attract"; // attract | playing | levelup | paused | gameover
   var player = null;
-  var ghosts = [];
-  var floaters = [];
-  var score = 0, highScore = 0, lives = 3, round = 1, ghostCombo = 0;
-  var state = "attract"; // attract | ready | playing | paused | dying | gameover | won
-  var stateTimer = 0;
-  var animTime = 0;
-  var lastTime = 0;
-  var scatter = true;
-  var scatterTimer = 4;
-  var wallCanvas = null;
+  var enemies = [], bullets = [], orbs = [], floaters = [];
+  var cam = { x: 0, y: 0 };
+  var time = 0, kills = 0, best = 0;
+  var spawnTimer = 0, nextBoss = 60, bossCount = 0;
+  var pendingLevels = 0;
+  var currentChoices = [];
+  var shake = 0;
+  var animTime = 0, lastTime = 0;
+  var keys = {};
+  var padDir = null;
+  var joy = null;
 
   try {
-    highScore = parseInt(window.localStorage.getItem(BEST_KEY) || "0", 10) || 0;
+    best = parseFloat(window.localStorage.getItem(BEST_KEY) || "0") || 0;
   } catch (e) {
-    highScore = 0;
+    best = 0;
   }
 
-  // ---- Maze helpers ----
-  function tileAt(x, y) {
-    if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return "#";
-    return grid[y][x];
+  // ---- Helpers ----
+  function clamp(v, a, b) {
+    return v < a ? a : (v > b ? b : v);
   }
-  function canWalk(x, y) {
-    return tileAt(x, y) !== "#";
+  function fmtTime(s) {
+    var t = Math.max(0, Math.floor(s));
+    var m = Math.floor(t / 60);
+    var r = t % 60;
+    return m + ":" + (r < 10 ? "0" + r : r);
   }
-
-  function buildWalls() {
-    var c = document.createElement("canvas");
-    c.width = COLS * TILE;
-    c.height = ROWS * TILE;
-    var g = c.getContext("2d");
-    function isWall(x, y) {
-      if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return true;
-      return MAZE[y][x] === "#";
-    }
-    for (var y = 0; y < ROWS; y++) {
-      for (var x = 0; x < COLS; x++) {
-        if (MAZE[y][x] !== "#") continue;
-        var px = x * TILE, py = y * TILE;
-        g.fillStyle = "#0c1238";
-        g.fillRect(px, py, TILE, TILE);
-        g.fillStyle = "#3f6df0";
-        if (!isWall(x, y - 1)) g.fillRect(px, py, TILE, 2);
-        if (!isWall(x, y + 1)) g.fillRect(px, py + TILE - 2, TILE, 2);
-        if (!isWall(x - 1, y)) g.fillRect(px, py, 2, TILE);
-        if (!isWall(x + 1, y)) g.fillRect(px + TILE - 2, py, 2, TILE);
-      }
-    }
-    return c;
+  function setText(el, v) {
+    if (el.textContent !== v) el.textContent = v;
   }
-
-  function resetLevel() {
-    grid = MAZE.map(function (row) {
-      return row.split("").map(function (ch) { return ch === "G" ? " " : ch; });
-    });
-    pelletMap = new Map();
-    pelletsLeft = 0;
-    for (var y = 0; y < ROWS; y++) {
-      for (var x = 0; x < COLS; x++) {
-        var ch = grid[y][x];
-        if (ch === "." || ch === "o") {
-          pelletMap.set(x + "," + y, { x: x, y: y, power: ch === "o" });
-          pelletsLeft++;
-        }
-      }
-    }
-    // No pellets under the player start or the ghost spawns.
-    if (pelletMap.delete(PLAYER_START.x + "," + PLAYER_START.y)) pelletsLeft--;
-    for (var i = 0; i < GHOST_HOMES.length; i++) {
-      if (pelletMap.delete(GHOST_HOMES[i].x + "," + GHOST_HOMES[i].y)) pelletsLeft--;
-    }
-  }
-
-  function resetPositions() {
-    player = {
-      tx: PLAYER_START.x,
-      ty: PLAYER_START.y,
-      dir: { x: 1, y: 0 },
-      nextDir: null,
-      progress: 0,
-      face: false
-    };
-    ghosts = GHOST_TYPES.map(function (t, i) {
-      return {
-        tx: GHOST_HOMES[i].x,
-        ty: GHOST_HOMES[i].y,
-        home: GHOST_HOMES[i],
-        corner: t.corner,
-        dir: { x: 0, y: 0 },
-        progress: 0,
-        state: "normal", // normal | eaten
-        fright: 0,
-        rest: 0,
-        speed: t.speed,
-        type: i,
-        eye: t.eye,
-        color: t.color,
-        jitter: { x: 0, y: 0 },
-        jitterTimer: 0
-      };
-    });
-    floaters = [];
-    ghostCombo = 0;
-    scatter = true;
-    scatterTimer = 4;
+  function xpNeed() {
+    return 8 + (player.level - 1) * 7;
   }
 
   // ---- HUD / overlay ----
-  function setHud() {
-    elScore.textContent = String(score);
-    elRound.textContent = String(round);
-    elHigh.textContent = String(highScore);
-    var icons = "";
-    for (var i = 0; i < Math.max(0, lives); i++) icons += "\uD83D\uDEBD";
-    elLives.textContent = icons;
+  function updateHud() {
+    if (!player) return;
+    setText(elTime, fmtTime(time));
+    setText(elLevel, String(player.level));
+    setText(elKills, String(kills));
+    setText(elBest, fmtTime(best));
+    var pct = Math.max(0, player.hp) / player.maxHp * 100;
+    elHpFill.style.width = pct + "%";
+    elHpFill.style.background = pct > 50 ? "#22c55e" : (pct > 25 ? "#eab308" : "#ef4444");
+    setText(elHpText, "HP " + Math.max(0, Math.ceil(player.hp)) + "/" + player.maxHp);
+    elXpFill.style.width = Math.min(100, player.xp / xpNeed() * 100) + "%";
   }
 
-  function showOverlay(title, sub, pink) {
+  function showOverlay(title, sub, pink, interactive) {
     ovTitle.textContent = title;
     ovTitle.className = "ov-title" + (pink ? " pink" : "");
     ovSub.innerHTML = sub || "";
+    ovChoices.innerHTML = "";
+    ovChoices.className = "";
+    ov.className = interactive ? "interactive" : "";
     ov.classList.remove("hidden");
   }
   function hideOverlay() {
     ov.classList.add("hidden");
-  }
-
-  function saveHigh() {
-    if (score > highScore) {
-      highScore = score;
-      try { window.localStorage.setItem(BEST_KEY, String(highScore)); } catch (e) { /* ignore */ }
-    }
-    setHud();
+    ov.classList.remove("interactive");
+    ovChoices.innerHTML = "";
+    ovChoices.className = "";
+    currentChoices = [];
   }
 
   function showAttract() {
-    resetLevel();
-    resetPositions();
     state = "attract";
+    resetRun();
     showOverlay(
-      "SKIBIDI PAC",
-      "EAT TOILET ROLLS &middot; DODGE CAMERAMEN<br>" +
-      "GRAB PLUNGERS TO FLUSH THEM<br>" +
+      "SKIBIDI SURVIVOR",
+      "SURVIVE THE TOILET HORDE<br>" +
+      "YOU SHOOT BY YOURSELF &middot; JUST MOVE<br>" +
+      "GRAB ORBS &middot; PICK UPGRADES ON LEVEL UP<br>" +
       "<span style='color:#fde047'>PRESS AN ARROW KEY OR TAP TO START</span>",
       false
     );
-    setHud();
+    updateHud();
   }
 
-  function startGame(fullReset) {
-    if (fullReset) {
-      score = 0;
-      lives = 3;
-      round = 1;
+  function resetRun() {
+    time = 0;
+    kills = 0;
+    pendingLevels = 0;
+    spawnTimer = 0.4;
+    nextBoss = 60;
+    bossCount = 0;
+    shake = 0;
+    enemies = [];
+    bullets = [];
+    orbs = [];
+    floaters = [];
+    joystickClear();
+    player = {
+      x: WORLD / 2,
+      y: WORLD / 2,
+      speed: 96,
+      hp: 100,
+      maxHp: 100,
+      dmg: 12,
+      interval: 0.5,
+      shots: 1,
+      pierce: 0,
+      orbit: 0,
+      level: 1,
+      xp: 0,
+      fireTimer: 0.25,
+      invuln: 0,
+      face: false,
+      up: {}
+    };
+    cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
+    cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
+  }
+
+  function startGame() {
+    resetRun();
+    state = "playing";
+    hideOverlay();
+    updateHud();
+  }
+
+  function togglePause() {
+    if (state === "playing") {
+      state = "paused";
+      showOverlay("PAUSED", "PRESS P OR TAP TO RESUME", false);
+    } else if (state === "paused") {
+      state = "playing";
+      hideOverlay();
     }
-    resetLevel();
-    resetPositions();
-    state = "ready";
-    stateTimer = 1.1;
-    showOverlay("READY!", "GOBBLE THE TOILET ROLLS", false);
-    setHud();
   }
 
-  // ---- Entities ----
-  function entityPos(e) {
+  function tapAction() {
+    if (state === "attract" || state === "gameover") startGame();
+    else if (state === "paused") {
+      state = "playing";
+      hideOverlay();
+    }
+  }
+
+  function gameOver() {
+    state = "gameover";
+    if (time > best) {
+      best = time;
+      try { window.localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ }
+    }
+    updateHud();
+    showOverlay(
+      "GAME OVER",
+      "TIME " + fmtTime(time) + " &middot; KILLS " + kills + " &middot; LV " + player.level + "<br>" +
+      "BEST " + fmtTime(best) + "<br>PRESS SPACE OR TAP TO RETRY",
+      true
+    );
+  }
+
+  // ---- Level up ----
+  function pickUpgrades() {
+    var pool = UPGRADES.filter(function (u) {
+      var c = player.up[u.id] || 0;
+      if (c >= u.max) return false;
+      if (u.id === "heal" && player.hp >= player.maxHp) return false;
+      return true;
+    });
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i];
+      pool[i] = pool[j];
+      pool[j] = t;
+    }
+    if (pool.length === 0) pool = [UPGRADES[7]];
+    return pool.slice(0, 3);
+  }
+
+  function showChoices() {
+    currentChoices = pickUpgrades();
+    ovChoices.innerHTML = "";
+    ovChoices.className = "active";
+    currentChoices.forEach(function (u, i) {
+      var b = document.createElement("button");
+      b.innerHTML = "<span class='cn'>" + (i + 1) + "</span><span><b>" + u.name + "</b><br>" + u.desc + "</span>";
+      b.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        chooseUpgrade(i);
+      });
+      ovChoices.appendChild(b);
+    });
+  }
+
+  function openLevelUp() {
+    state = "levelup";
+    joystickClear();
+    showOverlay("LEVEL UP!", "CHOOSE ONE UPGRADE", true, true);
+    showChoices();
+  }
+
+  function chooseUpgrade(i) {
+    if (state !== "levelup" || !currentChoices[i]) return;
+    var u = currentChoices[i];
+    player.up[u.id] = (player.up[u.id] || 0) + 1;
+    u.apply();
+    pendingLevels--;
+    if (pendingLevels > 0) {
+      showChoices();
+    } else {
+      state = "playing";
+      hideOverlay();
+    }
+    updateHud();
+  }
+
+  // ---- Spawning ----
+  function randSpawnPos(side) {
+    var m = 22;
+    var x, y;
+    if (side === 0) { x = cam.x + Math.random() * VIEW_W; y = cam.y - m; }
+    else if (side === 1) { x = cam.x + Math.random() * VIEW_W; y = cam.y + VIEW_H + m; }
+    else if (side === 2) { x = cam.x - m; y = cam.y + Math.random() * VIEW_H; }
+    else { x = cam.x + VIEW_W + m; y = cam.y + Math.random() * VIEW_H; }
     return {
-      x: (e.tx + 0.5 + e.dir.x * e.progress) * TILE,
-      y: (e.ty + 0.5 + e.dir.y * e.progress) * TILE
+      x: clamp(x, WALL + 10, WORLD - WALL - 10),
+      y: clamp(y, WALL + 10, WORLD - WALL - 10)
     };
   }
 
-  function setPlayerDir(dx, dy) {
-    if (player) player.nextDir = { x: dx, y: dy };
+  function spawnEnemy(type, hpOverride) {
+    var def = DEFS[type];
+    var pos = randSpawnPos(Math.floor(Math.random() * 4));
+    var hp = hpOverride !== undefined ? hpOverride : Math.round(def.hp * (1 + time / 80));
+    enemies.push({
+      type: type,
+      x: pos.x,
+      y: pos.y,
+      hp: hp,
+      maxHp: hp,
+      speed: def.speed,
+      r: def.r,
+      dmg: def.dmg,
+      xp: def.xp,
+      cell: def.cell,
+      flash: 0,
+      orCd: 0,
+      dead: false
+    });
   }
 
-  function addFloater(text, tx, ty, color) {
-    floaters.push({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE - 4, text: text, color: color, life: 0.8 });
+  function spawnBoss() {
+    bossCount++;
+    var hp = Math.round(240 + (bossCount - 1) * 160 + time * 1.5);
+    spawnEnemy("boss", hp);
+    addFloater("BOSS TOILET!", player.x, player.y - 30, "#f472b6", true);
+    shake = 0.3;
   }
 
-  function updatePlayer(dt) {
-    var budget = PLAYER_SPEED * TILE * dt;
-    var nd = player.nextDir;
-    // Instant turn-around is allowed in the middle of a tile.
-    if (nd && nd.x === -player.dir.x && nd.y === -player.dir.y && player.progress > 0) {
-      player.tx += player.dir.x;
-      player.ty += player.dir.y;
-      player.progress = 1 - player.progress;
-      player.dir = nd;
-      player.nextDir = null;
-      if (nd.x !== 0) player.face = nd.x < 0;
+  // ---- Entities ----
+  function addFloater(text, x, y, color, big) {
+    floaters.push({ x: x, y: y, text: text, color: color, life: big ? 1.6 : 0.8, big: !!big });
+  }
+
+  function nearestEnemy(x, y, maxDist) {
+    var bestD = maxDist * maxDist;
+    var found = null;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (e.dead) continue;
+      var dx = e.x - x, dy = e.y - y;
+      var d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; found = e; }
     }
-    var guard = 0;
-    while (budget > 0 && guard++ < 8) {
-      if (player.progress === 0) {
-        if (player.nextDir && canWalk(player.tx + player.nextDir.x, player.ty + player.nextDir.y)) {
-          player.dir = player.nextDir;
-          player.nextDir = null;
-          if (player.dir.x !== 0) player.face = player.dir.x < 0;
+    return found;
+  }
+
+  function damageEnemy(e, dmg, vx, vy) {
+    if (e.dead) return;
+    e.hp -= dmg;
+    e.flash = 0.08;
+    var l = Math.sqrt(vx * vx + vy * vy) || 1;
+    e.x = clamp(e.x + vx / l * 2.5, WALL + 10, WORLD - WALL - 10);
+    e.y = clamp(e.y + vy / l * 2.5, WALL + 10, WORLD - WALL - 10);
+    if (e.hp <= 0) {
+      e.dead = true;
+      kills++;
+      var drops = e.type === "boss" ? 5 : 1;
+      for (var k = 0; k < drops; k++) {
+        orbs.push({
+          x: e.x + (Math.random() - 0.5) * 12,
+          y: e.y + (Math.random() - 0.5) * 12,
+          val: Math.max(1, Math.round(e.xp / drops))
+        });
+      }
+      if (e.type === "boss") addFloater("BOSS FLUSHED!", player.x, player.y - 28, "#fde047", true);
+    }
+  }
+
+  function hurtPlayer(d) {
+    if (player.invuln > 0 || state !== "playing") return;
+    player.hp -= d;
+    player.invuln = 0.75;
+    shake = 0.18;
+    addFloater("-" + d, player.x, player.y - 14, "#f87171", false);
+    if (player.hp <= 0) {
+      player.hp = 0;
+      gameOver();
+    }
+  }
+
+  // ---- Input helpers ----
+  var DIRMAP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  function joystickClear() {
+    joy = null;
+  }
+
+  function moveVector() {
+    var vx = 0, vy = 0;
+    if (keys.ArrowLeft || keys.KeyA || padDir === DIRMAP.left) vx -= 1;
+    if (keys.ArrowRight || keys.KeyD || padDir === DIRMAP.right) vx += 1;
+    if (keys.ArrowUp || keys.KeyW || padDir === DIRMAP.up) vy -= 1;
+    if (keys.ArrowDown || keys.KeyS || padDir === DIRMAP.down) vy += 1;
+    if (vx !== 0 || vy !== 0) {
+      var l = Math.sqrt(vx * vx + vy * vy);
+      return { x: vx / l, y: vy / l };
+    }
+    if (joy && !joy.tap) {
+      var dx = joy.dx, dy = joy.dy;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len > 8) {
+        var mag = Math.min(1, len / 46);
+        return { x: dx / len * mag, y: dy / len * mag };
+      }
+    }
+    return { x: 0, y: 0 };
+  }
+
+  // ---- Update ----
+  function update(dt) {
+    time += dt;
+    player.invuln = Math.max(0, player.invuln - dt);
+    if (shake > 0) shake = Math.max(0, shake - dt);
+
+    // Player movement
+    var mv = moveVector();
+    player.x = clamp(player.x + mv.x * player.speed * dt, WALL + 10, WORLD - WALL - 10);
+    player.y = clamp(player.y + mv.y * player.speed * dt, WALL + 10, WORLD - WALL - 10);
+    if (mv.x < -0.1) player.face = true;
+    else if (mv.x > 0.1) player.face = false;
+
+    cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
+    cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
+
+    // Spawning
+    spawnTimer -= dt;
+    if (spawnTimer <= 0 && enemies.length < MAX_ENEMIES) {
+      spawnTimer = Math.max(0.22, 0.95 - time * 0.007);
+      var count = 1 + Math.min(2, Math.floor(time / 40));
+      for (var s = 0; s < count && enemies.length < MAX_ENEMIES; s++) {
+        var r = Math.random();
+        var type = "basic";
+        if (time > 20 && r < 0.32) type = "fast";
+        if (time > 40 && r > 0.82) type = "tank";
+        spawnEnemy(type);
+      }
+    }
+    if (time >= nextBoss) {
+      spawnBoss();
+      nextBoss += 60;
+    }
+
+    // Auto-fire at the nearest enemy
+    player.fireTimer -= dt;
+    if (player.fireTimer <= 0) {
+      var target = nearestEnemy(player.x, player.y, 300);
+      if (target) {
+        player.fireTimer = player.interval;
+        var ang = Math.atan2(target.y - player.y, target.x - player.x);
+        var n = player.shots;
+        for (var b = 0; b < n; b++) {
+          var a = ang + (b - (n - 1) / 2) * 0.16;
+          bullets.push({
+            x: player.x + Math.cos(a) * 8,
+            y: player.y + Math.sin(a) * 8,
+            vx: Math.cos(a) * 270,
+            vy: Math.sin(a) * 270,
+            life: 1.1,
+            dmg: player.dmg,
+            pierce: player.pierce,
+            hits: []
+          });
         }
-        if (!canWalk(player.tx + player.dir.x, player.ty + player.dir.y)) break;
-      }
-      var remain = (1 - player.progress) * TILE;
-      var step = Math.min(budget, remain);
-      player.progress += step / TILE;
-      budget -= step;
-      if (player.progress >= 1 - 1e-9) {
-        player.tx += player.dir.x;
-        player.ty += player.dir.y;
-        player.progress = 0;
-        eatAt(player.tx, player.ty);
-        if (state !== "playing") return;
+      } else {
+        player.fireTimer = 0.05;
       }
     }
-  }
 
-  function eatAt(x, y) {
-    var key = x + "," + y;
-    var p = pelletMap.get(key);
-    if (!p) return;
-    pelletMap.delete(key);
-    pelletsLeft--;
-    if (p.power) {
-      score += 50;
-      ghostCombo = 0;
-      for (var i = 0; i < ghosts.length; i++) {
-        if (ghosts[i].state === "normal") {
-          ghosts[i].fright = 7;
-          reverseGhost(ghosts[i]);
-        }
-      }
-      addFloater("+50", x, y, "#f472b6");
-    } else {
-      score += 10;
-    }
-    saveHigh();
-    if (pelletsLeft <= 0) winRound();
-  }
-
-  function winRound() {
-    state = "won";
-    score += 100 * round;
-    round++;
-    saveHigh();
-    showOverlay("MAZE FLUSHED!", "PRESS SPACE OR TAP FOR ROUND " + round, true);
-  }
-
-  function playerDies() {
-    if (state !== "playing") return;
-    lives--;
-    state = "dying";
-    stateTimer = 1.0;
-    setHud();
-    showOverlay("FLUSHED!", "A CAMERAMAN GOT YOU", true);
-  }
-
-  // ---- Ghosts ----
-  function reverseGhost(g) {
-    if (g.state !== "normal" || (g.dir.x === 0 && g.dir.y === 0)) return;
-    if (g.progress > 0) {
-      g.tx += g.dir.x;
-      g.ty += g.dir.y;
-      g.progress = 1 - g.progress;
-    }
-    g.dir = { x: -g.dir.x, y: -g.dir.y };
-  }
-
-  function ghostTarget(g) {
-    if (g.state === "eaten") return g.home;
-    if (scatter) return g.corner;
-    var px = player.tx, py = player.ty;
-    if (g.type === 0) return { x: px, y: py };
-    if (g.type === 1) return { x: px + player.dir.x * 3, y: py + player.dir.y * 3 };
-    if (g.type === 2) return { x: px - player.dir.x * 3, y: py - player.dir.y * 3 };
-    return { x: px + g.jitter.x, y: py + g.jitter.y };
-  }
-
-  function chooseGhostDir(g, frightened) {
-    var opts = [];
-    for (var i = 0; i < DIRS.length; i++) {
-      var d = DIRS[i];
-      if ((g.dir.x !== 0 || g.dir.y !== 0) && d.x === -g.dir.x && d.y === -g.dir.y) continue;
-      if (canWalk(g.tx + d.x, g.ty + d.y)) opts.push(d);
-    }
-    if (opts.length === 0) {
-      for (var j = 0; j < DIRS.length; j++) {
-        if (canWalk(g.tx + DIRS[j].x, g.ty + DIRS[j].y)) return DIRS[j];
-      }
-      return { x: 0, y: 0 };
-    }
-    if (frightened) return opts[Math.floor(Math.random() * opts.length)];
-    var t = ghostTarget(g);
-    var best = opts[0], bestDist = Infinity;
-    for (var k = 0; k < opts.length; k++) {
-      var dx = g.tx + opts[k].x - t.x;
-      var dy = g.ty + opts[k].y - t.y;
-      var dist = dx * dx + dy * dy;
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = opts[k];
-      }
-    }
-    return best;
-  }
-
-  function moveGhost(g, dt) {
-    if (g.rest > 0) {
-      g.rest = Math.max(0, g.rest - dt);
-      return;
-    }
-    var frightened = g.state === "normal" && g.fright > 0;
-    var tilesPerSec = g.state === "eaten" ? 12 : (frightened ? g.speed * 0.62 : g.speed);
-    var budget = tilesPerSec * TILE * dt;
-    var guard = 0;
-    while (budget > 0 && guard++ < 12) {
-      if (g.progress === 0) {
-        if (g.state === "eaten" && g.tx === g.home.x && g.ty === g.home.y) {
-          g.state = "normal";
-          g.fright = 0;
-          g.rest = 1.0;
-          g.dir = { x: 0, y: 0 };
+    // Bullets
+    for (var i = bullets.length - 1; i >= 0; i--) {
+      var bl = bullets[i];
+      bl.x += bl.vx * dt;
+      bl.y += bl.vy * dt;
+      bl.life -= dt;
+      if (bl.life <= 0) { bullets.splice(i, 1); continue; }
+      var hit = false;
+      for (var j = 0; j < enemies.length; j++) {
+        var en = enemies[j];
+        if (en.dead || bl.hits.indexOf(en) !== -1) continue;
+        var bdx = en.x - bl.x, bdy = en.y - bl.y;
+        var br = en.r + 3;
+        if (bdx * bdx + bdy * bdy < br * br) {
+          damageEnemy(en, bl.dmg, bl.vx, bl.vy);
+          if (bl.pierce > 0) {
+            bl.pierce--;
+            bl.hits.push(en);
+          } else {
+            hit = true;
+          }
           break;
         }
-        g.dir = chooseGhostDir(g, frightened);
-        if (g.dir.x === 0 && g.dir.y === 0) break;
       }
-      var remain = (1 - g.progress) * TILE;
-      var step = Math.min(budget, remain);
-      g.progress += step / TILE;
-      budget -= step;
-      if (g.progress >= 1 - 1e-9) {
-        g.tx += g.dir.x;
-        g.ty += g.dir.y;
-        g.progress = 0;
-      }
+      if (hit) bullets.splice(i, 1);
     }
-  }
 
-  function checkCollisions() {
-    var pp = entityPos(player);
-    for (var i = 0; i < ghosts.length; i++) {
-      var g = ghosts[i];
-      if (g.state === "eaten" || g.rest > 0) continue;
-      var gp = entityPos(g);
-      var dx = pp.x - gp.x, dy = pp.y - gp.y;
-      var reach = TILE * 0.7;
-      if (dx * dx + dy * dy < reach * reach) {
-        if (g.fright > 0) {
-          g.state = "eaten";
-          g.fright = 0;
-          ghostCombo = Math.min(ghostCombo + 1, 4);
-          var gain = 200 * Math.pow(2, ghostCombo - 1);
-          score += gain;
-          addFloater("+" + gain, g.tx, g.ty, "#7dd3fc");
-          saveHigh();
-        } else {
-          playerDies();
-          return;
+    // Orbiting plungers
+    if (player.orbit > 0) {
+      for (var o = 0; o < player.orbit; o++) {
+        var oa = animTime * 2.4 + o * (Math.PI * 2 / player.orbit);
+        var px = player.x + Math.cos(oa) * 34;
+        var py = player.y + Math.sin(oa) * 34;
+        for (var k2 = 0; k2 < enemies.length; k2++) {
+          var e2 = enemies[k2];
+          if (e2.dead || e2.orCd > 0) continue;
+          var odx = e2.x - px, ody = e2.y - py;
+          var orr = e2.r + 5;
+          if (odx * odx + ody * ody < orr * orr) {
+            e2.orCd = 0.45;
+            damageEnemy(e2, Math.max(4, Math.round(player.dmg * 0.6)), odx, ody);
+          }
         }
       }
+    }
+
+    // Enemies
+    for (var m = 0; m < enemies.length; m++) {
+      var e = enemies[m];
+      if (e.dead) continue;
+      if (e.flash > 0) e.flash -= dt;
+      if (e.orCd > 0) e.orCd -= dt;
+      var edx = player.x - e.x, edy = player.y - e.y;
+      var ed = Math.sqrt(edx * edx + edy * edy) || 1;
+      e.x += edx / ed * e.speed * dt;
+      e.y += edy / ed * e.speed * dt;
+    }
+    // Push overlapping enemies apart so they do not stack.
+    for (var p = 0; p < enemies.length; p++) {
+      var a1 = enemies[p];
+      if (a1.dead) continue;
+      for (var q = p + 1; q < enemies.length; q++) {
+        var a2 = enemies[q];
+        if (a2.dead) continue;
+        var sdx = a2.x - a1.x, sdy = a2.y - a1.y;
+        var minD = a1.r + a2.r;
+        var d2 = sdx * sdx + sdy * sdy;
+        if (d2 > 0.01 && d2 < minD * minD) {
+          var sd = Math.sqrt(d2);
+          var push = (minD - sd) * 0.5;
+          var ux = sdx / sd, uy = sdy / sd;
+          a1.x -= ux * push; a1.y -= uy * push;
+          a2.x += ux * push; a2.y += uy * push;
+        }
+      }
+    }
+    // Contact with the player
+    for (var c = 0; c < enemies.length; c++) {
+      var ce = enemies[c];
+      if (ce.dead) continue;
+      var cdx = player.x - ce.x, cdy = player.y - ce.y;
+      var cr = ce.r + 6;
+      if (cdx * cdx + cdy * cdy < cr * cr) hurtPlayer(ce.dmg);
+      if (state !== "playing") return;
+    }
+    if (enemies.some(function (x) { return x.dead; })) {
+      enemies = enemies.filter(function (x) { return !x.dead; });
+    }
+
+    // XP orbs fly to the player
+    for (var v = orbs.length - 1; v >= 0; v--) {
+      var orb = orbs[v];
+      var odx2 = player.x - orb.x, ody2 = player.y - orb.y;
+      var od = Math.sqrt(odx2 * odx2 + ody2 * ody2) || 1;
+      var range = 30;
+      if (od < range) {
+        var sp = 180 + (range - od) * 4;
+        var step = Math.min(od, sp * dt);
+        orb.x += odx2 / od * step;
+        orb.y += ody2 / od * step;
+      }
+      if (od < 9) {
+        orbs.splice(v, 1);
+        player.xp += orb.val;
+        while (player.xp >= xpNeed()) {
+          player.xp -= xpNeed();
+          player.level++;
+          pendingLevels++;
+        }
+      }
+    }
+
+    // Floating text
+    for (var f = floaters.length - 1; f >= 0; f--) {
+      var fl = floaters[f];
+      fl.life -= dt;
+      fl.y -= 16 * dt;
+      if (fl.life <= 0) floaters.splice(f, 1);
     }
   }
 
   // ---- Drawing ----
-  function drawSprite(c, rows, pal, cx, cy, flip) {
-    var px = Math.round(cx) - 8, py = Math.round(cy) - 8;
+  function drawSprite(c, rows, pal, cx, cy, flip, cell) {
+    var half = 4 * cell;
+    var px = Math.round(cx) - half;
+    var py = Math.round(cy) - half;
     for (var r = 0; r < 8; r++) {
       var row = rows[r];
       for (var i = 0; i < 8; i++) {
@@ -685,80 +868,141 @@
         var col = pal[ch];
         if (!col) continue;
         c.fillStyle = col;
-        c.fillRect(px + i * 2, py + r * 2, 2, 2);
+        c.fillRect(px + i * cell, py + r * cell, cell, cell);
       }
     }
   }
 
+  function drawPlunger(c, x, y) {
+    var px = Math.round(x) - 4, py = Math.round(y) - 4;
+    c.fillStyle = "#b45309";
+    c.fillRect(px + 3, py - 3, 2, 5);
+    c.fillStyle = "#ef4444";
+    c.fillRect(px, py + 1, 8, 4);
+    c.fillStyle = "#b91c1c";
+    c.fillRect(px, py + 4, 8, 2);
+  }
+
+  function drawGround(ox, oy) {
+    // Subtle tile grid and speckles, drawn only for visible tiles.
+    var TS = 40;
+    var tx0 = Math.floor(ox / TS), tx1 = Math.floor((ox + VIEW_W) / TS);
+    var ty0 = Math.floor(oy / TS), ty1 = Math.floor((oy + VIEW_H) / TS);
+    ctx.fillStyle = "#0d1630";
+    for (var tx = tx0; tx <= tx1; tx++) {
+      var gx = tx * TS - ox;
+      ctx.fillRect(gx, 0, 1, VIEW_H);
+    }
+    for (var ty = ty0; ty <= ty1; ty++) {
+      var gy = ty * TS - oy;
+      ctx.fillRect(0, gy, VIEW_W, 1);
+    }
+    ctx.fillStyle = "#152244";
+    for (var sx = tx0; sx <= tx1; sx++) {
+      for (var sy = ty0; sy <= ty1; sy++) {
+        var h = (sx * 73856093) ^ (sy * 19349663);
+        if ((h & 7) === 0) {
+          ctx.fillRect(sx * TS - ox + ((h >> 3) & 31), sy * TS - oy + ((h >> 8) & 31), 2, 2);
+        }
+      }
+    }
+  }
+
+  function drawBorder(ox, oy) {
+    ctx.fillStyle = "#0f1840";
+    ctx.fillRect(-ox, -oy, WORLD, WALL);
+    ctx.fillRect(-ox, WORLD - WALL - oy, WORLD, WALL);
+    ctx.fillRect(-ox, -oy, WALL, WORLD);
+    ctx.fillRect(WORLD - WALL - ox, -oy, WALL, WORLD);
+    ctx.fillStyle = "#3f6df0";
+    ctx.fillRect(WALL - ox, WALL - oy, WORLD - WALL * 2, 2);
+    ctx.fillRect(WALL - ox, WORLD - WALL - 2 - oy, WORLD - WALL * 2, 2);
+    ctx.fillRect(WALL - ox, WALL - oy, 2, WORLD - WALL * 2);
+    ctx.fillRect(WORLD - WALL - 2 - ox, WALL - oy, 2, WORLD - WALL * 2);
+  }
+
   function draw() {
-    ctx.fillStyle = "#05060f";
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(wallCanvas, 0, 0);
+    var shx = 0, shy = 0;
+    if (shake > 0) {
+      shx = Math.round((Math.random() - 0.5) * 5);
+      shy = Math.round((Math.random() - 0.5) * 5);
+    }
+    ctx.fillStyle = "#060a16";
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    var ox = Math.round(cam.x) + shx;
+    var oy = Math.round(cam.y) + shy;
 
-    // Pellets: toilet-paper rolls and plungers.
-    pelletMap.forEach(function (p) {
-      var cx = p.x * TILE + TILE / 2;
-      var cy = p.y * TILE + TILE / 2;
-      if (p.power) {
-        var flash = Math.sin(animTime * 8) > 0;
-        ctx.fillStyle = flash ? "#fde047" : "#ef4444";
-        ctx.fillRect(cx - 4, cy - 1, 8, 5);
-        ctx.fillStyle = flash ? "#f59e0b" : "#b91c1c";
-        ctx.fillRect(cx - 4, cy + 2, 8, 2);
-        ctx.fillStyle = "#b45309";
-        ctx.fillRect(cx - 1, cy - 7, 2, 7);
-      } else {
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(cx - 3, cy - 3, 6, 6);
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(cx - 1, cy - 1, 2, 2);
-      }
-    });
+    drawGround(ox, oy);
+    drawBorder(ox, oy);
 
-    // Player: Skibidi Toilet head chomping.
-    if (!(state === "dying" && Math.floor(stateTimer * 12) % 2 === 1)) {
-      var pp = entityPos(player);
-      var moving = player.progress > 0 || canWalk(player.tx + player.dir.x, player.ty + player.dir.y);
-      var frame = (moving && state !== "dying") ? Math.floor(animTime * 9) % 2 : 0;
-      drawSprite(ctx, frame === 0 ? TOILET_OPEN : TOILET_CLOSED, PAL_TOILET, pp.x, pp.y, player.face);
+    ctx.save();
+    ctx.translate(-ox, -oy);
+
+    // XP orbs: toilet paper rolls.
+    for (var i = 0; i < orbs.length; i++) {
+      var orb = orbs[i];
+      var rx = Math.round(orb.x) - 3, ry = Math.round(orb.y) - 3;
+      if (rx < ox - 8 || rx > ox + VIEW_W + 8 || ry < oy - 8 || ry > oy + VIEW_H + 8) continue;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(rx, ry, 6, 6);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(rx + 2, ry + 2, 2, 2);
     }
 
-    // Ghosts: Cameramen, Speakerman, TV Man, Large Cameraman.
-    for (var i = 0; i < ghosts.length; i++) {
-      var g = ghosts[i];
-      if (g.rest > 0 && Math.floor(animTime * 12) % 2 === 0) continue;
-      var gp = entityPos(g);
-      var mode = "normal";
-      if (g.state === "eaten") {
-        mode = "eaten";
-      } else if (g.fright > 0) {
-        mode = (g.fright < 2 && Math.floor(animTime * 10) % 2 === 0) ? "frightWhite" : "fright";
-      }
-      var sp = ghostSprite(g.eye, mode === "frightWhite" ? "fright" : mode);
-      var pal = { c: g.color, w: sp.pal.w, k: sp.pal.k, r: sp.pal.r };
-      if (mode === "fright") {
-        pal.c = "#1d4ed8";
-      } else if (mode === "frightWhite") {
-        pal.c = "#f1f5f9";
-        pal.w = "#1d4ed8";
-        pal.k = "#f1f5f9";
-      }
-      drawSprite(ctx, sp.rows, pal, gp.x, gp.y, false);
+    // Bullets.
+    for (var b = 0; b < bullets.length; b++) {
+      var bl = bullets[b];
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillRect(Math.round(bl.x) - 3, Math.round(bl.y) - 2, 6, 4);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(Math.round(bl.x) - 1, Math.round(bl.y) - 1, 2, 2);
     }
 
-    // Floating score text.
+    // Enemies: toilets.
+    for (var e = 0; e < enemies.length; e++) {
+      var en = enemies[e];
+      if (en.x < ox - 40 || en.x > ox + VIEW_W + 40 || en.y < oy - 40 || en.y > oy + VIEW_H + 40) continue;
+      var pal = en.flash > 0 ? FLASH_PAL : ENEMY_PAL[en.type];
+      drawSprite(ctx, TOILET_ROWS, pal, en.x, en.y, false, en.cell);
+      if (en.type === "boss") {
+        var bw = 30;
+        var bx = Math.round(en.x) - bw / 2;
+        var by = Math.round(en.y) - en.cell * 4 - 8;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(bx, by, bw, 4);
+        ctx.fillStyle = "#f472b6";
+        ctx.fillRect(bx, by, Math.max(0, Math.round(bw * en.hp / en.maxHp)), 4);
+      }
+    }
+
+    // Orbit plungers.
+    if (player.orbit > 0) {
+      for (var o = 0; o < player.orbit; o++) {
+        var oa = animTime * 2.4 + o * (Math.PI * 2 / player.orbit);
+        drawPlunger(ctx, player.x + Math.cos(oa) * 34, player.y + Math.sin(oa) * 34);
+      }
+    }
+
+    // Player: Cameraman.
+    if (!(player.invuln > 0 && Math.floor(animTime * 16) % 2 === 0)) {
+      drawSprite(ctx, CAM_ROWS, CAM_PAL, player.x, player.y, player.face, 2);
+    }
+
+    // Floating text.
     if (floaters.length > 0) {
-      ctx.font = "bold 9px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (var f = 0; f < floaters.length; f++) {
         var fl = floaters[f];
-        ctx.globalAlpha = Math.max(0, Math.min(1, fl.life / 0.5));
+        ctx.globalAlpha = Math.min(1, fl.life / 0.4);
+        ctx.font = fl.big ? "bold 13px monospace" : "bold 9px monospace";
         ctx.fillStyle = fl.color;
         ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y));
       }
       ctx.globalAlpha = 1;
     }
+
+    ctx.restore();
   }
 
   // ---- Main loop ----
@@ -770,51 +1014,9 @@
     animTime += dt;
 
     if (state === "playing") {
-      scatterTimer -= dt;
-      if (scatterTimer <= 0) {
-        scatter = !scatter;
-        scatterTimer = scatter ? 5 : 14;
-      }
-      for (var i = 0; i < ghosts.length; i++) {
-        var g = ghosts[i];
-        if (g.fright > 0) g.fright = Math.max(0, g.fright - dt);
-        if (g.type === 3 && g.state === "normal") {
-          g.jitterTimer -= dt;
-          if (g.jitterTimer <= 0) {
-            g.jitterTimer = 2.2;
-            g.jitter = { x: Math.floor(Math.random() * 9) - 4, y: Math.floor(Math.random() * 7) - 3 };
-          }
-        }
-      }
-      updatePlayer(dt);
-      if (state === "playing") {
-        for (var j = 0; j < ghosts.length; j++) moveGhost(ghosts[j], dt);
-        checkCollisions();
-      }
-      for (var f = 0; f < floaters.length; f++) {
-        floaters[f].life -= dt;
-        floaters[f].y -= 14 * dt;
-      }
-      floaters = floaters.filter(function (fl) { return fl.life > 0; });
-    } else if (state === "ready") {
-      stateTimer -= dt;
-      if (stateTimer <= 0) {
-        state = "playing";
-        hideOverlay();
-      }
-    } else if (state === "dying") {
-      stateTimer -= dt;
-      if (stateTimer <= 0) {
-        if (lives > 0) {
-          resetPositions();
-          state = "ready";
-          stateTimer = 1.0;
-          showOverlay("READY!", "LIVES LEFT: " + lives, false);
-        } else {
-          state = "gameover";
-          showOverlay("GAME OVER", "SCORE " + score + " &middot; HIGH " + highScore + "<br>PRESS SPACE OR TAP TO RETRY", true);
-        }
-      }
+      update(dt);
+      if (state === "playing" && pendingLevels > 0) openLevelUp();
+      updateHud();
     }
 
     draw();
@@ -822,101 +1024,93 @@
   }
 
   // ---- Input ----
-  var KEYMAP = {
-    ArrowUp: [0, -1], KeyW: [0, -1],
-    ArrowDown: [0, 1], KeyS: [0, 1],
-    ArrowLeft: [-1, 0], KeyA: [-1, 0],
-    ArrowRight: [1, 0], KeyD: [1, 0]
-  };
-
-  function tapAction() {
-    if (state === "attract" || state === "gameover") startGame(true);
-    else if (state === "won") startGame(false);
-    else if (state === "paused") {
-      state = "playing";
-      hideOverlay();
-    }
-  }
-
   window.addEventListener("keydown", function (e) {
-    var d = KEYMAP[e.code];
-    if (d) {
+    var c = e.code;
+    if (c === "ArrowUp" || c === "ArrowDown" || c === "ArrowLeft" || c === "ArrowRight" ||
+        c === "KeyW" || c === "KeyA" || c === "KeyS" || c === "KeyD") {
       e.preventDefault();
-      tapAction();
-      setPlayerDir(d[0], d[1]);
+      keys[c] = true;
+      if (state === "attract" || state === "gameover") startGame();
       return;
     }
-    if (e.code === "Space" || e.code === "Enter") {
+    if (c === "Space" || c === "Enter") {
       e.preventDefault();
-      tapAction();
+      if (state === "attract" || state === "gameover") startGame();
       return;
     }
-    if (e.code === "KeyP" || e.code === "Escape") {
-      if (state === "playing") {
-        state = "paused";
-        showOverlay("PAUSED", "PRESS P OR TAP TO RESUME", false);
-      } else if (state === "paused") {
-        state = "playing";
-        hideOverlay();
-      }
+    if (state === "levelup" && (c === "Digit1" || c === "Digit2" || c === "Digit3" ||
+        c === "Numpad1" || c === "Numpad2" || c === "Numpad3")) {
+      chooseUpgrade(parseInt(c.slice(-1), 10) - 1);
+      return;
     }
+    if (c === "KeyP" || c === "Escape") togglePause();
+  });
+
+  window.addEventListener("keyup", function (e) {
+    keys[e.code] = false;
   });
 
   window.addEventListener("blur", function () {
-    if (state === "playing") {
-      state = "paused";
-      showOverlay("PAUSED", "PRESS P OR TAP TO RESUME", false);
-    }
+    keys = {};
+    padDir = null;
+    joystickClear();
+    if (state === "playing") togglePause();
   });
 
   // iOS: stop rubber-band scrolling and long-press menus on the game area.
-  stageWrap.addEventListener("touchmove", function (e) {
-    e.preventDefault();
-  }, { passive: false });
-  document.getElementById("pad").addEventListener("touchmove", function (e) {
-    e.preventDefault();
-  }, { passive: false });
-  stageWrap.addEventListener("contextmenu", function (e) {
-    e.preventDefault();
-  });
-  document.getElementById("pad").addEventListener("contextmenu", function (e) {
-    e.preventDefault();
-  });
+  stageWrap.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  padEl.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  stageWrap.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  padEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
-  var pointerStart = null;
+  // Tap on the stage or drag to move (virtual stick).
   stageWrap.addEventListener("pointerdown", function (e) {
-    pointerStart = { x: e.clientX, y: e.clientY };
-  });
-  stageWrap.addEventListener("pointercancel", function () {
-    pointerStart = null;
-  });
-  stageWrap.addEventListener("pointerup", function (e) {
-    if (state === "attract" || state === "gameover" || state === "won" || state === "paused") {
+    if (state === "attract" || state === "gameover") {
+      joy = { id: e.pointerId, tap: true, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0 };
+      return;
+    }
+    if (state === "paused") {
       tapAction();
       return;
     }
-    if (!pointerStart) return;
-    var dx = e.clientX - pointerStart.x;
-    var dy = e.clientY - pointerStart.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) >= 18) {
-      if (Math.abs(dx) > Math.abs(dy)) setPlayerDir(dx > 0 ? 1 : -1, 0);
-      else setPlayerDir(0, dy > 0 ? 1 : -1);
+    if (state === "playing") {
+      joy = { id: e.pointerId, tap: false, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0 };
     }
-    pointerStart = null;
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!joy || joy.id !== e.pointerId || joy.tap) return;
+    joy.dx = e.clientX - joy.sx;
+    joy.dy = e.clientY - joy.sy;
+  });
+  window.addEventListener("pointerup", function (e) {
+    if (!joy || joy.id !== e.pointerId) return;
+    var wasTap = joy.tap;
+    joy = null;
+    if (wasTap && (state === "attract" || state === "gameover")) tapAction();
+  });
+  window.addEventListener("pointercancel", function (e) {
+    if (joy && joy.id === e.pointerId) joy = null;
   });
 
-  var DIRMAP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  // D-pad: hold to move.
   Array.prototype.forEach.call(document.querySelectorAll("#pad button"), function (btn) {
-    btn.addEventListener("pointerdown", function (e) {
+    var d = DIRMAP[btn.getAttribute("data-dir")];
+    function down(e) {
       e.preventDefault();
-      tapAction();
-      var v = DIRMAP[btn.getAttribute("data-dir")];
-      setPlayerDir(v[0], v[1]);
-    });
+      e.stopPropagation();
+      if (state === "attract" || state === "gameover") startGame();
+      padDir = d;
+    }
+    function up() {
+      if (padDir === d) padDir = null;
+    }
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("pointercancel", up);
   });
 
   // ---- Boot ----
-  wallCanvas = buildWalls();
   showAttract();
   window.requestAnimationFrame(loop);
 })();
