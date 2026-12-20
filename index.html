@@ -296,8 +296,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   #settingsBtn:active { background: #1d4ed8; border-color: #93c5fd; }
-  #gearIcon { display: block; width: 2px; height: 2px; background: #e2e8f0; }
-  #settingsBtn:active #gearIcon { background: #ffffff; }
+  #gearIcon { display: block; width: 24px; height: 24px; background: transparent; }
   /* Settings panel */
   #settings {
     position: fixed;
@@ -530,7 +529,8 @@
     zoom: 1,          // 0.82 far, 1 normal, 1.25 close
     joySize: 46,      // drag distance in px for full speed
     difficulty: 1,    // 0 easy, 1 normal, 2 hard
-    autoPause: true
+    autoPause: true,
+    breakPause: false  // pause after a level up card pick (off by default)
   };
 
   var DEFS = {
@@ -962,6 +962,7 @@
     { type: "toggle", key: "floatText", label: "FLOATING TEXT" },
     { type: "toggle", key: "grid", label: "GROUND GRID" },
     { type: "toggle", key: "autoPause", label: "AUTO-PAUSE" },
+    { type: "toggle", key: "breakPause", label: "UPGRADE PAUSE" },
     { type: "action", id: "fullscreen", label: "FULLSCREEN" }
   ];
   var quickBtns = [];
@@ -1550,8 +1551,15 @@
     if (pendingLevels > 0) {
       setText(ovSub, "CHOOSE " + pendingLevels + " MORE");
       showChoices();
-    } else {
+    } else if (settings.breakPause) {
       startBreak();
+    } else {
+      // Upgrade pause is off: go straight back to the action.
+      state = "playing";
+      breakTimer = 0;
+      hideOverlay();
+      player.invuln = Math.max(player.invuln, 0.4);
+      addFloater("GO!", player.x, player.y - 26, "#fde047", true);
     }
     updateHud();
   }

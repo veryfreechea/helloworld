@@ -23,8 +23,9 @@ Open `index.html` in a browser. That is all.
   the field at once, so they do not pile up in one big blob.
 - Toilets drop toilet-paper rolls when they die. Pick them up to gain XP.
 - Level up is slow at first, then slower each time. You get a card choice on
-  each level up, then a short break: enemies are pushed back, bullets are
-  cleared, and the timer stops for about 2 seconds.
+  each level up. The short pause after a level up is off by default. Turn on
+  UPGRADE PAUSE in the settings to get a 2 second freeze: enemies are pushed
+  back, bullets are cleared, and the timer stops.
 - Enemies grow as you level up and as time passes. They get more HP, more
   damage and more speed. The higher your level, the faster they grow.
 
@@ -121,6 +122,8 @@ Advanced settings at the bottom:
 - FLOATING TEXT: wave banners, damage numbers and pickup text.
 - GROUND GRID: the tile grid on the floor.
 - AUTO-PAUSE: pause the game when the window loses focus.
+- UPGRADE PAUSE: the 2 second freeze after you pick a level up card. Off by
+  default; when off, the game goes straight back to the action.
 - FULLSCREEN: enter or exit full screen.
 - RESET BEST: clear your saved best time.
 - RESET DEFAULTS: put every setting back to normal.
