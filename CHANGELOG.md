@@ -235,7 +235,7 @@ Added:
 
 ## 21. Adding this changelog
 
-- Added `CHANGELOG.md` with this full history. It is a repo file only and is not
+- Added `CHANGELOG.md` with this full history. It is a repo and is not
   part of the game.
 
 ## 22. Removing the separate font files
