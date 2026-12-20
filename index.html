@@ -135,7 +135,9 @@
     background: #0f172a; color: #bfdbfe; white-space: nowrap;
   }
   #weaponBar span.ult { color: #fde047; border-color: #fbbf24; text-shadow: 0 0 6px rgba(253, 224, 71, .6); }
-  canvas {
+  /* Only the game canvas fills the screen. Other canvases (the gear icon and
+     the level-up card icons) keep their own size and stay in their box. */
+  #cv {
     position: absolute;
     top: 0;
     left: 0;
@@ -248,7 +250,7 @@
   }
   #ovChoices button:active { filter: brightness(1.35); }
   #ovChoices .cn { font-weight: 800; color: #fde047; font-size: calc(15px * var(--ui)); width: calc(16px * var(--ui)); flex: none; }
-  #ovChoices .ci { width: calc(32px * var(--ui)); height: calc(32px * var(--ui)); flex: none; image-rendering: pixelated; }
+  #ovChoices .ci { position: static; display: block; width: calc(32px * var(--ui)); height: calc(32px * var(--ui)); flex: none; image-rendering: pixelated; }
   #ovChoices .cc { display: block; flex: 1; min-width: 0; }
   #ovChoices .tag { display: block; font-size: calc(9px * var(--ui)); font-weight: 700; letter-spacing: calc(1px * var(--ui)); color: #93c5fd; }
   #ovChoices b { display: block; font-size: calc(14px * var(--ui)); letter-spacing: 0.5px; color: #f8fafc; }
@@ -1740,6 +1742,15 @@
     cv.width = VIEW_W;
     cv.height = VIEW_H;
     ctx.imageSmoothingEnabled = false;
+    // Keep the camera on the player after any size change (first layout,
+    // rotation, mobile address bar). Without this the map can look shifted
+    // off screen when the window size settles after the first frame.
+    if (player) {
+      cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
+      cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
+    }
+    lastWinW = window.innerWidth || 0;
+    lastWinH = window.innerHeight || 0;
     // Scale the HTML text and panels with the screen: 1 on phones, bigger on
     // tablets and desktop screens. The CSS reads this value as --ui.
     var ui = Math.sqrt(w * h) / 720;
@@ -1751,6 +1762,7 @@
     }
   }
   var uiScale = 1;
+  var lastWinW = 0, lastWinH = 0;
   function xpNeed() {
     var l = player.level - 1;
     return Math.round(7 + l * 6.5 + Math.pow(l, 1.55));
@@ -4555,6 +4567,12 @@
     }
     ctx.fillStyle = "#060a16";
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // The camera always follows the player, so the map can never be drawn
+    // shifted off screen after a resize or in a menu state.
+    if (player) {
+      cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
+      cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
+    }
     var ox = Math.round(cam.x) + shx;
     var oy = Math.round(cam.y) + shy;
 
@@ -4883,6 +4901,9 @@
     lastTime = now;
     var dt = rawDt;
     if (dt > 0.05) dt = 0.05;
+    // Some browsers (and a page opened in a background tab) report a wrong
+    // window size at boot and send no resize event. Check it every frame.
+    if ((window.innerWidth || 0) !== lastWinW || (window.innerHeight || 0) !== lastWinH) resizeView();
     if (settingsOpen) {
       draw();
       window.requestAnimationFrame(loop);

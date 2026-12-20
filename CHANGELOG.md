@@ -362,6 +362,17 @@ Added:
   text and settings text, bigger wave and damage text on the canvas, and a
   dark outline on floating text.
 
+## 28. Fix the map shifting off screen on first load
+
+- Fixed the map looking misaligned or off screen when the HTML is opened for
+  the first time. The game now checks the window size every frame and
+  re-centres the camera on the player after any size change (first layout,
+  phone rotation, address bar). The camera also re-centres itself in every
+  draw, so a map can never use an old camera position.
+- Fixed the level-up card icons sitting at the top-left corner of the screen.
+  The full-screen canvas style now applies only to the game canvas, so card
+  icons stay inside their cards.
+
 ---
 
 ## Current game state (quick reference)
