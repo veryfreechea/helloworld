@@ -1,9 +1,10 @@
 # 🚽 Skibidi Survivor
 
 A small pixel-art survival game in the style of Survivor.io, with Skibidi Toilet
-characters. It is one HTML file with no build step and no libraries. It loads
-three small pixel font files from the same folder. It is a fan game. Skibidi
-Toilet is a series by DaFuq!?Boom!.
+characters. It is one HTML file with no build step and no libraries. The pixel
+fonts are embedded inside the HTML file, so it works as one file in any folder.
+The three `.woff2` files are also kept in the folder as copies. It is a fan
+game. Skibidi Toilet is a series by DaFuq!?Boom!.
 
 The fonts are Press Start 2P by CodeMan38 and Silkscreen by Jason Kottke. Both
 are free under the SIL Open Font License.
