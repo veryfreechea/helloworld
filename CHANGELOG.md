@@ -151,8 +151,8 @@ Added:
   served without the other files), the browser could not load them.
 - The three fonts are now embedded inside `index.html` as data in the CSS, so
   the game is one self-contained file again. The embedded data matches the
-  original files byte for byte. The `.woff2` files stay in the repo as source
-  copies.
+  original files byte for byte. The `.woff2` files were kept in the repo for a
+  while after this change, then removed later (see entry 22).
 
 ## 16. `6f43c41` Scale all UI text and panels with the screen
 
@@ -237,6 +237,13 @@ Added:
 
 - Added `CHANGELOG.md` with this full history. It is a repo file only and is not
   part of the game.
+
+## 22. Removing the separate font files
+
+- Deleted `pixel-title.woff2`, `pixel-text.woff2` and `pixel-text-bold.woff2`
+  from the repo. The game no longer uses them because all three fonts are
+  embedded inside `index.html`.
+- Updated the README and this changelog to match.
 
 ---
 
