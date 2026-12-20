@@ -104,14 +104,14 @@ Tap the pixel gear button in the bottom right corner to open the settings. The
 game freezes while the settings are open. Your settings are saved in the
 browser.
 
-Quick controls at the top:
+Simple settings at the top:
 
 - SOUND: turn all sound on or off.
 - VIBRATE: phone vibration when you take damage.
 - SHAKE: screen shake on big hits.
 - SCANLINES: the retro scanline overlay.
 
-More settings below:
+Advanced settings at the bottom:
 
 - VOLUME: sound level from 0% to 100%.
 - PARTICLES: OFF, LOW or FULL for hit and death sparks.
