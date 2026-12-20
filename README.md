@@ -1,20 +1,23 @@
-# 🛍️ Inventory tracker template
+# 🚽 Skibidi Pac-Man
 
-A Streamlit app showing how to use `st.data_editor` to read and modify a database. Behind the scenes
-this uses a simple SQLite database, but you can easily replace it with whatever your favorite DB is.
+A small pixel-art Pac-Man-like game with Skibidi Toilet characters. It is one
+self-contained HTML file with no dependencies and no build step.
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://inventory-tracker-template.streamlit.app/)
+### Play
 
-### How to run it on your own machine
+Open `index.html` in a browser. That is all.
 
-1. Install the requirements
+- You are a Skibidi Toilet head. Eat every toilet-paper roll to clear the maze.
+- Plungers are power pellets. They turn the Cameramen blue for a few seconds,
+  and then you can flush them for bonus points.
+- Avoid the Cameraman, Speakerman, TV Man, and Large Cameraman when they are
+  not blue.
 
-   ```
-   $ pip install -r requirements.txt
-   ```
+### Controls
 
-2. Run the app
+- Arrow keys or WASD to move.
+- `P` or `Esc` to pause.
+- On touch screens: swipe on the maze or use the on-screen buttons.
+- `Space`, `Enter`, or a tap starts and restarts the game.
 
-   ```
-   $ streamlit run streamlit_app.py
-   ```
+Your high score is saved in the browser.

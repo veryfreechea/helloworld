@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skibidi Pac-Man</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #05060f; }
+  body {
+    font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace;
+    color: #e2e8f0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 16px 0 24px;
+    box-sizing: border-box;
+  }
+  #game { width: 100%; max-width: 480px; padding: 0 12px; box-sizing: border-box; }
+  #title {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: #f472b6;
+    text-shadow: 0 0 14px rgba(244, 114, 182, .6);
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .lbl { color: #64748b; font-size: 9px; letter-spacing: 1.5px; }
+  .val {
+    color: #fde047;
+    font-weight: 700;
+    font-size: 14px;
+    text-shadow: 0 0 8px rgba(253, 224, 71, .45);
+  }
+  #lives { color: #f8fafc; font-size: 14px; letter-spacing: 2px; line-height: 1; }
+  #stageWrap {
+    position: relative;
+    border: 3px solid #3b82f6;
+    box-shadow: 0 0 18px rgba(59, 130, 246, .45), inset 0 0 30px rgba(59, 130, 246, .15);
+    background: #05060f;
+    line-height: 0;
+    cursor: pointer;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    touch-action: none;
+  }
+  #scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    padding: 14px;
+    box-sizing: border-box;
+    background: rgba(5, 6, 15, .74);
+    pointer-events: none;
+  }
+  #overlay.hidden { display: none; }
+  .ov-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fde047;
+    text-shadow: 0 0 12px rgba(253, 224, 71, .7);
+  }
+  .ov-title.pink { color: #f472b6; text-shadow: 0 0 12px rgba(244, 114, 182, .7); }
+  .ov-sub {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #93c5fd;
+    max-width: 290px;
+    line-height: 1.7;
+  }
+  #pad {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 6px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  #pad button {
+    appearance: none;
+    border: 2px solid #334155;
+    background: #0f172a;
+    color: #93c5fd;
+    font-size: 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    font-family: inherit;
+  }
+  #pad button:active { background: #1d4ed8; color: #ffffff; border-color: #60a5fa; }
+  #pad .up { grid-column: 2; grid-row: 1; }
+  #pad .left { grid-column: 1; grid-row: 2; }
+  #pad .down { grid-column: 2; grid-row: 2; }
+  #pad .right { grid-column: 3; grid-row: 2; }
+  #hint {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <h1 id="title">SKIBIDI PAC</h1>
+  <div id="hud">
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
+    <div class="stat"><span class="lbl">Round</span><span class="val" id="round">1</span></div>
+    <div class="stat"><span class="lbl">High</span><span class="val" id="high">0</span></div>
+    <div class="stat"><span class="lbl">Lives</span><span id="lives">&#128701;&#128701;&#128701;</span></div>
+  </div>
+  <div id="stageWrap">
+    <canvas id="cv" width="304" height="320"></canvas>
+    <div id="scan"></div>
+    <div id="overlay">
+      <div class="ov-title" id="ovTitle">SKIBIDI PAC</div>
+      <div class="ov-sub" id="ovSub"></div>
+    </div>
+  </div>
+  <div id="pad">
+    <button class="up" data-dir="up" aria-label="Up">&#9650;</button>
+    <button class="left" data-dir="left" aria-label="Left">&#9664;</button>
+    <button class="down" data-dir="down" aria-label="Down">&#9660;</button>
+    <button class="right" data-dir="right" aria-label="Right">&#9654;</button>
+  </div>
+  <div id="hint">Arrows / WASD &middot; P pause &middot; Swipe on mobile</div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  // Maze legend: '#' wall, '.' toilet-paper roll, 'o' plunger (power pellet).
+  var MAZE = [
+    "###################",
+    "#........#........#",
+    "#.##.###.#.###.##.#",
+    "#o##.###.#.###.##o#",
+    "#.................#",
+    "#.##.#.#####.#.##.#",
+    "#....#...#...#....#",
+    "####.###.#.###.####",
+    "#......#...#......#",
+    "#.####.#.#.#.####.#",
+    "#....#.......#....#",
+    "####.#.#####.#.####",
+    "#........#........#",
+    "#.##.###.#.###.##.#",
+    "#o.#.....G.....#.o#",
+    "##.#.#.#####.#.#.##",
+    "#....#...#...#....#",
+    "#.######.#.######.#",
+    "#.................#",
+    "###################"
+  ];
+
+  var TILE = 16, COLS = 19, ROWS = 20;
+  var DIRS = [{ x: 0, y: -1 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }]; // up, left, down, right
+  var PLAYER_START = { x: 9, y: 10 };
+  var GHOST_HOMES = [{ x: 8, y: 14 }, { x: 9, y: 14 }, { x: 10, y: 14 }, { x: 11, y: 14 }];
+  var PLAYER_SPEED = 6.4; // tiles per second
+  var GHOST_TYPES = [
+    { color: "#3b82f6", speed: 5.0, eye: "cam",   corner: { x: 17, y: 1 } },
+    { color: "#ef4444", speed: 5.1, eye: "speak", corner: { x: 1, y: 1 } },
+    { color: "#a855f7", speed: 4.9, eye: "tv",    corner: { x: 17, y: 18 } },
+    { color: "#f97316", speed: 4.6, eye: "cam",   corner: { x: 1, y: 18 } }
+  ];
+  var BEST_KEY = "skibidi_pac_high";
+
+  // ---- Pixel sprites (8x8 grids, each cell drawn as 2x2 pixels) ----
+  var PAL_TOILET = { h: "#5b3a1e", s: "#f6c99b", k: "#1a1325", w: "#f8fafc", g: "#94a3b8", r: "#dc2626" };
+  var TOILET_OPEN = [
+    ".hhhhhh.",
+    "hhhhhhhh",
+    "hssssssh",
+    "hskssksh",
+    "hsrrrrsh",
+    "wwwwwwww",
+    ".wwggww.",
+    "..wwww.."
+  ];
+  var TOILET_CLOSED = [
+    ".hhhhhh.",
+    "hhhhhhhh",
+    "hssssssh",
+    "hskssksh",
+    "hssrrssh",
+    "wwwwwwww",
+    ".wwggww.",
+    "..wwww.."
+  ];
+  var GHOST_BODY = [
+    "..cccc..",
+    ".cccccc.",
+    "cccccccc",
+    "cccccccc",
+    "cccccccc",
+    "cccccccc",
+    "cccccccc",
+    "cc.cc.cc"
+  ];
+  var EATEN_ROWS = [
+    "........",
+    "........",
+    ".ww..ww.",
+    ".wk..kw.",
+    ".ww..ww.",
+    "........",
+    "........",
+    "........"
+  ];
+
+  function ghostSprite(eye, mode) {
+    if (mode === "eaten") {
+      return { rows: EATEN_ROWS, pal: { w: "#f8fafc", k: "#0f172a" } };
+    }
+    var rows = GHOST_BODY.slice();
+    if (mode === "fright") {
+      rows[2] = "cwwccwwc";
+      rows[3] = "cwkcckwc";
+      rows[4] = "cwwccwwc";
+      rows[5] = "ccwccwcc";
+    } else if (eye === "cam") {
+      rows[2] = "ccwwwwcc";
+      rows[3] = "ccwkkwcc";
+      rows[4] = "ccwwwwcc";
+    } else if (eye === "speak") {
+      rows[2] = "cwwccwwc";
+      rows[3] = "cwkcckwc";
+      rows[4] = "cwwccwwc";
+    } else {
+      rows[2] = "cwwwwwwc";
+      rows[3] = "cwrwwrwc";
+      rows[4] = "cwwwwwwc";
+    }
+    return { rows: rows, pal: { c: "#000000", w: "#f8fafc", k: "#0f172a", r: "#ef4444" } };
+  }
+
+  // ---- DOM references ----
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  var stageWrap = document.getElementById("stageWrap");
+  var ov = document.getElementById("overlay");
+  var ovTitle = document.getElementById("ovTitle");
+  var ovSub = document.getElementById("ovSub");
+  var elScore = document.getElementById("score");
+  var elRound = document.getElementById("round");
+  var elHigh = document.getElementById("high");
+  var elLives = document.getElementById("lives");
+
+  // ---- Game state ----
+  var grid = null;
+  var pelletMap = new Map();
+  var pelletsLeft = 0;
+  var player = null;
+  var ghosts = [];
+  var floaters = [];
+  var score = 0, highScore = 0, lives = 3, round = 1, ghostCombo = 0;
+  var state = "attract"; // attract | ready | playing | paused | dying | gameover | won
+  var stateTimer = 0;
+  var animTime = 0;
+  var lastTime = 0;
+  var scatter = true;
+  var scatterTimer = 4;
+  var wallCanvas = null;
+
+  try {
+    highScore = parseInt(window.localStorage.getItem(BEST_KEY) || "0", 10) || 0;
+  } catch (e) {
+    highScore = 0;
+  }
+
+  // ---- Maze helpers ----
+  function tileAt(x, y) {
+    if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return "#";
+    return grid[y][x];
+  }
+  function canWalk(x, y) {
+    return tileAt(x, y) !== "#";
+  }
+
+  function buildWalls() {
+    var c = document.createElement("canvas");
+    c.width = COLS * TILE;
+    c.height = ROWS * TILE;
+    var g = c.getContext("2d");
+    function isWall(x, y) {
+      if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return true;
+      return MAZE[y][x] === "#";
+    }
+    for (var y = 0; y < ROWS; y++) {
+      for (var x = 0; x < COLS; x++) {
+        if (MAZE[y][x] !== "#") continue;
+        var px = x * TILE, py = y * TILE;
+        g.fillStyle = "#0c1238";
+        g.fillRect(px, py, TILE, TILE);
+        g.fillStyle = "#3f6df0";
+        if (!isWall(x, y - 1)) g.fillRect(px, py, TILE, 2);
+        if (!isWall(x, y + 1)) g.fillRect(px, py + TILE - 2, TILE, 2);
+        if (!isWall(x - 1, y)) g.fillRect(px, py, 2, TILE);
+        if (!isWall(x + 1, y)) g.fillRect(px + TILE - 2, py, 2, TILE);
+      }
+    }
+    return c;
+  }
+
+  function resetLevel() {
+    grid = MAZE.map(function (row) {
+      return row.split("").map(function (ch) { return ch === "G" ? " " : ch; });
+    });
+    pelletMap = new Map();
+    pelletsLeft = 0;
+    for (var y = 0; y < ROWS; y++) {
+      for (var x = 0; x < COLS; x++) {
+        var ch = grid[y][x];
+        if (ch === "." || ch === "o") {
+          pelletMap.set(x + "," + y, { x: x, y: y, power: ch === "o" });
+          pelletsLeft++;
+        }
+      }
+    }
+    // No pellets under the player start or the ghost spawns.
+    if (pelletMap.delete(PLAYER_START.x + "," + PLAYER_START.y)) pelletsLeft--;
+    for (var i = 0; i < GHOST_HOMES.length; i++) {
+      if (pelletMap.delete(GHOST_HOMES[i].x + "," + GHOST_HOMES[i].y)) pelletsLeft--;
+    }
+  }
+
+  function resetPositions() {
+    player = {
+      tx: PLAYER_START.x,
+      ty: PLAYER_START.y,
+      dir: { x: 1, y: 0 },
+      nextDir: null,
+      progress: 0,
+      face: false
+    };
+    ghosts = GHOST_TYPES.map(function (t, i) {
+      return {
+        tx: GHOST_HOMES[i].x,
+        ty: GHOST_HOMES[i].y,
+        home: GHOST_HOMES[i],
+        corner: t.corner,
+        dir: { x: 0, y: 0 },
+        progress: 0,
+        state: "normal", // normal | eaten
+        fright: 0,
+        rest: 0,
+        speed: t.speed,
+        type: i,
+        eye: t.eye,
+        color: t.color,
+        jitter: { x: 0, y: 0 },
+        jitterTimer: 0
+      };
+    });
+    floaters = [];
+    ghostCombo = 0;
+    scatter = true;
+    scatterTimer = 4;
+  }
+
+  // ---- HUD / overlay ----
+  function setHud() {
+    elScore.textContent = String(score);
+    elRound.textContent = String(round);
+    elHigh.textContent = String(highScore);
+    var icons = "";
+    for (var i = 0; i < Math.max(0, lives); i++) icons += "\uD83D\uDEBD";
+    elLives.textContent = icons;
+  }
+
+  function showOverlay(title, sub, pink) {
+    ovTitle.textContent = title;
+    ovTitle.className = "ov-title" + (pink ? " pink" : "");
+    ovSub.innerHTML = sub || "";
+    ov.classList.remove("hidden");
+  }
+  function hideOverlay() {
+    ov.classList.add("hidden");
+  }
+
+  function saveHigh() {
+    if (score > highScore) {
+      highScore = score;
+      try { window.localStorage.setItem(BEST_KEY, String(highScore)); } catch (e) { /* ignore */ }
+    }
+    setHud();
+  }
+
+  function showAttract() {
+    resetLevel();
+    resetPositions();
+    state = "attract";
+    showOverlay(
+      "SKIBIDI PAC",
+      "EAT TOILET ROLLS &middot; DODGE CAMERAMEN<br>" +
+      "GRAB PLUNGERS TO FLUSH THEM<br>" +
+      "<span style='color:#fde047'>PRESS AN ARROW KEY OR TAP TO START</span>",
+      false
+    );
+    setHud();
+  }
+
+  function startGame(fullReset) {
+    if (fullReset) {
+      score = 0;
+      lives = 3;
+      round = 1;
+    }
+    resetLevel();
+    resetPositions();
+    state = "ready";
+    stateTimer = 1.1;
+    showOverlay("READY!", "GOBBLE THE TOILET ROLLS", false);
+    setHud();
+  }
+
+  // ---- Entities ----
+  function entityPos(e) {
+    return {
+      x: (e.tx + 0.5 + e.dir.x * e.progress) * TILE,
+      y: (e.ty + 0.5 + e.dir.y * e.progress) * TILE
+    };
+  }
+
+  function setPlayerDir(dx, dy) {
+    if (player) player.nextDir = { x: dx, y: dy };
+  }
+
+  function addFloater(text, tx, ty, color) {
+    floaters.push({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE - 4, text: text, color: color, life: 0.8 });
+  }
+
+  function updatePlayer(dt) {
+    var budget = PLAYER_SPEED * TILE * dt;
+    var nd = player.nextDir;
+    // Instant turn-around is allowed in the middle of a tile.
+    if (nd && nd.x === -player.dir.x && nd.y === -player.dir.y && player.progress > 0) {
+      player.tx += player.dir.x;
+      player.ty += player.dir.y;
+      player.progress = 1 - player.progress;
+      player.dir = nd;
+      player.nextDir = null;
+      if (nd.x !== 0) player.face = nd.x < 0;
+    }
+    var guard = 0;
+    while (budget > 0 && guard++ < 8) {
+      if (player.progress === 0) {
+        if (player.nextDir && canWalk(player.tx + player.nextDir.x, player.ty + player.nextDir.y)) {
+          player.dir = player.nextDir;
+          player.nextDir = null;
+          if (player.dir.x !== 0) player.face = player.dir.x < 0;
+        }
+        if (!canWalk(player.tx + player.dir.x, player.ty + player.dir.y)) break;
+      }
+      var remain = (1 - player.progress) * TILE;
+      var step = Math.min(budget, remain);
+      player.progress += step / TILE;
+      budget -= step;
+      if (player.progress >= 1 - 1e-9) {
+        player.tx += player.dir.x;
+        player.ty += player.dir.y;
+        player.progress = 0;
+        eatAt(player.tx, player.ty);
+        if (state !== "playing") return;
+      }
+    }
+  }
+
+  function eatAt(x, y) {
+    var key = x + "," + y;
+    var p = pelletMap.get(key);
+    if (!p) return;
+    pelletMap.delete(key);
+    pelletsLeft--;
+    if (p.power) {
+      score += 50;
+      ghostCombo = 0;
+      for (var i = 0; i < ghosts.length; i++) {
+        if (ghosts[i].state === "normal") {
+          ghosts[i].fright = 7;
+          reverseGhost(ghosts[i]);
+        }
+      }
+      addFloater("+50", x, y, "#f472b6");
+    } else {
+      score += 10;
+    }
+    saveHigh();
+    if (pelletsLeft <= 0) winRound();
+  }
+
+  function winRound() {
+    state = "won";
+    score += 100 * round;
+    round++;
+    saveHigh();
+    showOverlay("MAZE FLUSHED!", "PRESS SPACE OR TAP FOR ROUND " + round, true);
+  }
+
+  function playerDies() {
+    if (state !== "playing") return;
+    lives--;
+    state = "dying";
+    stateTimer = 1.0;
+    setHud();
+    showOverlay("FLUSHED!", "A CAMERAMAN GOT YOU", true);
+  }
+
+  // ---- Ghosts ----
+  function reverseGhost(g) {
+    if (g.state !== "normal" || (g.dir.x === 0 && g.dir.y === 0)) return;
+    if (g.progress > 0) {
+      g.tx += g.dir.x;
+      g.ty += g.dir.y;
+      g.progress = 1 - g.progress;
+    }
+    g.dir = { x: -g.dir.x, y: -g.dir.y };
+  }
+
+  function ghostTarget(g) {
+    if (g.state === "eaten") return g.home;
+    if (scatter) return g.corner;
+    var px = player.tx, py = player.ty;
+    if (g.type === 0) return { x: px, y: py };
+    if (g.type === 1) return { x: px + player.dir.x * 3, y: py + player.dir.y * 3 };
+    if (g.type === 2) return { x: px - player.dir.x * 3, y: py - player.dir.y * 3 };
+    return { x: px + g.jitter.x, y: py + g.jitter.y };
+  }
+
+  function chooseGhostDir(g, frightened) {
+    var opts = [];
+    for (var i = 0; i < DIRS.length; i++) {
+      var d = DIRS[i];
+      if ((g.dir.x !== 0 || g.dir.y !== 0) && d.x === -g.dir.x && d.y === -g.dir.y) continue;
+      if (canWalk(g.tx + d.x, g.ty + d.y)) opts.push(d);
+    }
+    if (opts.length === 0) {
+      for (var j = 0; j < DIRS.length; j++) {
+        if (canWalk(g.tx + DIRS[j].x, g.ty + DIRS[j].y)) return DIRS[j];
+      }
+      return { x: 0, y: 0 };
+    }
+    if (frightened) return opts[Math.floor(Math.random() * opts.length)];
+    var t = ghostTarget(g);
+    var best = opts[0], bestDist = Infinity;
+    for (var k = 0; k < opts.length; k++) {
+      var dx = g.tx + opts[k].x - t.x;
+      var dy = g.ty + opts[k].y - t.y;
+      var dist = dx * dx + dy * dy;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = opts[k];
+      }
+    }
+    return best;
+  }
+
+  function moveGhost(g, dt) {
+    if (g.rest > 0) {
+      g.rest = Math.max(0, g.rest - dt);
+      return;
+    }
+    var frightened = g.state === "normal" && g.fright > 0;
+    var tilesPerSec = g.state === "eaten" ? 12 : (frightened ? g.speed * 0.62 : g.speed);
+    var budget = tilesPerSec * TILE * dt;
+    var guard = 0;
+    while (budget > 0 && guard++ < 12) {
+      if (g.progress === 0) {
+        if (g.state === "eaten" && g.tx === g.home.x && g.ty === g.home.y) {
+          g.state = "normal";
+          g.fright = 0;
+          g.rest = 1.0;
+          g.dir = { x: 0, y: 0 };
+          break;
+        }
+        g.dir = chooseGhostDir(g, frightened);
+        if (g.dir.x === 0 && g.dir.y === 0) break;
+      }
+      var remain = (1 - g.progress) * TILE;
+      var step = Math.min(budget, remain);
+      g.progress += step / TILE;
+      budget -= step;
+      if (g.progress >= 1 - 1e-9) {
+        g.tx += g.dir.x;
+        g.ty += g.dir.y;
+        g.progress = 0;
+      }
+    }
+  }
+
+  function checkCollisions() {
+    var pp = entityPos(player);
+    for (var i = 0; i < ghosts.length; i++) {
+      var g = ghosts[i];
+      if (g.state === "eaten" || g.rest > 0) continue;
+      var gp = entityPos(g);
+      var dx = pp.x - gp.x, dy = pp.y - gp.y;
+      var reach = TILE * 0.7;
+      if (dx * dx + dy * dy < reach * reach) {
+        if (g.fright > 0) {
+          g.state = "eaten";
+          g.fright = 0;
+          ghostCombo = Math.min(ghostCombo + 1, 4);
+          var gain = 200 * Math.pow(2, ghostCombo - 1);
+          score += gain;
+          addFloater("+" + gain, g.tx, g.ty, "#7dd3fc");
+          saveHigh();
+        } else {
+          playerDies();
+          return;
+        }
+      }
+    }
+  }
+
+  // ---- Drawing ----
+  function drawSprite(c, rows, pal, cx, cy, flip) {
+    var px = Math.round(cx) - 8, py = Math.round(cy) - 8;
+    for (var r = 0; r < 8; r++) {
+      var row = rows[r];
+      for (var i = 0; i < 8; i++) {
+        var ch = row[flip ? 7 - i : i];
+        var col = pal[ch];
+        if (!col) continue;
+        c.fillStyle = col;
+        c.fillRect(px + i * 2, py + r * 2, 2, 2);
+      }
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = "#05060f";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(wallCanvas, 0, 0);
+
+    // Pellets: toilet-paper rolls and plungers.
+    pelletMap.forEach(function (p) {
+      var cx = p.x * TILE + TILE / 2;
+      var cy = p.y * TILE + TILE / 2;
+      if (p.power) {
+        var flash = Math.sin(animTime * 8) > 0;
+        ctx.fillStyle = flash ? "#fde047" : "#ef4444";
+        ctx.fillRect(cx - 4, cy - 1, 8, 5);
+        ctx.fillStyle = flash ? "#f59e0b" : "#b91c1c";
+        ctx.fillRect(cx - 4, cy + 2, 8, 2);
+        ctx.fillStyle = "#b45309";
+        ctx.fillRect(cx - 1, cy - 7, 2, 7);
+      } else {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(cx - 3, cy - 3, 6, 6);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(cx - 1, cy - 1, 2, 2);
+      }
+    });
+
+    // Player: Skibidi Toilet head chomping.
+    if (!(state === "dying" && Math.floor(stateTimer * 12) % 2 === 1)) {
+      var pp = entityPos(player);
+      var moving = player.progress > 0 || canWalk(player.tx + player.dir.x, player.ty + player.dir.y);
+      var frame = (moving && state !== "dying") ? Math.floor(animTime * 9) % 2 : 0;
+      drawSprite(ctx, frame === 0 ? TOILET_OPEN : TOILET_CLOSED, PAL_TOILET, pp.x, pp.y, player.face);
+    }
+
+    // Ghosts: Cameramen, Speakerman, TV Man, Large Cameraman.
+    for (var i = 0; i < ghosts.length; i++) {
+      var g = ghosts[i];
+      if (g.rest > 0 && Math.floor(animTime * 12) % 2 === 0) continue;
+      var gp = entityPos(g);
+      var mode = "normal";
+      if (g.state === "eaten") {
+        mode = "eaten";
+      } else if (g.fright > 0) {
+        mode = (g.fright < 2 && Math.floor(animTime * 10) % 2 === 0) ? "frightWhite" : "fright";
+      }
+      var sp = ghostSprite(g.eye, mode === "frightWhite" ? "fright" : mode);
+      var pal = { c: g.color, w: sp.pal.w, k: sp.pal.k, r: sp.pal.r };
+      if (mode === "fright") {
+        pal.c = "#1d4ed8";
+      } else if (mode === "frightWhite") {
+        pal.c = "#f1f5f9";
+        pal.w = "#1d4ed8";
+        pal.k = "#f1f5f9";
+      }
+      drawSprite(ctx, sp.rows, pal, gp.x, gp.y, false);
+    }
+
+    // Floating score text.
+    if (floaters.length > 0) {
+      ctx.font = "bold 9px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (var f = 0; f < floaters.length; f++) {
+        var fl = floaters[f];
+        ctx.globalAlpha = Math.max(0, Math.min(1, fl.life / 0.5));
+        ctx.fillStyle = fl.color;
+        ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y));
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ---- Main loop ----
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05;
+    animTime += dt;
+
+    if (state === "playing") {
+      scatterTimer -= dt;
+      if (scatterTimer <= 0) {
+        scatter = !scatter;
+        scatterTimer = scatter ? 5 : 14;
+      }
+      for (var i = 0; i < ghosts.length; i++) {
+        var g = ghosts[i];
+        if (g.fright > 0) g.fright = Math.max(0, g.fright - dt);
+        if (g.type === 3 && g.state === "normal") {
+          g.jitterTimer -= dt;
+          if (g.jitterTimer <= 0) {
+            g.jitterTimer = 2.2;
+            g.jitter = { x: Math.floor(Math.random() * 9) - 4, y: Math.floor(Math.random() * 7) - 3 };
+          }
+        }
+      }
+      updatePlayer(dt);
+      if (state === "playing") {
+        for (var j = 0; j < ghosts.length; j++) moveGhost(ghosts[j], dt);
+        checkCollisions();
+      }
+      for (var f = 0; f < floaters.length; f++) {
+        floaters[f].life -= dt;
+        floaters[f].y -= 14 * dt;
+      }
+      floaters = floaters.filter(function (fl) { return fl.life > 0; });
+    } else if (state === "ready") {
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        state = "playing";
+        hideOverlay();
+      }
+    } else if (state === "dying") {
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        if (lives > 0) {
+          resetPositions();
+          state = "ready";
+          stateTimer = 1.0;
+          showOverlay("READY!", "LIVES LEFT: " + lives, false);
+        } else {
+          state = "gameover";
+          showOverlay("GAME OVER", "SCORE " + score + " &middot; HIGH " + highScore + "<br>PRESS SPACE OR TAP TO RETRY", true);
+        }
+      }
+    }
+
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ---- Input ----
+  var KEYMAP = {
+    ArrowUp: [0, -1], KeyW: [0, -1],
+    ArrowDown: [0, 1], KeyS: [0, 1],
+    ArrowLeft: [-1, 0], KeyA: [-1, 0],
+    ArrowRight: [1, 0], KeyD: [1, 0]
+  };
+
+  function tapAction() {
+    if (state === "attract" || state === "gameover") startGame(true);
+    else if (state === "won") startGame(false);
+    else if (state === "paused") {
+      state = "playing";
+      hideOverlay();
+    }
+  }
+
+  window.addEventListener("keydown", function (e) {
+    var d = KEYMAP[e.code];
+    if (d) {
+      e.preventDefault();
+      tapAction();
+      setPlayerDir(d[0], d[1]);
+      return;
+    }
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      tapAction();
+      return;
+    }
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (state === "playing") {
+        state = "paused";
+        showOverlay("PAUSED", "PRESS P OR TAP TO RESUME", false);
+      } else if (state === "paused") {
+        state = "playing";
+        hideOverlay();
+      }
+    }
+  });
+
+  window.addEventListener("blur", function () {
+    if (state === "playing") {
+      state = "paused";
+      showOverlay("PAUSED", "PRESS P OR TAP TO RESUME", false);
+    }
+  });
+
+  var pointerStart = null;
+  stageWrap.addEventListener("pointerdown", function (e) {
+    pointerStart = { x: e.clientX, y: e.clientY };
+  });
+  stageWrap.addEventListener("pointerup", function (e) {
+    if (state === "attract" || state === "gameover" || state === "won" || state === "paused") {
+      tapAction();
+      return;
+    }
+    if (!pointerStart) return;
+    var dx = e.clientX - pointerStart.x;
+    var dy = e.clientY - pointerStart.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= 18) {
+      if (Math.abs(dx) > Math.abs(dy)) setPlayerDir(dx > 0 ? 1 : -1, 0);
+      else setPlayerDir(0, dy > 0 ? 1 : -1);
+    }
+    pointerStart = null;
+  });
+
+  var DIRMAP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  Array.prototype.forEach.call(document.querySelectorAll("#pad button"), function (btn) {
+    btn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      tapAction();
+      var v = DIRMAP[btn.getAttribute("data-dir")];
+      setPlayerDir(v[0], v[1]);
+    });
+  });
+
+  // ---- Boot ----
+  wallCanvas = buildWalls();
+  showAttract();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
