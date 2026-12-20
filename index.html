@@ -1555,7 +1555,6 @@
         renderChoices(slotCards);
         return;
       }
-      addFloater("ULTIMATE SLOT SAVED!", player.x, player.y - 34, "#fde047", true);
       sub = "FREE ULTIMATE SLOT: " + (player.ultSlots - ultOwned()) + "<br>" + sub;
     }
     showOverlay("LEVEL " + player.level + "!", sub, true, true);
@@ -1568,7 +1567,6 @@
     if (c.kind === "promote" || c.kind === "skip") {
       if (c.kind === "promote") evolveWeapon(c.wid);
       else {
-        addFloater("SLOT SAVED!", player.x, player.y - 30, "#fde047", true);
         sfx("pickup");
       }
       var subSlot = pendingLevels > 1 ? "CHOOSE " + pendingLevels + " UPGRADES" : "CHOOSE AN UPGRADE";
@@ -1579,13 +1577,10 @@
     }
     if (c.kind === "new") {
       player.weapons.push(makeWeapon(c.wid));
-      addFloater(WEAPONS[c.wid].name + "!", player.x, player.y - 26, "#38bdf8", true);
       sfx("pickup");
     } else if (c.kind === "upgrade" || c.kind === "overclock") {
       var w = findWeapon(c.wid);
       if (w) w.lvl++;
-      var oc = c.kind === "overclock";
-      addFloater((oc ? "OVERCLOCK LV " : WEAPONS[c.wid].name + " LV ") + (w ? w.lvl : ""), player.x, player.y - 26, oc ? "#fb923c" : "#4ade80", false);
       sfx("pickup");
     } else if (c.kind === "ultimate") {
       evolveWeapon(c.wid);
@@ -1606,7 +1601,6 @@
       breakTimer = 0;
       hideOverlay();
       player.invuln = Math.max(player.invuln, 0.4);
-      addFloater("GO!", player.x, player.y - 26, "#fde047", true);
     }
     updateHud();
   }
@@ -1670,7 +1664,6 @@
     brNum = null;
     brFill = null;
     hideOverlay();
-    addFloater("GO!", player.x, player.y - 26, "#fde047", true);
   }
 
   function updateBreak(dt) {
@@ -1876,9 +1869,36 @@
   }
 
   // ---- Entities ----
+  // Floating text never overlaps: a new line goes above any line that is still
+  // on screen, an identical line refreshes instead of stacking, and the oldest
+  // small line makes room when there are too many.
+  var MAX_FLOATERS = 5;
   function addFloater(text, x, y, color, big) {
     if (!settings.floatText) return;
-    floaters.push({ x: x, y: y, text: text, color: color, life: big ? 1.6 : 0.8, big: !!big });
+    big = !!big;
+    var life = big ? 1.6 : 0.8;
+    var k;
+    for (k = 0; k < floaters.length; k++) {
+      if (floaters[k].text === text) {
+        floaters[k].life = life;
+        floaters[k].color = color;
+        floaters[k].big = big;
+        return;
+      }
+    }
+    while (floaters.length >= MAX_FLOATERS) {
+      var drop = 0;
+      for (k = 0; k < floaters.length; k++) {
+        if (!floaters[k].big) { drop = k; break; }
+      }
+      floaters.splice(drop, 1);
+    }
+    var ny = y;
+    for (k = 0; k < floaters.length; k++) {
+      var o = floaters[k];
+      ny = Math.min(ny, o.y - ((big || o.big) ? 15 : 11));
+    }
+    floaters.push({ x: x, y: ny, text: text, color: color, life: life, big: big });
   }
 
   function nearestEnemy(x, y, maxDist) {
