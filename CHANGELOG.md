@@ -340,6 +340,28 @@ Added:
 - All floor features are flat decals: they never block movement.
 - Updated the README map description.
 
+## 27. Map every 10 waves, new enemy art, card icons, faster enemies and a cleaner top bar
+
+- AUTO map mode now changes the map every 10 waves instead of every wave.
+  The wave message says NEW MAP when the map changes.
+- Top bar now shows only four stats: WAVE, ENEMIES, TIME and LEVEL. The wave
+  number and the enemies left are now separate numbers. The KILLS stat and
+  the SHOW FPS setting were removed.
+- Enemies are a little faster, and the Cameraman is faster too (116 speed),
+  so the Cameraman can outrun every enemy easily.
+- Added two new enemies: the Medic Toilet (heals nearby toilets) and the
+  Laser Sniper Toilet (keeps a mid distance and fires fast pink bolts).
+- Redrew every enemy sprite on a 16x16 grid (12x12 for the Parasitic Toilet)
+  with an outline, shaded tank, face and bowl highlights. Redrew the boss
+  sprites too.
+- Added 12x12 pixel icons for all 12 weapons and all 13 passives. Level-up
+  cards now show the icon for the card.
+- Improved the knife, camera blast, shoulder dart, railgun bolt and plunger
+  sprites with dark outlines and highlights.
+- Made pixel text easier to read: larger HUD labels and values, larger card
+  text and settings text, bigger wave and damage text on the canvas, and a
+  dark outline on floating text.
+
 ---
 
 ## Current game state (quick reference)
@@ -348,7 +370,9 @@ Added:
 - **Lives**: 100 HP. Start with 1 HP regeneration per second. Clearing a wave
   heals 10 HP. When HP hits 0, the run ends (unless a revive is owned).
 - **Waves**: each wave has a set number of toilets. Every 5th wave is a boss
-  wave. Enemy HP, damage and speed grow with level and time.
+  wave. Enemy HP, damage and speed grow with level and time. In AUTO mode the
+  map changes every 10 waves.
+- **Top bar**: wave number, enemies left, time and level (only these four).
 - **Healing cards**: Repair Crew (+regen), Field Repair (heal), Backup Unit
   (revive once), Core Armor (armor), and other passive cards.
 - **Controls**: drag anywhere to move (keyboard: arrow keys or WASD). Press
@@ -381,7 +405,6 @@ Added:
 | AUTO-AIM | Weapons target the NEAREST, WEAKEST or BOSS enemy. | NEAREST |
 | FLOATING TEXT | Wave, boss and ultimate messages above the player. | ON |
 | GROUND GRID | Tile grid on the floor. | ON |
-| SHOW FPS | Frame rate counter in the top HUD. | OFF |
 | FULLSCREEN | Enter or exit full screen. | - |
 | RESET BEST | Clear the saved best survival time. | - |
 | RESET DEFAULTS | Put every setting back to its default. | - |

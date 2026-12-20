@@ -51,7 +51,7 @@
     bottom: 0;
     left: 0;
     font-family: 'Silkscreen', ui-monospace, "Courier New", monospace;
-    font-size: calc(11px * var(--ui));
+    font-size: calc(12px * var(--ui));
     color: #e2e8f0;
     -webkit-font-smoothing: none;
     -webkit-user-select: none;
@@ -82,17 +82,17 @@
     max-width: calc(640px * var(--ui));
     margin: 0 auto calc(6px * var(--ui));
     box-sizing: border-box;
-    font-size: calc(11px * var(--ui));
+    font-size: calc(12px * var(--ui));
     letter-spacing: calc(1px * var(--ui));
     text-transform: uppercase;
     text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
   }
   .stat { display: flex; flex-direction: column; gap: calc(2px * var(--ui)); }
-  .lbl { color: #94a3b8; font-size: calc(8px * var(--ui)); letter-spacing: calc(1px * var(--ui)); }
+  .lbl { color: #dbe4f0; font-size: calc(10px * var(--ui)); font-weight: 700; letter-spacing: calc(1px * var(--ui)); }
   .val {
     color: #fde047;
     font-weight: 700;
-    font-size: calc(13px * var(--ui));
+    font-size: calc(16px * var(--ui));
     text-shadow: 0 0 8px rgba(253, 224, 71, .45), 0 1px 3px rgba(0, 0, 0, .9);
   }
   #bars { width: 100%; max-width: calc(640px * var(--ui)); box-sizing: border-box; margin: 0 auto calc(8px * var(--ui)); }
@@ -115,7 +115,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: calc(8px * var(--ui));
+    font-size: calc(10px * var(--ui));
     font-weight: 700;
     letter-spacing: calc(1px * var(--ui));
     color: #ffffff;
@@ -130,9 +130,9 @@
   #xpFill { height: 100%; width: 0%; background: #38bdf8; transition: width .1s linear; }
   #weaponBar { display: flex; flex-wrap: wrap; gap: calc(4px * var(--ui)); margin-top: calc(5px * var(--ui)); min-height: calc(14px * var(--ui)); }
   #weaponBar span {
-    font-size: calc(7px * var(--ui)); font-weight: 700; letter-spacing: 0.5px;
-    padding: calc(1px * var(--ui)) calc(4px * var(--ui)); border: calc(1px * var(--ui)) solid #334155; border-radius: calc(3px * var(--ui));
-    background: #0f172a; color: #93c5fd; white-space: nowrap;
+    font-size: calc(9px * var(--ui)); font-weight: 700; letter-spacing: 0.5px;
+    padding: calc(2px * var(--ui)) calc(5px * var(--ui)); border: calc(1px * var(--ui)) solid #334155; border-radius: calc(3px * var(--ui));
+    background: #0f172a; color: #bfdbfe; white-space: nowrap;
   }
   #weaponBar span.ult { color: #fde047; border-color: #fbbf24; text-shadow: 0 0 6px rgba(253, 224, 71, .6); }
   canvas {
@@ -178,10 +178,10 @@
   }
   .ov-title.pink { color: #f472b6; text-shadow: 2px 2px 0 #4c0519, 0 0 12px rgba(244, 114, 182, .6); }
   .ov-sub {
-    font-size: calc(10px * var(--ui));
+    font-size: calc(12px * var(--ui));
     letter-spacing: calc(1px * var(--ui));
-    color: #93c5fd;
-    max-width: calc(340px * var(--ui));
+    color: #bfdbfe;
+    max-width: calc(360px * var(--ui));
     line-height: 1.8;
   }
   /* Title card on the start screen */
@@ -247,11 +247,12 @@
     -webkit-tap-highlight-color: transparent;
   }
   #ovChoices button:active { filter: brightness(1.35); }
-  #ovChoices .cn { font-weight: 800; color: #fde047; font-size: calc(14px * var(--ui)); width: calc(16px * var(--ui)); flex: none; }
+  #ovChoices .cn { font-weight: 800; color: #fde047; font-size: calc(15px * var(--ui)); width: calc(16px * var(--ui)); flex: none; }
+  #ovChoices .ci { width: calc(32px * var(--ui)); height: calc(32px * var(--ui)); flex: none; image-rendering: pixelated; }
   #ovChoices .cc { display: block; flex: 1; min-width: 0; }
-  #ovChoices .tag { display: block; font-size: calc(8px * var(--ui)); font-weight: 700; letter-spacing: calc(1px * var(--ui)); color: #93c5fd; }
-  #ovChoices b { display: block; font-size: calc(13px * var(--ui)); letter-spacing: 0.5px; color: #f8fafc; }
-  #ovChoices .cd { display: block; font-size: calc(9px * var(--ui)); letter-spacing: 0.5px; color: #cbd5e1; line-height: 1.5; }
+  #ovChoices .tag { display: block; font-size: calc(9px * var(--ui)); font-weight: 700; letter-spacing: calc(1px * var(--ui)); color: #93c5fd; }
+  #ovChoices b { display: block; font-size: calc(14px * var(--ui)); letter-spacing: 0.5px; color: #f8fafc; }
+  #ovChoices .cd { display: block; font-size: calc(10px * var(--ui)); letter-spacing: 0.5px; color: #e2e8f0; line-height: 1.5; }
   #ovChoices button.new { border-color: #38bdf8; background: #08213a; }
   #ovChoices button.new .tag { color: #38bdf8; }
   #ovChoices button.up { border-color: #22c55e; background: #0a2618; }
@@ -343,9 +344,9 @@
     text-shadow: calc(2px * var(--ui)) calc(2px * var(--ui)) 0 #7c2d12;
   }
   .set-sub {
-    font-size: calc(8px * var(--ui));
+    font-size: calc(10px * var(--ui));
     letter-spacing: calc(1px * var(--ui));
-    color: #64748b;
+    color: #94a3b8;
     margin: calc(12px * var(--ui)) 0 calc(6px * var(--ui));
     text-transform: uppercase;
   }
@@ -370,14 +371,14 @@
     -webkit-tap-highlight-color: transparent;
   }
   .set-toggle {
-    font-size: calc(9px * var(--ui));
-    color: #cbd5e1;
+    font-size: calc(10px * var(--ui));
+    color: #e2e8f0;
     background: #111c3a;
     border: calc(2px * var(--ui)) solid #334155;
     padding: calc(10px * var(--ui)) calc(6px * var(--ui));
     text-align: center;
   }
-  .set-toggle b { color: #64748b; }
+  .set-toggle b { color: #94a3b8; }
   .set-toggle.on { border-color: #22c55e; background: #052e16; color: #bbf7d0; }
   .set-toggle.on b { color: #4ade80; }
   .set-toggle:active, .set-btn:active, .set-mini:active, .set-seg button:active { filter: brightness(1.35); }
@@ -388,18 +389,18 @@
     gap: calc(8px * var(--ui));
     padding: calc(8px * var(--ui)) 0;
     border-bottom: calc(2px * var(--ui)) dashed #1e293b;
-    font-size: calc(9px * var(--ui));
+    font-size: calc(10px * var(--ui));
     letter-spacing: 0.5px;
-    color: #cbd5e1;
+    color: #e2e8f0;
   }
   .set-row:last-child { border-bottom: none; }
   .set-row.wrap { flex-wrap: wrap; }
   .set-row.wrap .set-seg { width: 100%; margin-top: calc(6px * var(--ui)); }
   .set-row.wrap .set-seg button { flex: 1 1 auto; }
   .set-row .set-label { flex: 1; min-width: 0; }
-  .set-row .set-val { color: #fde047; font-size: calc(8px * var(--ui)); flex: none; }
+  .set-row .set-val { color: #fde047; font-size: calc(9px * var(--ui)); flex: none; }
   .set-mini {
-    font-size: calc(8px * var(--ui));
+    font-size: calc(9px * var(--ui));
     color: #cbd5e1;
     background: #111c3a;
     border: calc(2px * var(--ui)) solid #334155;
@@ -411,9 +412,9 @@
   .set-mini.on { background: #052e16; border-color: #22c55e; color: #bbf7d0; }
   .set-seg { display: flex; flex: none; }
   .set-seg button {
-    font-size: calc(7px * var(--ui));
+    font-size: calc(8px * var(--ui));
     letter-spacing: 0.5px;
-    color: #94a3b8;
+    color: #cbd5e1;
     background: #111c3a;
     border: calc(2px * var(--ui)) solid #334155;
     border-left-width: 0;
@@ -459,8 +460,8 @@
     margin-top: calc(12px * var(--ui));
   }
   .set-btn {
-    font-size: calc(9px * var(--ui));
-    color: #cbd5e1;
+    font-size: calc(10px * var(--ui));
+    color: #e2e8f0;
     background: #111c3a;
     border: calc(2px * var(--ui)) solid #334155;
     padding: calc(10px * var(--ui)) calc(6px * var(--ui));
@@ -481,10 +482,9 @@
   <div id="topbar">
     <div id="hud">
       <div class="stat"><span class="lbl">Wave</span><span class="val" id="wave">-</span></div>
+      <div class="stat"><span class="lbl">Enemies</span><span class="val" id="enemies">-</span></div>
       <div class="stat"><span class="lbl">Time</span><span class="val" id="time">0:00</span></div>
       <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
-      <div class="stat"><span class="lbl">Kills</span><span class="val" id="kills">0</span></div>
-      <div class="stat" id="fpsStat" style="display:none"><span class="lbl">FPS</span><span class="val" id="fps">60</span></div>
     </div>
     <div id="bars">
       <div id="hpBar"><div id="hpFill"></div><span id="hpText">HP 100/100</span></div>
@@ -545,23 +545,26 @@
     floatText: true,  // wave, boss and ultimate messages
     epileptic: false, // reduces flashing effects
     grid: true,
-    map: "auto",      // auto (new map each wave), bunker, sewer, tv, stage, roof
+    map: "auto",      // auto (new map every 10 waves), bunker, sewer, tv, stage, roof
     zoom: 1,          // 0.82 far, 1 normal, 1.25 close
     joySize: 40,      // drag distance in px for full speed
     difficulty: 1,    // 0 easy, 1 normal, 2 hard
-    aim: 0,           // 0 nearest, 1 weakest, 2 boss first
-    showFps: false
+    aim: 0           // 0 nearest, 1 weakest, 2 boss first
   };
 
+  // Enemy speeds are a little higher than before, but every one of them stays
+  // well below the Cameraman's move speed (116) so the player can outrun them.
   var DEFS = {
-    basic:    { hp: 18, speed: 36, r: 10, dmg: 8,  xp: 1,  cell: 2 },
-    fast:     { hp: 11, speed: 76, r: 8,  dmg: 6,  xp: 1,  cell: 1.7 },
-    tank:     { hp: 80, speed: 24, r: 14, dmg: 15, xp: 3,  cell: 2.5 },
-    splitter: { hp: 36, speed: 42, r: 10, dmg: 10, xp: 2,  cell: 2.1 },
-    mini:     { hp: 8,  speed: 92, r: 6,  dmg: 4,  xp: 1,  cell: 1.3 },
-    shooter:  { hp: 28, speed: 38, r: 10, dmg: 9,  xp: 2,  cell: 2 },
-    exploder: { hp: 24, speed: 52, r: 10, dmg: 24, xp: 2,  cell: 2.1 },
-    boss:     { hp: 260, speed: 30, r: 20, dmg: 22, xp: 20, cell: 3.4 }
+    basic:    { hp: 18, speed: 44, r: 10, dmg: 8,  xp: 1,  cell: 1.75 },
+    fast:     { hp: 11, speed: 90, r: 8,  dmg: 6,  xp: 1,  cell: 1.55 },
+    tank:     { hp: 80, speed: 30, r: 14, dmg: 15, xp: 3,  cell: 2.2 },
+    splitter: { hp: 36, speed: 50, r: 10, dmg: 10, xp: 2,  cell: 1.85 },
+    mini:     { hp: 8,  speed: 98, r: 6,  dmg: 4,  xp: 1,  cell: 1.4 },
+    shooter:  { hp: 28, speed: 46, r: 10, dmg: 9,  xp: 2,  cell: 1.75 },
+    sniper:   { hp: 26, speed: 42, r: 9,  dmg: 12, xp: 2,  cell: 1.75 },
+    exploder: { hp: 24, speed: 62, r: 10, dmg: 24, xp: 2,  cell: 1.85 },
+    medic:    { hp: 34, speed: 48, r: 10, dmg: 8,  xp: 2,  cell: 1.75 },
+    boss:     { hp: 260, speed: 36, r: 20, dmg: 22, xp: 20, cell: 3.0 }
   };
 
   // ---- Pixel sprites ----
@@ -637,182 +640,246 @@
     t: "#b91c1c"  // tie
   };
 
-  // Skibidi Toilet: a man's head singing in a toilet bowl, with the tank behind.
+  // All toilets share a 16x16 art grid (the Parasitic Toilet is 12x12).
+  // Every sprite has a dark outline, a shaded porcelain tank, a face with eyes
+  // and mouth, and a highlighted bowl.
+
+  // Skibidi Toilet: a man's head singing in a white toilet, tank behind.
   var TOILET_ROWS = [
-    ".tttttttttttt.",
-    ".twwwwwwwwwwt.",
-    ".twggggggggwt.",
-    ".twwwwwwwwwwt.",
-    "..tthhhhhhtt..",
-    "...hssssssh...",
-    "...swwsswws...",
-    "...skssssks...",
-    "...ssssssss...",
-    "...smmmmmms...",
-    "...smwmmwms...",
-    "..wwwwwwwwww..",
-    ".wwwwwwwwwwww.",
-    "..wwggggggww.."
+    "....kkkkkkkk....",
+    "...kwwwwwwwwk...",
+    "..kggGGGGGGggk..",
+    "..kgwwwwwwwwgk..",
+    "..kggggggggggk..",
+    "...kwwwwwwwwk...",
+    "...kkttttttkk...",
+    "...khhhhhhhhk...",
+    "..khsssssssshk..",
+    "..kswksssskwsk..",
+    "..kssksssskssk..",
+    "..kssskkkksssk..",
+    "..kssmmmmmmssk..",
+    ".kkwwwwwwwwwwkk.",
+    ".kwGwwwwwwwwGwk.",
+    ".kkwwwwwwwwwwkk."
   ];
 
-  // Fast Skibidi Toilet: small, green, with rocket pods on the sides.
+  // Fast Skibidi Toilet: green, with orange rocket pods on both sides.
   var FAST_ROWS = [
-    "....tttttt....",
-    "...twwwwwwt...",
-    "...twggggwt...",
-    "...twwwwwwt...",
-    "..tthhhhhhtt..",
-    "...hssssssh...",
-    "...swwsswws...",
-    "...skssssks...",
-    "...ssssssss...",
-    "...smmmmmms...",
-    "rr.wwwwwwww.rr",
-    "rrrwwwwwwwwrrr",
-    ".rrwggggggwrr.",
-    "..r.rrrrrr.r.."
+    "....kkkkkkkk....",
+    "...kwwwwwwwwk...",
+    "..kggGGGGGGggk..",
+    "..kgwwwwwwwwgk..",
+    "..kggggggggggk..",
+    "...kwwwwwwwwk...",
+    "...kkttttttkk...",
+    "kk..khhhhhhk..kk",
+    "rRkksssssssskkRr",
+    "rrkswksssskwskrr",
+    "rrksskssssksskrr",
+    "rRkssskkkkssskRr",
+    "rrkssmmmmmmsskrr",
+    ".rrkwwwwwwwwkrr.",
+    "..kwGwwwwwwGwk..",
+    "..kkwwwwwwwwkk.."
   ];
 
-  // Large Skibidi Toilet: heavy armor plates and red eyes.
+  // Large Skibidi Toilet: riveted steel armor plates and red eyes.
   var TANK_ROWS = [
-    ".rrrrrrrrrrrr.",
-    ".rttttttttttr.",
-    ".rtggggggggtr.",
-    ".rttttttttttr.",
-    "..rrhhhhhhrr..",
-    "...hssssssh...",
-    "...skssssks...",
-    "...ssssssss...",
-    "...smmmmmms...",
-    "..rrrrrrrrrr..",
-    ".rrrrrrrrrrrr.",
-    ".rrggggggggrr.",
-    ".rrrrrrrrrrrr.",
-    "..rrrrrrrrrr.."
+    ".rrrrrrrrrrrrrr.",
+    ".rttttttttttttr.",
+    ".rtgGGGGGGGGgtr.",
+    ".rttttttttttttr.",
+    "..rrGGGGGGGGrr..",
+    "...khhhhhhhhk...",
+    "..khsssssssshk..",
+    "..ksessssssesk..",
+    "..kssssssssssk..",
+    "..kssskkkksssk..",
+    "..kssmmmmmmssk..",
+    ".rrkrrrrrrrrkrr.",
+    ".rttgGttttGgttr.",
+    ".rrrrrrrrrrrrrr.",
+    "..rrrrrrrrrrrr..",
+    "..kkkkkkkkkkkk.."
   ];
 
-  // Chief Scientist Toilet: purple, glasses, white lab coat.
+  // Chief Scientist Toilet: purple, blue glasses, white lab coat.
   var SPLITTER_ROWS = [
-    ".tttttttttttt.",
-    ".twwwwwwwwwwt.",
-    ".twggggggggwt.",
-    ".twwwwwwwwwwt.",
-    "..tthhhhhhtt..",
-    "...hssssssh...",
-    "...sllsslls...",
-    "...sllsslls...",
-    "...ssssssss...",
-    "...smmmmmms...",
-    "..cccccccccc..",
-    ".cccccccccccc.",
-    ".ccggggggggcc.",
-    "..cccccccccc.."
+    "....kkkkkkkk....",
+    "...kwwwwwwwwk...",
+    "..kggGGGGGGggk..",
+    "..kgwwwwwwwwgk..",
+    "..kggggggggggk..",
+    "...kwwwwwwwwk...",
+    "...kkttttttkk...",
+    "...khhhhhhhhk...",
+    "..khsssssssshk..",
+    "..ksllssssllsk..",
+    "..ksllssssllsk..",
+    "..kssssssssssk..",
+    "..kssmmmmmmssk..",
+    ".kkcccccccccckk.",
+    ".kcGccccccccGck.",
+    "..kcccccccccck.."
   ];
 
-  // Parasitic Skibidi Toilet: tiny purple toilet with sharp dark teeth.
+  // Parasitic Skibidi Toilet: tiny purple toilet with red eyes and dark teeth.
   var MINI_ROWS = [
-    "..tttttttt..",
-    "..twwwwwwt..",
-    "..twggggwt..",
-    "...hhhhhh...",
-    "...hssssh...",
-    "...skssks...",
-    "...ssssss...",
-    "...skkkks...",
-    "..wwwwwwww..",
-    ".wwwwwwwwww.",
-    "..wwggggww..",
-    "...wwwwww..."
+    "..kkkkkkkk..",
+    ".kwwwwwwwwk.",
+    ".kgGGGGGGgk.",
+    ".kwwwwwwwwk.",
+    "..khhhhhhk..",
+    ".khsssssshk.",
+    ".ksessssesk.",
+    ".ksskkkkssk.",
+    ".kwwwwwwwwk.",
+    "kwwGwwwwGwwk",
+    ".kwwwwwwwwk.",
+    "..kkkkkkkk.."
   ];
 
-  // Astro Trooper: orange helmet with dark visor and a side plasma cannon.
+  // Astro Trooper: orange helmet, dark visor with cyan shine, side cannon.
   var SHOOTER_ROWS = [
-    ".tttttttttttt.",
-    ".twwwwwwwwwwt.",
-    ".twggggggggwt.",
-    ".twwwwwwwwwwt.",
-    "..tthhhhhhtt..",
-    "...oooooooo...",
-    "...oovvvvoo...",
-    "...oooooooo...",
-    "..wwwwwwwwww..",
-    "..wwwwwwwwcc..",
-    ".wwwwwwwwwwcc.",
-    ".wggggggggwca.",
-    "..wwwwwwwwcc..",
-    "..wwwwwwww...."
+    "....kkkkkkkk....",
+    "...kkoOOOOOkk...",
+    "..kooOOOOOOook..",
+    "..koOOooooOOok..",
+    "..kovvvvvvvvok..",
+    "..kovvcccvvvok..",
+    "..kovvvvvvvvok..",
+    "...kkooooookk...",
+    "...kkwwwwwwkk...",
+    "..kwwwwwwwwwwk..",
+    "..kwwggggggwwk..",
+    "..kwwggggggwwcck",
+    "..kwwwgggwwwcck.",
+    "..kggggggggggkk.",
+    "..kkwwwwwwwwkk..",
+    "...kkkkkkkkkk..."
   ];
 
-  // Overloaded Core Toilet: yellow toilet with a glowing orange core in the bowl.
+  // Overloaded Core Toilet: yellow toilet with a glowing core in the bowl.
   var EXPLODER_ROWS = [
-    ".tttttttttttt.",
-    ".twwwwwwwwwwt.",
-    ".twggggggggwt.",
-    ".twwwwwwwwwwt.",
-    "..tthhhhhhtt..",
-    "...hssssssh...",
-    "...swwsswws...",
-    "...skssssks...",
-    "...ssssssss...",
-    "...smmmmmms...",
-    "..wwwwwwwwww..",
-    ".wwwwccccwwww.",
-    ".wwwwccccwwww.",
-    "..wwggggggww.."
+    "....kkkkkkkk....",
+    "...kwwwwwwwwk...",
+    "..kggGGGGGGggk..",
+    "..kgwwwwwwwwgk..",
+    "..kggggggggggk..",
+    "...kwwwwwwwwk...",
+    "...kkttttttkk...",
+    "...khhhhhhhhk...",
+    "..khsssssssshk..",
+    "..kswksssskwsk..",
+    "..kssksssskssk..",
+    "..kssskkkksssk..",
+    "..kssmmmmmmssk..",
+    ".kkwwwccccwwwkk.",
+    ".kwGwwcCCcwwGwk.",
+    "..kkwwccccwwkk.."
+  ];
+
+  // Medic Toilet: white toilet with a red cross on the tank and green trim.
+  // It heals nearby toilets.
+  var MEDIC_ROWS = [
+    "....kkkkkkkk....",
+    "...kwwwwwwwwk...",
+    "..kggGGGrrGGggk.",
+    "..kgwwwrrrwwwgk.",
+    "..kgwwrrrrrwwgk.",
+    "..kggGGrrrGGggk.",
+    "...kwwwwwwwwk...",
+    "...kkttttttkk...",
+    "...khhhhhhhhk...",
+    "..khsssssssshk..",
+    "..kswksssskwsk..",
+    "..kssksssskssk..",
+    "..kssskkkksssk..",
+    ".kkwwwwwwwwwwkk.",
+    ".kwGwnnnwwwGwk..",
+    "..kkwwwwwwwwkk.."
+  ];
+
+  // Laser Sniper Toilet: dark violet armor, pink eyes and a purple bowl.
+  // It keeps its distance and fires fast aimed bolts.
+  var SNIPER_ROWS = [
+    "....kkkkkkkk....",
+    "...ktwwwwwwtk...",
+    "..ktggGGGGggtk..",
+    "..ktgwwwwwwgtk..",
+    "..ktggggggggtk..",
+    "...ktwwwwwwtk...",
+    "...kkppppppkk...",
+    "...khhhhhhhhk...",
+    "..khsssssssshk..",
+    "..ksrssssssrsk..",
+    "..kssssssssssk..",
+    "..kssskkkksssk..",
+    "..kssmmmmmmssk..",
+    ".kkppppppppppkk.",
+    ".kpGppppppppGpk.",
+    "..kkppppppppkk.."
   ];
 
   // G-Toilet: the boss. Suit, black hair, sunglasses, evil grin.
   var GMAN_ROWS = [
-    ".kkkkkkkkkkkk.",
-    ".kttttttttttk.",
-    ".ktggggggggtk.",
-    ".kttttttttttk.",
-    "..kkhhhhhhkk..",
-    "...hssssssh...",
-    "...skkkkkks...",
-    "...ssssssss...",
-    "...swwwwwws...",
-    ".pppppppppppp.",
-    "pppppppppppppp",
-    "ppggggggggggpp",
-    ".pppppppppppp.",
-    "..pppppppppp.."
+    "....kkkkkkkk....",
+    "...kttttttttk...",
+    "..ktggGGGGggtk..",
+    "..ktgwwwwwwgtk..",
+    "..ktggggggggtk..",
+    "...ktwwwwwwtk...",
+    "...kkhhhhhhkk...",
+    "..khsssssssshk..",
+    "..kskkkkkkkksk..",
+    "..kskkkkkkkksk..",
+    "..kssssssssssk..",
+    "..ksswwwwwwssk..",
+    "..kssmmmmmmssk..",
+    ".kkppppppppppkk.",
+    ".kpGppppppppGpk.",
+    "..kppppppppppk.."
   ];
 
   // G-Toilet 2.0: shoulder armor with twin laser cannons.
   var GMAN2_ROWS = [
-    ".kkkkkkkkkkkk.",
-    ".kttttttttttk.",
-    ".ktggggggggtk.",
-    ".kttttttttttk.",
-    "..kkhhhhhhkk..",
-    "...hssssssh...",
-    "...skkkkkks...",
-    "...ssssssss...",
-    "...swwwwwws...",
-    "c.pppppppppp.c",
-    "ccppppppppppcc",
-    "ccppggggggppcc",
-    ".appppppppppa.",
-    ".pppppppppppp."
+    "....kkkkkkkk....",
+    "...kttttttttk...",
+    "..ktggGGGGggtk..",
+    "..ktgwwwwwwgtk..",
+    "..ktggggggggtk..",
+    "...ktwwwwwwtk...",
+    "...kkhhhhhhkk...",
+    "..khsssssssshk..",
+    "..kskkkkkkkksk..",
+    "..kskkkkkkkksk..",
+    "..kssssssssssk..",
+    "..ksswwwwwwssk..",
+    ".ckksmmmmmmsskcc",
+    "cppkppppppppkppc",
+    "cpGppppppppppGpc",
+    ".ckkppppppppkkc."
   ];
 
   // G-Toilet 3.0: heavy Astro shoulder lasers and a glowing blue core.
   var GMAN3_ROWS = [
-    ".kkkkkkkkkkkk.",
-    ".kttttttttttk.",
-    ".ktggggggggtk.",
-    ".kttttttttttk.",
-    "..kkhhhhhhkk..",
-    "...hssssssh...",
-    "...skkkkkks...",
-    "...ssssssss...",
-    "...swwwwwws...",
-    "c.pppppppppp.c",
-    "c.pppppppppp.c",
-    "ccppggggggppcc",
-    "cappppppppppac",
-    "..pppccccppp.."
+    "....kkkkkkkk....",
+    "...kttttttttk...",
+    "..ktggGGGGggtk..",
+    "..ktgwwwwwwgtk..",
+    "..ktggggggggtk..",
+    "...ktwwwwwwtk...",
+    "...kkhhhhhhkk...",
+    "..khsssssssshk..",
+    "..kskkkkkkkksk..",
+    "..kskkkkkkkksk..",
+    "..kssssssssssk..",
+    ".ckkswwwwwwsskcc",
+    "cCkppppppppppkCc",
+    "ccppppCCCCppppcc",
+    "caappppCCppppaac",
+    ".kkppppppppppkk."
   ];
 
   var ENEMY_ROWS = {
@@ -821,24 +888,28 @@
     splitter: SPLITTER_ROWS,
     mini: MINI_ROWS,
     shooter: SHOOTER_ROWS,
-    exploder: EXPLODER_ROWS
+    exploder: EXPLODER_ROWS,
+    medic: MEDIC_ROWS,
+    sniper: SNIPER_ROWS
   };
 
   var ENEMY_PAL = {
-    basic:    { t: "#e2e8f0", w: "#f8fafc", g: "#94a3b8", h: "#5b3a1e", s: "#f2c29b", k: "#1a1325", m: "#b91c1c" },
-    fast:     { t: "#86efac", w: "#dcfce7", g: "#4ade80", h: "#14532d", s: "#bbf7d0", k: "#052e16", m: "#166534", r: "#f97316" },
-    tank:     { t: "#64748b", w: "#94a3b8", g: "#334155", h: "#1e293b", s: "#cbd5e1", k: "#ef4444", m: "#7f1d1d", r: "#475569" },
-    splitter: { t: "#c084fc", w: "#e9d5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", k: "#1e1b4b", m: "#16a34a", l: "#bae6fd", c: "#f1f5f9" },
-    mini:     { t: "#c084fc", w: "#e9d5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", k: "#1e1b4b" },
-    shooter:  { t: "#fdba74", w: "#ffedd5", g: "#f97316", h: "#7c2d12", s: "#fed7aa", k: "#431407", m: "#991b1b", o: "#ea580c", v: "#1e1b4b", c: "#334155", a: "#fdba74" },
-    exploder: { t: "#facc15", w: "#fef08a", g: "#ca8a04", h: "#1c1917", s: "#fca5a5", k: "#7f1d1d", m: "#dc2626", c: "#fb923c" },
-    boss1:    { k: "#0f0f1a", t: "#1e293b", g: "#334155", h: "#111827", s: "#f1c9a5", w: "#f8fafc", p: "#7c3aed" },
-    boss2:    { k: "#1a0b2e", t: "#3b0764", g: "#7e22ce", h: "#111827", s: "#e9d5ff", w: "#fdf4ff", p: "#db2777", c: "#334155", a: "#f472b6" },
-    boss3:    { k: "#082f49", t: "#0c4a6e", g: "#0e7490", h: "#0f172a", s: "#bae6fd", w: "#ffffff", p: "#f59e0b", c: "#38bdf8", a: "#fde047" }
+    basic:    { k: "#0f172a", w: "#f8fafc", G: "#ffffff", g: "#cbd5e1", t: "#94a3b8", h: "#3b2412", s: "#f2c29b", m: "#b91c1c" },
+    fast:     { k: "#052e16", w: "#dcfce7", G: "#f0fdf4", g: "#4ade80", t: "#16a34a", h: "#14532d", s: "#bbf7d0", m: "#166534", r: "#f97316", R: "#fdba74" },
+    tank:     { k: "#0f172a", t: "#334155", g: "#64748b", G: "#94a3b8", r: "#7f1d1d", R: "#ef4444", h: "#1e293b", s: "#cbd5e1", e: "#ef4444", m: "#7f1d1d" },
+    splitter: { k: "#1e1b4b", w: "#e9d5ff", G: "#faf5ff", g: "#a855f7", t: "#c084fc", h: "#3b0764", s: "#d8b4fe", l: "#bae6fd", c: "#f1f5f9", C: "#ffffff", m: "#16a34a" },
+    mini:     { k: "#1e1b4b", w: "#e9d5ff", G: "#faf5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", e: "#ef4444" },
+    shooter:  { k: "#1c0a03", w: "#ffedd5", G: "#fff7ed", g: "#9a3412", t: "#c2410c", h: "#7c2d12", s: "#fed7aa", m: "#991b1b", o: "#ea580c", O: "#fb923c", v: "#1e1b4b", c: "#64748b" },
+    exploder: { k: "#1c1917", w: "#fef08a", G: "#fffbeb", g: "#ca8a04", t: "#eab308", h: "#1c1917", s: "#fca5a5", m: "#dc2626", c: "#fb923c", C: "#fff7ae" },
+    medic:    { k: "#052e16", w: "#f0fdf4", G: "#ffffff", g: "#86efac", t: "#22c55e", h: "#14532d", s: "#f2c29b", r: "#ef4444", n: "#22c55e", m: "#166534" },
+    sniper:   { k: "#12071f", w: "#ede9fe", G: "#f5f3ff", g: "#7c3aed", t: "#4c1d95", h: "#1e1b4b", s: "#ddd6fe", r: "#f0abfc", p: "#5b21b6", m: "#7f1d1d" },
+    boss1:    { k: "#0f0f1a", t: "#1e293b", g: "#334155", G: "#94a3b8", h: "#111827", s: "#f1c9a5", w: "#f8fafc", p: "#7c3aed", m: "#7f1d1d" },
+    boss2:    { k: "#1a0b2e", t: "#3b0764", g: "#7e22ce", G: "#c4b5fd", h: "#111827", s: "#e9d5ff", w: "#fdf4ff", p: "#db2777", c: "#334155", a: "#f472b6", m: "#831843" },
+    boss3:    { k: "#082f49", t: "#0c4a6e", g: "#0e7490", G: "#7dd3fc", C: "#e0f2fe", h: "#0f172a", s: "#bae6fd", w: "#ffffff", p: "#f59e0b", c: "#38bdf8", a: "#fde047", m: "#78350f" }
   };
 
   function enemyPal(e) {
-    return e.type === "boss" ? ENEMY_PAL["boss" + e.tier] : ENEMY_PAL[e.type];
+    return e.type === "boss" ? ENEMY_PAL["boss" + Math.max(1, e.tier || 1)] : ENEMY_PAL[e.type];
   }
 
   function enemyRows(e) {
@@ -879,6 +950,385 @@
     heal:   { name: "FIELD REPAIR", desc: "Restore 40 HP", max: 99 }
   };
 
+  // ---- Card icons: a 12x12 pixel icon for each weapon and each passive ----
+  var ICON_PAL = {
+    k: "#05060f", d: "#1e293b", g: "#64748b", G: "#cbd5e1", w: "#ffffff",
+    b: "#2563eb", B: "#60a5fa", c: "#38bdf8", C: "#bae6fd", r: "#ef4444", R: "#fca5a5",
+    o: "#f97316", O: "#fdba74", y: "#facc15", Y: "#fef08a", n: "#22c55e", N: "#86efac",
+    p: "#a855f7", P: "#e9d5ff", m: "#f472b6", M: "#fbcfe8", s: "#b45309", t: "#92400e"
+  };
+  var WEAPON_ICONS = {
+    pistol: [
+      "............",
+      "..kkkkkkk...",
+      ".kBBBBBBBk..",
+      ".kBdddddBBk.",
+      ".kBdkkkdBbkk",
+      ".kBdkcwdBbbk",
+      ".kBdkccdBkkk",
+      ".kBdkkkdBk..",
+      ".kbbbbbbbk..",
+      "..kkkkkkk...",
+      "............",
+      "............"
+    ],
+    shotgun: [
+      "............",
+      ".........kk.",
+      "........kwwk",
+      ".......kwWwk",
+      "......kwWwk.",
+      ".....kwWwk..",
+      "....kwWwk...",
+      "...kkWwk....",
+      "..kssWik....",
+      ".ksssk......",
+      "kstsk.......",
+      ".kk........."
+    ],
+    beam: [
+      "............",
+      "..kkkkk.....",
+      ".kGGGGGk....",
+      ".kGdddk.....",
+      ".kGdkkk.....",
+      ".kGdkcccccc.",
+      ".kGdkcCCCCc.",
+      ".kGdkkkkkcc.",
+      ".kGdddk.....",
+      ".kGGGGGk....",
+      "..kkkkk.....",
+      "............"
+    ],
+    orbit: [
+      "....kkkk....",
+      "..kkRRRRkk..",
+      ".kRrrrrrrRk.",
+      ".kRrkppkrRk.",
+      ".kRrkppkrRk.",
+      ".kRrrssrrRk.",
+      ".kRrrssrrRk.",
+      ".kRrrrrrrRk.",
+      "..kkRRRRkk..",
+      "....kkkk....",
+      "............",
+      "............"
+    ],
+    boomer: [
+      "............",
+      ".......kkk..",
+      ".....kkRRRk.",
+      "....kRrrrsk.",
+      "...kRrrkksk.",
+      "...kRrk..k..",
+      "...kRrk.....",
+      "...kRrrk....",
+      "....kRrrk...",
+      ".....kkRrk..",
+      ".......kk...",
+      "............"
+    ],
+    bomb: [
+      ".....kk.....",
+      "....kRRk....",
+      "...kRwwRk...",
+      "...kwGGwk...",
+      "...kwGGwk...",
+      "...kwGGwk...",
+      "...kRwwRk...",
+      "..kkRwwRkk..",
+      ".kRRkwwkRRk.",
+      ".kRrkwwkrRk.",
+      "..kkoyyokk..",
+      "....kook...."
+    ],
+    tesla: [
+      "............",
+      "..kkkkkkk...",
+      ".kdGGGGGdk..",
+      ".kdGdddGdk..",
+      ".kdGdcdGdkc.",
+      ".kdGdcdGdkc.",
+      ".kdGdddGdkc.",
+      ".kdGGGGGdk..",
+      ".kdddddddk..",
+      "..kkkkkkk...",
+      "............",
+      "............"
+    ],
+    flame: [
+      ".....k......",
+      "....kBk.....",
+      "...kBBk..k..",
+      "..kBcBk.kBk.",
+      "..kBccBkkBk.",
+      ".kBcCccBBck.",
+      ".kBcCCccBck.",
+      ".kBccCccBck.",
+      "..kBcccBck..",
+      "...kBccBk...",
+      "....kkkk....",
+      "............"
+    ],
+    flash: [
+      ".....y......",
+      "..y..Y..y...",
+      "...yYWYy....",
+      "..yYWWWYy...",
+      "yYWWWWWWWYy.",
+      "..yYWWWYy...",
+      "...yYWYy....",
+      "..y..Y..y...",
+      ".....y......",
+      "..kkkkkk....",
+      "..kkkkkk....",
+      "............"
+    ],
+    turret: [
+      "............",
+      "..kkkkkkkk..",
+      ".kGGGGGGGGk.",
+      ".kGdddddGGk.",
+      ".kGdkkkdGdk.",
+      ".kGdkcwdGdk.",
+      ".kGdkccdGkk.",
+      ".kGdkkkdGk..",
+      ".kGGGGGGGk..",
+      "..kkkGkkk...",
+      "....kGk.....",
+      ".....k......"
+    ],
+    acid: [
+      "............",
+      "....kkk.....",
+      "...kGGGk....",
+      "....kdk.....",
+      "...kkdkk....",
+      "..kGdddGk...",
+      "..kdnnndk...",
+      "..kdnNndk.n.",
+      "..kdnnndk.n.",
+      "..kdddddkk..",
+      "...kkkkk....",
+      "............"
+    ],
+    frost: [
+      "............",
+      "..k..kk..k..",
+      "...kkGGkk...",
+      "..kkkkkkkk..",
+      "..kGGGGGGk..",
+      "..kGdGdGdk..",
+      "..kGdGdGdk..",
+      "..kGGGGGGk..",
+      "..kkkkkkkk..",
+      "...kk..kk...",
+      "............",
+      "............"
+    ]
+  };
+  var PASSIVE_ICONS = {
+    dmg: [
+      ".....kkk....",
+      "....kyYk....",
+      "...kyYk.....",
+      "..kyYkkkk...",
+      ".kyYYYYYk...",
+      "..kkkYyk....",
+      "....kYyk....",
+      "...kyYk.....",
+      "...kyk......",
+      "..kyk.......",
+      "..kk........",
+      "............"
+    ],
+    rate: [
+      "....kkkk....",
+      "...kGGGGk...",
+      ".kkkGddGkkk.",
+      "kGGkGddGkGGk",
+      "kGdkkkkkkdGk",
+      "kGdkddddkdGk",
+      "kGdkkkkkkdGk",
+      "kGGkGddGkGGk",
+      ".kkkGddGkkk.",
+      "...kGGGGk...",
+      "....kkkk....",
+      "............"
+    ],
+    speed: [
+      "............",
+      "..kkkkkkk...",
+      ".kGGGGGGGk..",
+      ".kGdddddGk..",
+      ".kGdcbcdGk..",
+      ".kGdddddGk..",
+      "..kkkGkkk...",
+      "..kRrGrRk...",
+      "..kRrkGrRk..",
+      "..kkkkkkk...",
+      "...oyyo.....",
+      "....kk......"
+    ],
+    magnet: [
+      "............",
+      "..kkkkkkkk..",
+      ".krrrrrrrrk.",
+      ".krRRRRRRrk.",
+      ".krrkkkkrrk.",
+      ".krrk..krrk.",
+      ".krrk..krrk.",
+      ".kBBk..kBBk.",
+      ".kBBk..kBBk.",
+      ".kBBk..kBBk.",
+      ".kkkk..kkkk.",
+      "............"
+    ],
+    maxhp: [
+      "............",
+      ".kkkkkkkkkk.",
+      ".kBBBBBBBBk.",
+      ".kBcccccBBk.",
+      ".kBcwwwwcBk.",
+      ".kBcwkkwcBk.",
+      ".kBcwkkwcBk.",
+      ".kBcwwwwcBk.",
+      "..kBccccBk..",
+      "...kBccBk...",
+      "....kBBk....",
+      ".....kk....."
+    ],
+    crit: [
+      "...kkkkkk...",
+      "..kBBBBBBk..",
+      ".kBbbbbbbBk.",
+      ".kBbkkkkbBk.",
+      "kBbkcccckbBk",
+      "kBbkcwwckbBk",
+      "kBbkcwwckbBk",
+      "kBbkcccckbBk",
+      ".kBbkkkkbBk.",
+      ".kBbbbbbbBk.",
+      "..kBBBBBBk..",
+      "...kkkkkk..."
+    ],
+    xp: [
+      "............",
+      ".kkkkkkkkkk.",
+      ".kddddddddk.",
+      ".kdGkkkkGdk.",
+      ".kdkkdGkkdk.",
+      ".kdkdGGdkkk.",
+      ".kdkkdGkkdk.",
+      ".kdGkkkkGdk.",
+      ".kddddddddk.",
+      ".kGGGGGGGGk.",
+      "..kkkkkkkk..",
+      "............"
+    ],
+    regen: [
+      "............",
+      "........kk..",
+      "......kkGk..",
+      ".....kGGk...",
+      "....kGGk....",
+      "...kGGkkkk..",
+      "..kGGGGGGk..",
+      "..kkkkGGk...",
+      "...kGGk.....",
+      "..kGk.......",
+      ".kGk........",
+      ".kk........."
+    ],
+    spare: [
+      "............",
+      "..kk...kk...",
+      ".kRRk.kRRk..",
+      "kRwwRkRwwRk.",
+      "kRwNwRwwRRk.",
+      "kRwNNwwwRRk.",
+      "kRwwNNwwRRk.",
+      ".kRwwwwRRk..",
+      "..kRwwRRk...",
+      "...kRRk.....",
+      "....kk......",
+      "............"
+    ],
+    armor: [
+      "............",
+      ".kkk....kkk.",
+      "kGGGkkkkGGGk",
+      "kGddddddddGk",
+      ".kGdGGGGdGk.",
+      ".kGdGddGdGk.",
+      ".kGGGGGGGGk.",
+      "..kGddddGk..",
+      "..kGdGGdGk..",
+      "...kGddGk...",
+      "....kGGk....",
+      ".....kk....."
+    ],
+    critdmg: [
+      "............",
+      ".kkkkkkkkkk.",
+      ".krrrrrrrrk.",
+      ".krrrrrrrrk.",
+      ".kkkkkkkkkk.",
+      "..krrrrrrk..",
+      "...krrrrk...",
+      "....krrk....",
+      ".....kk.....",
+      "............",
+      "............",
+      "............"
+    ],
+    glass: [
+      "............",
+      ".....kk.....",
+      "....kcck....",
+      "...kcCcck...",
+      "..kcCcCcck..",
+      ".kcCcCCcCck.",
+      ".kcCcCkCcCk.",
+      ".kcCcCCcCck.",
+      "..kcCcCcck..",
+      "...kcCcck...",
+      "....kcck....",
+      ".....kk....."
+    ],
+    heal: [
+      "............",
+      ".kkkkkkkkkk.",
+      ".kwrrrrrrwk.",
+      ".kwrrrrrrwk.",
+      ".kwrrkkrrwk.",
+      ".kwrkkkkrwk.",
+      ".kwrkkkkrwk.",
+      ".kwrrkkrrwk.",
+      ".kwrrrrrrwk.",
+      ".kwrrrrrrwk.",
+      ".kkkkkkkkkk.",
+      "............"
+    ]
+  };
+  function buildCardIcon(rows) {
+    var c = document.createElement("canvas");
+    c.width = 12;
+    c.height = 12;
+    c.className = "ci";
+    var x = c.getContext("2d");
+    if (!x) return c;
+    for (var r = 0; r < rows.length; r++) {
+      for (var i = 0; i < rows[r].length; i++) {
+        var col = ICON_PAL[rows[r][i]];
+        if (!col) continue;
+        x.fillStyle = col;
+        x.fillRect(i, r, 1, 1);
+      }
+    }
+    return c;
+  }
+
   // ---- DOM references ----
   var cv = document.getElementById("cv");
   var ctx = cv.getContext("2d");
@@ -889,15 +1339,13 @@
   var ovSub = document.getElementById("ovSub");
   var ovChoices = document.getElementById("ovChoices");
   var elWave = document.getElementById("wave");
+  var elEnemies = document.getElementById("enemies");
   var elTime = document.getElementById("time");
   var elLevel = document.getElementById("level");
-  var elKills = document.getElementById("kills");
   var elHpFill = document.getElementById("hpFill");
   var elHpText = document.getElementById("hpText");
   var elXpFill = document.getElementById("xpFill");
   var elWeapons = document.getElementById("weaponBar");
-  var elFps = document.getElementById("fps");
-  var elFpsStat = document.getElementById("fpsStat");
   var settingsBtn = document.getElementById("settingsBtn");
   var gearIcon = document.getElementById("gearIcon");
   var settingsEl = document.getElementById("settings");
@@ -921,7 +1369,6 @@
   var pendingLevels = 0;
   var currentChoices = [];
   var lastWeaponHtml = "";
-  var fpsSmooth = 0;
   var shake = 0;
   var activeMap = "bunker";
   var animTime = 0, lastTime = 0;
@@ -1043,7 +1490,6 @@
     { type: "choice", key: "aim", label: "AUTO-AIM", opts: [["NEAREST", 0], ["WEAKEST", 1], ["BOSS", 2]] },
     { type: "toggle", key: "floatText", label: "FLOATING TEXT" },
     { type: "toggle", key: "grid", label: "GROUND GRID" },
-    { type: "toggle", key: "showFps", label: "SHOW FPS" },
     { type: "action", id: "fullscreen", label: "FULLSCREEN" }
   ];
   var quickBtns = [];
@@ -1077,7 +1523,6 @@
   }
   function applySettings() {
     muted = !settings.sound;
-    if (elFpsStat) elFpsStat.style.display = settings.showFps ? "" : "none";
   }
   function onSettingChanged(key) {
     if (key === "zoom") resizeView();
@@ -1329,10 +1774,10 @@
   function updateHud() {
     if (!player) return;
     var left = waveToSpawn + aliveCount();
-    setText(elWave, wave > 0 ? wave + (left > 0 ? " \u00b7 " + left : "") : "-");
+    setText(elWave, wave > 0 ? String(wave) : "-");
+    setText(elEnemies, wave > 0 ? String(left) : "-");
     setText(elTime, fmtTime(time));
     setText(elLevel, String(player.level));
-    setText(elKills, String(kills));
     var pct = Math.max(0, player.hp) / player.maxHp * 100;
     elHpFill.style.width = pct + "%";
     elHpFill.style.background = pct > 50 ? "#22c55e" : (pct > 25 ? "#eab308" : "#ef4444");
@@ -1410,7 +1855,7 @@
     player = {
       x: WORLD / 2,
       y: WORLD / 2,
-      speed: 104,
+      speed: 116,
       hp: 100,
       maxHp: 100,
       dmgMul: 1,
@@ -1540,30 +1985,30 @@
   function cardView(c) {
     if (c.kind === "new") {
       var d = WEAPONS[c.wid];
-      return { tag: "NEW WEAPON", cls: "new", name: d.name, desc: d.tag };
+      return { tag: "NEW WEAPON", cls: "new", icon: c.wid, name: d.name, desc: d.tag };
     }
     if (c.kind === "upgrade") {
       var d2 = WEAPONS[c.wid];
-      return { tag: "UPGRADE LV " + c.lvl + " > " + (c.lvl + 1), cls: "up", name: d2.name, desc: d2.up };
+      return { tag: "UPGRADE LV " + c.lvl + " > " + (c.lvl + 1), cls: "up", icon: c.wid, name: d2.name, desc: d2.up };
     }
     if (c.kind === "ultimate") {
       var d3 = WEAPONS[c.wid];
-      return { tag: "ULTIMATE SLOT " + (ultOwned() + 1) + " OF " + player.ultSlots, cls: "ult", name: d3.ult, desc: d3.ultTag };
+      return { tag: "ULTIMATE SLOT " + (ultOwned() + 1) + " OF " + player.ultSlots, cls: "ult", icon: c.wid, name: d3.ult, desc: d3.ultTag };
     }
     if (c.kind === "overclock") {
       var d4 = WEAPONS[c.wid];
-      return { tag: "OVERCLOCK LV " + c.lvl + " > " + (c.lvl + 1), cls: "oc", name: d4.name, desc: d4.up };
+      return { tag: "OVERCLOCK LV " + c.lvl + " > " + (c.lvl + 1), cls: "oc", icon: c.wid, name: d4.name, desc: d4.up };
     }
     if (c.kind === "promote") {
       var d5 = WEAPONS[c.wid];
       var pw = findWeapon(c.wid);
-      return { tag: "CONVERT TO ULTIMATE", cls: "ult", name: d5.ult, desc: "Convert " + d5.name + " LV " + (pw ? pw.lvl : "") + " into " + d5.ult + ". " + d5.ultTag };
+      return { tag: "CONVERT TO ULTIMATE", cls: "ult", icon: c.wid, name: d5.ult, desc: "Convert " + d5.name + " LV " + (pw ? pw.lvl : "") + " into " + d5.ult + ". " + d5.ultTag };
     }
     if (c.kind === "skip") {
-      return { tag: "SKIP", cls: "pass", name: "SAVE THE ULTIMATE SLOT", desc: "Take a normal upgrade. A level 5 weapon can be made ultimate as usual." };
+      return { tag: "SKIP", cls: "pass", icon: "skip", name: "SAVE THE ULTIMATE SLOT", desc: "Take a normal upgrade. A level 5 weapon can be made ultimate as usual." };
     }
     var p = PASSIVES[c.pid];
-    return { tag: "PASSIVE", cls: "pass", name: p.name, desc: p.desc };
+    return { tag: "PASSIVE", cls: "pass", icon: c.pid, name: p.name, desc: p.desc };
   }
 
   function showChoices() {
@@ -1578,8 +2023,13 @@
       var v = cardView(c);
       var b = document.createElement("button");
       b.className = v.cls;
-      b.innerHTML = "<span class='cn'>" + (i + 1) + "</span><span class='cc'><span class='tag'>" + v.tag +
-        "</span><b>" + v.name + "</b><span class='cd'>" + v.desc + "</span></span>";
+      b.innerHTML = "<span class='cn'>" + (i + 1) + "</span>";
+      var iconRows = WEAPON_ICONS[v.icon] || PASSIVE_ICONS[v.icon];
+      if (iconRows) b.appendChild(buildCardIcon(iconRows));
+      var cc = document.createElement("span");
+      cc.className = "cc";
+      cc.innerHTML = "<span class='tag'>" + v.tag + "</span><b>" + v.name + "</b><span class='cd'>" + v.desc + "</span>";
+      b.appendChild(cc);
       b.addEventListener("pointerdown", function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -1691,9 +2141,9 @@
     if (w < 3) return "basic";
     if (w < 5) return r < 0.68 ? "basic" : "fast";
     if (w < 7) return r < 0.5 ? "basic" : (r < 0.8 ? "fast" : "splitter");
-    if (w < 10) return r < 0.36 ? "basic" : r < 0.6 ? "fast" : r < 0.8 ? "splitter" : (r < 0.92 ? "shooter" : "tank");
-    if (w < 14) return r < 0.28 ? "basic" : r < 0.5 ? "fast" : r < 0.68 ? "splitter" : r < 0.8 ? "shooter" : r < 0.9 ? "exploder" : "tank";
-    return r < 0.22 ? "basic" : r < 0.42 ? "fast" : r < 0.6 ? "splitter" : r < 0.72 ? "shooter" : r < 0.84 ? "exploder" : "tank";
+    if (w < 10) return r < 0.32 ? "basic" : r < 0.52 ? "fast" : r < 0.68 ? "splitter" : r < 0.80 ? "shooter" : r < 0.90 ? "sniper" : "tank";
+    if (w < 14) return r < 0.24 ? "basic" : r < 0.42 ? "fast" : r < 0.56 ? "splitter" : r < 0.68 ? "shooter" : r < 0.78 ? "sniper" : r < 0.87 ? "exploder" : r < 0.94 ? "medic" : "tank";
+    return r < 0.18 ? "basic" : r < 0.34 ? "fast" : r < 0.48 ? "splitter" : r < 0.60 ? "shooter" : r < 0.70 ? "sniper" : r < 0.80 ? "exploder" : r < 0.88 ? "medic" : "tank";
   }
 
   // ---- Waves: each wave is a set number of enemies. Kill them all to start the next wave. ----
@@ -1718,7 +2168,8 @@
     if (boss) spawnBoss();
     // Show the map name with the wave so a map change is always easy to see.
     var mapName = (MAPS[activeMap] || MAPS.bunker).name;
-    addFloater("WAVE " + n + " - " + mapName + (boss ? " BOSS!" : ""), player.x, player.y - 34, boss ? "#f472b6" : "#fde047", true);
+    var mapNote = (n > 1 && n % 10 === 1 && settings.map === "auto") ? " - NEW MAP: " + mapName : " - " + mapName;
+    addFloater("WAVE " + n + mapNote + (boss ? " BOSS!" : ""), player.x, player.y - 34, boss ? "#f472b6" : "#fde047", true);
   }
 
   function updateWaves(dt) {
@@ -1757,7 +2208,7 @@
     return {
       hp: Math.round(def.hp * Math.pow(1.06, lv) * (1 + time / 300) * hm),
       dmg: Math.max(1, Math.round(def.dmg * Math.min(4, Math.pow(1.03, lv)) * dm)),
-      speed: def.speed * (1 + Math.min(0.35, lv * 0.009))
+      speed: def.speed * (1 + Math.min(0.12, lv * 0.009))
     };
   }
 
@@ -1820,7 +2271,7 @@
   function spawnBoss() {
     bossCount++;
     var tier = Math.min(3, bossCount);
-    var bdef = { hp: 240 + (bossCount - 1) * 140, dmg: 22, speed: 28 + tier * 4 };
+    var bdef = { hp: 240 + (bossCount - 1) * 140, dmg: 22, speed: 34 + tier * 4 };
     var bsc = scaleEnemy(bdef);
     var hp = bsc.hp;
     var pos = randSpawnPos(Math.floor(Math.random() * 4));
@@ -1835,7 +2286,7 @@
       r: 20,
       dmg: bsc.dmg,
       xp: 20,
-      cell: 3.4,
+      cell: 3.0,
       flash: 0,
       orCd: 0,
       slow: 0,
@@ -2171,6 +2622,33 @@
           e.x += ux * spd * dt;
           e.y += uy * spd * dt;
           if (d < e.r + 16) e.fuse = 0.5;
+        }
+      } else if (e.type === "sniper") {
+        // Laser Sniper: holds a mid distance and fires fast aimed bolts.
+        if (d > 230) { e.x += ux * spd * dt; e.y += uy * spd * dt; }
+        else if (d < 160) { e.x -= ux * spd * 0.85 * dt; e.y -= uy * spd * 0.85 * dt; }
+        if (e.spitCd <= 0 && d < 340) {
+          e.spitCd = 2.8;
+          a = Math.atan2(dy, dx);
+          ebullets.push({ x: e.x + ux * e.r, y: e.y + uy * e.r, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, r: 3.5, dmg: e.dmg, life: 3, color: "#f0abfc" });
+        }
+      } else if (e.type === "medic") {
+        // Medic Toilet: heals other toilets near it every few seconds.
+        e.x += ux * spd * dt;
+        e.y += uy * spd * dt;
+        if (e.gridCd <= 0) {
+          e.gridCd = 3.5;
+          var didHeal = false;
+          for (k = 0; k < enemies.length; k++) {
+            var al = enemies[k];
+            if (al.dead || al === e || al.hp >= al.maxHp) continue;
+            var hdx = al.x - e.x, hdy = al.y - e.y;
+            if (hdx * hdx + hdy * hdy > 130 * 130) continue;
+            al.hp = Math.min(al.maxHp, al.hp + Math.max(4, Math.round(al.maxHp * 0.16)));
+            addParticle(al.x, al.y - 6, 0, -30, 0.4, 3, "#4ade80");
+            didHeal = true;
+          }
+          if (didHeal) fx.push({ x: e.x, y: e.y, r0: 8, r1: 130, life: 0.35, maxLife: 0.35, color: "#4ade80", lw: 2 });
         }
       } else if (e.type === "boss") {
         e.x += ux * spd * dt;
@@ -2759,16 +3237,30 @@
       c.fillRect(px - s, py, s, 2 * s);
       c.fillRect(px + 8 * s, py, s, 2 * s);
       c.fillRect(px + 2 * s, py - s, 2 * s, s);
+      c.fillRect(px + 5 * s, py - 2 * s, 2 * s, 2 * s);
       c.fillRect(px + 4 * s, py + 5 * s, 2 * s, s);
       c.fillRect(px - s, py + 4 * s, s, s);
       c.fillRect(px + 8 * s, py + 4 * s, s, s);
+      c.fillStyle = "#94a3b8";
+      c.fillRect(px - s, py + 2 * s, s, s);
+      c.fillRect(px + 8 * s, py + 2 * s, s, s);
     }
+    // Stick with a dark outline and a bright wood highlight.
+    c.fillStyle = "#0f172a";
+    c.fillRect(px + 2 * s, py - 5 * s, 4 * s, 6 * s);
     c.fillStyle = "#b45309";
     c.fillRect(px + 3 * s, py - 4 * s, 2 * s, 5 * s);
+    c.fillStyle = "#fbbf24";
+    c.fillRect(px + 3 * s, py - 4 * s, s, 2 * s);
+    // Red rubber cup with an outline, shine and dark band.
+    c.fillStyle = "#0f172a";
+    c.fillRect(px - s, py - s, 10 * s, 7 * s);
     c.fillStyle = "#ef4444";
     c.fillRect(px, py, 8 * s, 5 * s);
     c.fillStyle = "#fca5a5";
     c.fillRect(px + s, py + s, 6 * s, 2 * s);
+    c.fillStyle = "#ffffff";
+    c.fillRect(px + s, py + s, 2 * s, s);
     c.fillStyle = "#b91c1c";
     c.fillRect(px, py + 4 * s, 8 * s, 2 * s);
   }
@@ -2802,10 +3294,10 @@
       border: "#141821", trim: "#94a3b8", trim2: "#e2e8f0", accent: "#eab308"
     }
   };
-  // AUTO picks a new map every wave, in this order.
+  // AUTO picks a new map every 10 waves, in this order.
   function mapForWave(n) {
     if (settings.map && settings.map !== "auto" && MAPS[settings.map]) return settings.map;
-    return MAP_IDS[(Math.max(1, n | 0) - 1) % MAP_IDS.length];
+    return MAP_IDS[Math.floor((Math.max(1, n | 0) - 1) / 10) % MAP_IDS.length];
   }
 
   function drawGround(ox, oy, mapId) {
@@ -3074,10 +3566,13 @@
   // flat decals only: they never block the player or enemies.
   function drawFloorText(text, x, y, size, color) {
     ctx.save();
-    ctx.fillStyle = color;
-    ctx.font = "bold " + size + "px 'Silkscreen', monospace";
+    ctx.font = "700 " + size + "px 'Silkscreen', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.lineWidth = Math.max(2, size * 0.12);
+    ctx.strokeStyle = "rgba(5, 6, 15, 0.55)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
     ctx.fillText(text, x, y);
     ctx.restore();
   }
@@ -3943,6 +4438,8 @@
         if (bl.ev) {
           ctx.fillStyle = "rgba(248, 113, 113, 0.35)";
           ctx.fillRect(-12, -3, 24, 6);
+          ctx.fillStyle = "#7f1d1d";
+          ctx.fillRect(-11, -2.5, 22, 5);
           ctx.fillStyle = "#f87171";
           ctx.fillRect(-10, -1.5, 20, 3);
           ctx.fillStyle = "#ffffff";
@@ -3950,52 +4447,73 @@
           ctx.fillStyle = "#fecaca";
           ctx.fillRect(8, -3, 5, 6);
         } else {
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(-1, -1.5, 8, 3);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(2, -1, 4, 1);
+          // Steel knife: dark outline, brown handle, brass guard, blade shine.
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(-7, -2.5, 16, 5);
           ctx.fillStyle = "#b45309";
           ctx.fillRect(-6, -1.5, 5, 3);
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(-1, -2, 2, 4);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(1, -1.5, 7, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(3, -1, 4, 1);
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillRect(1, 0.5, 5, 1);
         }
         ctx.restore();
       } else if (bl.kind === "shot") {
         // Shoulder CCTV dart, or shoulder cannon round for the ultimate.
         if (bl.ev) {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(bx - 5, by - 3, 10, 6);
           ctx.fillStyle = "#fbbf24";
           ctx.fillRect(bx - 4, by - 2, 8, 4);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(bx - 1, by - 1, 3, 2);
+          ctx.fillStyle = "#fef3c7";
+          ctx.fillRect(bx - 2, by - 1, 4, 2);
         } else {
-          ctx.fillStyle = "#38bdf8";
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(bx - 4, by - 3, 8, 6);
+          ctx.fillStyle = "#2563eb";
           ctx.fillRect(bx - 3, by - 2, 6, 4);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(bx - 2, by - 2, 4, 2);
           ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(bx - 1, by - 1, 3, 2);
+          ctx.fillRect(bx - 1, by - 1, 3, 1);
         }
       } else if (bl.kind === "rail") {
-        // Titan Railgun: long cyan rail slug.
+        // Titan Railgun: long cyan rail slug with a bright core.
         var ra = Math.atan2(bl.vy, bl.vx);
         ctx.save();
         ctx.translate(bx, by);
         ctx.rotate(ra);
         ctx.fillStyle = "rgba(125, 211, 252, 0.4)";
-        ctx.fillRect(-14, -4, 28, 8);
+        ctx.fillRect(-15, -4, 30, 8);
+        ctx.fillStyle = "#0c4a6e";
+        ctx.fillRect(-13, -3, 26, 6);
         ctx.fillStyle = "#7dd3fc";
         ctx.fillRect(-12, -2.5, 24, 5);
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(-7, -1, 14, 2);
+        ctx.fillRect(-7, -1, 15, 2);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(9, -2, 3, 4);
         ctx.restore();
       } else {
-        // Camera Blaster: blue lens blast.
+        // Camera Blaster: blue lens blast with a dark rim and hot core.
         var ca = Math.atan2(bl.vy, bl.vx);
         ctx.save();
         ctx.translate(bx, by);
         ctx.rotate(ca);
         ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
-        ctx.fillRect(-8, -3, 14, 6);
+        ctx.fillRect(-9, -4, 17, 8);
+        ctx.fillStyle = "#0c4a6e";
+        ctx.fillRect(-7, -3, 15, 6);
         ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(-5, -2, 10, 4);
+        ctx.fillRect(-6, -2, 13, 4);
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillRect(0, -2, 7, 2);
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(-2, -1, 6, 2);
+        ctx.fillRect(-2, -1, 7, 2);
         ctx.restore();
       }
     }
@@ -4168,7 +4686,7 @@
       var rows = enemyRows(en);
       var blink = en.type === "exploder" && en.fuse > 0 && Math.floor(animTime * 20) % 2 === 0;
       var flash = !settings.epileptic && (en.flash > 0 || blink);
-      drawShadow(ctx, en.x, en.y + en.cell * 6, en.cell * 5.5, en.cell * 2);
+      drawShadow(ctx, en.x, en.y + en.cell * 7.5, en.cell * 5.6, en.cell * 2.2);
       drawSprite(ctx, rows, enemyPal(en), en.x, en.y, false, en.cell, flash);
       if (en.type === "exploder" && en.fuse > 0) {
         ctx.globalAlpha = 0.7;
@@ -4182,7 +4700,7 @@
       if (en.type === "boss") {
         var bw = 46;
         var bx = Math.round(en.x) - bw / 2;
-        var by = Math.round(en.y) - en.cell * 7 - 9;
+        var by = Math.round(en.y) - en.cell * 8 - 9;
         ctx.fillStyle = "#1e293b";
         ctx.fillRect(bx, by, bw, 5);
         ctx.fillStyle = en.tier >= 3 ? "#fde047" : "#f472b6";
@@ -4327,7 +4845,10 @@
       for (i = 0; i < floaters.length; i++) {
         var fl = floaters[i];
         ctx.globalAlpha = Math.min(1, fl.life / 0.4);
-        ctx.font = fl.big ? "bold 12px 'Silkscreen', monospace" : "bold 8px 'Silkscreen', monospace";
+        ctx.font = fl.big ? "700 15px 'Silkscreen', monospace" : "700 10px 'Silkscreen', monospace";
+        ctx.lineWidth = fl.big ? 4 : 3;
+        ctx.strokeStyle = "#05060f";
+        ctx.strokeText(fl.text, Math.round(fl.x), Math.round(fl.y));
         ctx.fillStyle = fl.color;
         ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y));
       }
@@ -4338,8 +4859,8 @@
     if (dmgNums.length > 0) {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "bold 9px 'Silkscreen', monospace";
-      ctx.lineWidth = 2;
+      ctx.font = "700 11px 'Silkscreen', monospace";
+      ctx.lineWidth = 3;
       ctx.strokeStyle = "#05060f";
       for (i = 0; i < dmgNums.length; i++) {
         var dn = dmgNums[i];
@@ -4360,10 +4881,6 @@
     if (!lastTime) lastTime = now;
     var rawDt = (now - lastTime) / 1000;
     lastTime = now;
-    if (rawDt > 0.001) {
-      fpsSmooth = fpsSmooth ? fpsSmooth * 0.9 + (1 / rawDt) * 0.1 : 1 / rawDt;
-      if (settings.showFps && elFps) setText(elFps, String(Math.round(fpsSmooth)));
-    }
     var dt = rawDt;
     if (dt > 0.05) dt = 0.05;
     if (settingsOpen) {

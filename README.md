@@ -19,9 +19,12 @@ Open `index.html` in a browser. That is all.
 - You start with 1 HP regeneration per second. Repair Crew cards add more.
 - When you clear a wave, you gain 10 HP.
 - Each wave has a set number of toilets. Clear the whole wave to start the next
-  one. The HUD shows the wave number and how many enemies are left.
+  one. The top bar shows the wave number, the enemies left, the time and your
+  level.
 - Every wave is bigger than the last. Only a set number of enemies can be on
   the field at once, so they do not pile up in one big blob.
+- In AUTO mode the map changes every 10 waves. The wave message says NEW MAP
+  when the map changes.
 - Toilets drop toilet-paper rolls when they die. Pick them up to gain XP.
 - Level up is slow at first, then slower each time. You get a card choice on
   each level up. After you pick a card, the game goes straight back to the
@@ -68,7 +71,8 @@ asks you to pick:
 Sprites match the lore: a blue lens on the Cameraman's camera head, steel
 knives and red plasma spears, a blue camera laser, spiked plungers, grey
 rockets, blue core flame, a TV death screen, orbiting shoulder CCTVs and
-cannons, and a TV static ring.
+cannons, and a TV static ring. Every weapon and every passive card shows its
+own 12x12 pixel icon on the level-up card.
 
 The Cameraman is a slim 14x22 pixel sprite. He has two walk frames (one foot
 down, the other lifted) with a small body bob, and he stands still when idle.
@@ -94,14 +98,25 @@ less max HP) and Field Repair (heal).
   Skibidi Toilets when it dies.
 - Parasitic Skibidi Toilet: tiny purple toilets made by the Chief Scientist.
 - Astro Trooper: orange Astro Toilet. Keeps its distance and fires plasma.
+- Laser Sniper Toilet: dark violet. It keeps a mid distance and fires fast
+  pink bolts.
 - Overloaded Core Toilet: yellow. Its core blows up near you.
+- Medic Toilet: white with a red cross. Heals other toilets near it every few
+  seconds.
 - G-Toilet: the boss, on every 5th wave. A boss wave has fewer normal toilets.
   G-Toilet 2.0 fires bullet rings. G-Toilet 3.0 also calls Parasitic Toilets.
 
+All enemies are a little faster than before, but each one is slower than the
+Cameraman, so you can outrun them easily. Every toilet has a 16x16 pixel
+sprite (the Parasitic Toilet is 12x12) with an outline, shading and a face.
+Wave, boss and ultimate messages are bigger and have a dark outline so they
+are easy to read.
+
 Each enemy has its own sprite: rocket pods on the Fast Skibidi Toilet, armor
-plates on the Large Skibidi Toilet, glasses and a lab coat on the Chief
-Scientist Toilet, a visor and side cannon on the Astro Trooper, a glowing core
-on the Overloaded Core Toilet, and shoulder laser cannons on G-Toilet 2.0 and
+plates and red eyes on the Large Skibidi Toilet, glasses and a lab coat on the
+Chief Scientist Toilet, a visor and side cannon on the Astro Trooper, a glowing
+core on the Overloaded Core Toilet, a red cross on the Medic Toilet, pink eyes
+on the Laser Sniper Toilet, and shoulder laser cannons on G-Toilet 2.0 and
 3.0. The Parasitic Skibidi Toilet has its own small sprite.
 
 ### Settings
@@ -123,7 +138,7 @@ Advanced settings at the bottom:
 - VOLUME: sound level from 0% to 100%.
 - PARTICLES: OFF, LOW or FULL for hit and death sparks.
 - ZOOM: FAR, NORMAL or CLOSE game view.
-- MAP: AUTO (a new map every wave), BUNKER, SEWER, TV, STAGE or ROOF. Each
+- MAP: AUTO (a new map every 10 waves), BUNKER, SEWER, TV, STAGE or ROOF. Each
   map has big features on the floor itself, not only on the walls. BUNKER has
   crossed hazard walkways, crates, vents and a floor hatch. SEWER has a
   winding green canal with stepping stones, moss and drain pipes. TV has
@@ -140,7 +155,6 @@ Advanced settings at the bottom:
 - FLOATING TEXT: wave, boss and ultimate messages above the player.
 - GROUND GRID: the floor map, tiles and floor details. Off gives a plain dark
   floor.
-- SHOW FPS: show the frame rate in the top HUD.
 - FULLSCREEN: enter or exit full screen.
 - RESET BEST: clear your saved best time.
 - RESET DEFAULTS: put every setting back to normal.
