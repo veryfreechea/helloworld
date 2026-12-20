@@ -311,7 +311,7 @@
   };
 
   // ---- Pixel sprites ----
-  // Cameraman: the player. Camera on his head, white shirt, blue tie.
+  // Cameraman: the player. Camera head with blue lens, black suit, white shirt, blue tie.
   var CAM_ROWS = [
     "....kkkk....",
     "..kkggggkk..",
@@ -322,9 +322,9 @@
     "..seessees..",
     "..ssssssss..",
     "...ssmmss...",
-    "..wwbbbbww..",
-    "..wwbbbbww..",
-    "...pppppp..."
+    "..kwwbbwwk..",
+    "..kwwbbwwk..",
+    "..kkkkkkkk.."
   ];
   var CAM_PAL = { k: "#0f172a", g: "#64748b", l: "#38bdf8", h: "#3f2a1a", s: "#f2c29b", e: "#0f172a", m: "#b91c1c", w: "#e2e8f0", b: "#2563eb", p: "#1e3a8a" };
 
@@ -346,6 +346,112 @@
     "..wwggggggww.."
   ];
 
+  // Fast Skibidi Toilet: small, green, with rocket pods on the sides.
+  var FAST_ROWS = [
+    "....tttttt....",
+    "...twwwwwwt...",
+    "...twggggwt...",
+    "...twwwwwwt...",
+    "..tthhhhhhtt..",
+    "...hssssssh...",
+    "...swwsswws...",
+    "...skssssks...",
+    "...ssssssss...",
+    "...smmmmmms...",
+    "rr.wwwwwwww.rr",
+    "rrrwwwwwwwwrrr",
+    ".rrwggggggwrr.",
+    "..r.rrrrrr.r.."
+  ];
+
+  // Large Skibidi Toilet: heavy armor plates and red eyes.
+  var TANK_ROWS = [
+    ".rrrrrrrrrrrr.",
+    ".rttttttttttr.",
+    ".rtggggggggtr.",
+    ".rttttttttttr.",
+    "..rrhhhhhhrr..",
+    "...hssssssh...",
+    "...skssssks...",
+    "...ssssssss...",
+    "...smmmmmms...",
+    "..rrrrrrrrrr..",
+    ".rrrrrrrrrrrr.",
+    ".rrggggggggrr.",
+    ".rrrrrrrrrrrr.",
+    "..rrrrrrrrrr.."
+  ];
+
+  // Chief Scientist Toilet: purple, glasses, white lab coat.
+  var SPLITTER_ROWS = [
+    ".tttttttttttt.",
+    ".twwwwwwwwwwt.",
+    ".twggggggggwt.",
+    ".twwwwwwwwwwt.",
+    "..tthhhhhhtt..",
+    "...hssssssh...",
+    "...sllsslls...",
+    "...sllsslls...",
+    "...ssssssss...",
+    "...smmmmmms...",
+    "..cccccccccc..",
+    ".cccccccccccc.",
+    ".ccggggggggcc.",
+    "..cccccccccc.."
+  ];
+
+  // Parasitic Skibidi Toilet: tiny purple toilet with sharp dark teeth.
+  var MINI_ROWS = [
+    "..tttttttt..",
+    "..twwwwwwt..",
+    "..twggggwt..",
+    "...hhhhhh...",
+    "...hssssh...",
+    "...skssks...",
+    "...ssssss...",
+    "...skkkks...",
+    "..wwwwwwww..",
+    ".wwwwwwwwww.",
+    "..wwggggww..",
+    "...wwwwww..."
+  ];
+
+  // Astro Trooper: orange helmet with dark visor and a side plasma cannon.
+  var SHOOTER_ROWS = [
+    ".tttttttttttt.",
+    ".twwwwwwwwwwt.",
+    ".twggggggggwt.",
+    ".twwwwwwwwwwt.",
+    "..tthhhhhhtt..",
+    "...oooooooo...",
+    "...oovvvvoo...",
+    "...oooooooo...",
+    "..wwwwwwwwww..",
+    "..wwwwwwwwcc..",
+    ".wwwwwwwwwwcc.",
+    ".wggggggggwca.",
+    "..wwwwwwwwcc..",
+    "..wwwwwwww...."
+  ];
+
+  // Overloaded Core Toilet: yellow toilet with a glowing orange core in the bowl.
+  var EXPLODER_ROWS = [
+    ".tttttttttttt.",
+    ".twwwwwwwwwwt.",
+    ".twggggggggwt.",
+    ".twwwwwwwwwwt.",
+    "..tthhhhhhtt..",
+    "...hssssssh...",
+    "...swwsswws...",
+    "...skssssks...",
+    "...ssssssss...",
+    "...smmmmmms...",
+    "..wwwwwwwwww..",
+    ".wwwwccccwwww.",
+    ".wwwwccccwwww.",
+    "..wwggggggww.."
+  ];
+
   // G-Toilet: the boss. Suit, black hair, sunglasses, evil grin.
   var GMAN_ROWS = [
     ".kkkkkkkkkkkk.",
@@ -357,28 +463,78 @@
     "...skkkkkks...",
     "...ssssssss...",
     "...swwwwwws...",
-    "...ssssssss...",
     ".pppppppppppp.",
     "pppppppppppppp",
     "ppggggggggggpp",
+    ".pppppppppppp.",
+    "..pppppppppp.."
+  ];
+
+  // G-Toilet 2.0: shoulder armor with twin laser cannons.
+  var GMAN2_ROWS = [
+    ".kkkkkkkkkkkk.",
+    ".kttttttttttk.",
+    ".ktggggggggtk.",
+    ".kttttttttttk.",
+    "..kkhhhhhhkk..",
+    "...hssssssh...",
+    "...skkkkkks...",
+    "...ssssssss...",
+    "...swwwwwws...",
+    "c.pppppppppp.c",
+    "ccppppppppppcc",
+    "ccppggggggppcc",
+    ".appppppppppa.",
     ".pppppppppppp."
   ];
 
+  // G-Toilet 3.0: heavy Astro shoulder lasers and a glowing blue core.
+  var GMAN3_ROWS = [
+    ".kkkkkkkkkkkk.",
+    ".kttttttttttk.",
+    ".ktggggggggtk.",
+    ".kttttttttttk.",
+    "..kkhhhhhhkk..",
+    "...hssssssh...",
+    "...skkkkkks...",
+    "...ssssssss...",
+    "...swwwwwws...",
+    "c.pppppppppp.c",
+    "c.pppppppppp.c",
+    "ccppggggggppcc",
+    "cappppppppppac",
+    "..pppccccppp.."
+  ];
+
+  var ENEMY_ROWS = {
+    fast: FAST_ROWS,
+    tank: TANK_ROWS,
+    splitter: SPLITTER_ROWS,
+    mini: MINI_ROWS,
+    shooter: SHOOTER_ROWS,
+    exploder: EXPLODER_ROWS
+  };
+
   var ENEMY_PAL = {
     basic:    { t: "#e2e8f0", w: "#f8fafc", g: "#94a3b8", h: "#5b3a1e", s: "#f2c29b", k: "#1a1325", m: "#b91c1c" },
-    fast:     { t: "#86efac", w: "#dcfce7", g: "#4ade80", h: "#14532d", s: "#bbf7d0", k: "#052e16", m: "#166534" },
-    tank:     { t: "#64748b", w: "#94a3b8", g: "#475569", h: "#1e293b", s: "#cbd5e1", k: "#dc2626", m: "#7f1d1d" },
-    splitter: { t: "#c084fc", w: "#e9d5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", k: "#1e1b4b", m: "#16a34a" },
-    mini:     { t: "#c084fc", w: "#e9d5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", k: "#1e1b4b", m: "#16a34a" },
-    shooter:  { t: "#fdba74", w: "#ffedd5", g: "#f97316", h: "#7c2d12", s: "#fed7aa", k: "#431407", m: "#991b1b" },
-    exploder: { t: "#facc15", w: "#fef08a", g: "#ca8a04", h: "#1c1917", s: "#fca5a5", k: "#7f1d1d", m: "#dc2626" },
+    fast:     { t: "#86efac", w: "#dcfce7", g: "#4ade80", h: "#14532d", s: "#bbf7d0", k: "#052e16", m: "#166534", r: "#f97316" },
+    tank:     { t: "#64748b", w: "#94a3b8", g: "#334155", h: "#1e293b", s: "#cbd5e1", k: "#ef4444", m: "#7f1d1d", r: "#475569" },
+    splitter: { t: "#c084fc", w: "#e9d5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", k: "#1e1b4b", m: "#16a34a", l: "#bae6fd", c: "#f1f5f9" },
+    mini:     { t: "#c084fc", w: "#e9d5ff", g: "#a855f7", h: "#3b0764", s: "#d8b4fe", k: "#1e1b4b" },
+    shooter:  { t: "#fdba74", w: "#ffedd5", g: "#f97316", h: "#7c2d12", s: "#fed7aa", k: "#431407", m: "#991b1b", o: "#ea580c", v: "#1e1b4b", c: "#334155", a: "#fdba74" },
+    exploder: { t: "#facc15", w: "#fef08a", g: "#ca8a04", h: "#1c1917", s: "#fca5a5", k: "#7f1d1d", m: "#dc2626", c: "#fb923c" },
     boss1:    { k: "#0f0f1a", t: "#1e293b", g: "#334155", h: "#111827", s: "#f1c9a5", w: "#f8fafc", p: "#7c3aed" },
-    boss2:    { k: "#1a0b2e", t: "#3b0764", g: "#7e22ce", h: "#111827", s: "#e9d5ff", w: "#fdf4ff", p: "#db2777" },
-    boss3:    { k: "#082f49", t: "#0c4a6e", g: "#0ea5e9", h: "#0f172a", s: "#bae6fd", w: "#ffffff", p: "#f59e0b" }
+    boss2:    { k: "#1a0b2e", t: "#3b0764", g: "#7e22ce", h: "#111827", s: "#e9d5ff", w: "#fdf4ff", p: "#db2777", c: "#334155", a: "#f472b6" },
+    boss3:    { k: "#082f49", t: "#0c4a6e", g: "#0e7490", h: "#0f172a", s: "#bae6fd", w: "#ffffff", p: "#f59e0b", c: "#38bdf8", a: "#fde047" }
   };
 
   function enemyPal(e) {
     return e.type === "boss" ? ENEMY_PAL["boss" + e.tier] : ENEMY_PAL[e.type];
+  }
+
+  function enemyRows(e) {
+    if (e.type === "boss") return e.tier >= 3 ? GMAN3_ROWS : (e.tier === 2 ? GMAN2_ROWS : GMAN_ROWS);
+    return ENEMY_ROWS[e.type] || TOILET_ROWS;
   }
 
   // ---- Weapons: 12 Alliance weapons, each with 5 levels and an ultimate form ----
@@ -1607,7 +1763,7 @@
               x: player.x + Math.cos(a) * 10, y: player.y + Math.sin(a) * 10,
               vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
               life: 1.25, r: ev ? 5 : 4, dmg: dmg, pierce: pierce, hits: [],
-              kind: ev ? "rail" : "plunger", homing: ev, kb: 2.5
+              kind: ev ? "rail" : "cam", homing: ev, kb: 2.5
             });
           }
           sfx("shoot");
@@ -1628,7 +1784,7 @@
               x: player.x + Math.cos(a) * 8, y: player.y + Math.sin(a) * 8,
               vx: Math.cos(a) * (380 + Math.random() * 80), vy: Math.sin(a) * (380 + Math.random() * 80),
               life: ev ? 0.5 : 0.36, r: 3, dmg: dmg, pierce: pierce, hits: [],
-              kind: "pellet", homing: false, kb: 3
+              kind: "pellet", ev: ev, homing: false, kb: 3
             });
           }
           sfx("shotgun");
@@ -1728,7 +1884,7 @@
             if (ev) cur.slow = Math.max(cur.slow, 1.0);
             cur = nearestOther(cur.x, cur.y, 140, hit);
           }
-          bolts.push({ pts: pts, life: 0.16, color: ev ? "#fef08a" : "#a5f3fc" });
+          bolts.push({ pts: pts, life: 0.16, color: ev ? "#fde047" : "#a5f3fc", kind: "sound", ev: ev });
           sfx("zap");
           break;
         }
@@ -1739,7 +1895,7 @@
           if (!t) { w.cd = 0.08; break; }
           w.cd = Math.max(0.9, 2.4 - lv * 0.24) * (ev ? 0.65 : 1) * player.cdMul;
           dmg = (16 + lv * 8) * (ev ? 2.3 : 1) * player.dmgMul;
-          fx.push({ x: player.x, y: player.y, r0: 8, r1: fr, life: 0.3, maxLife: 0.3, color: ev ? "#fde047" : "#e0f2fe", lw: 4 });
+          fx.push({ x: player.x, y: player.y, r0: 8, r1: fr, life: 0.3, maxLife: 0.3, color: ev ? "#f472b6" : "#e0f2fe", lw: 4, kind: ev ? "screen" : "flash" });
           for (k = 0; k < enemies.length; k++) {
             var fl2 = enemies[k];
             if (fl2.dead) continue;
@@ -1762,7 +1918,7 @@
           w.cd = Math.max(0.8, 2.2 - lv * 0.2) * (ev ? 0.6 : 1) * player.cdMul;
           dmg = (8 + lv * 5) * (ev ? 2.2 : 1) * player.dmgMul;
           var sl = ev ? 2.6 : 1.2 + lv * 0.15;
-          fx.push({ x: player.x, y: player.y, r0: 8, r1: rr2, life: 0.35, maxLife: 0.35, color: "#a5f3fc", lw: 3 });
+          fx.push({ x: player.x, y: player.y, r0: 8, r1: rr2, life: 0.35, maxLife: 0.35, color: ev ? "#e879f9" : "#e2e8f0", lw: 3, kind: "static", ev: ev });
           for (k = 0; k < enemies.length; k++) {
             var fl3 = enemies[k];
             if (fl3.dead) continue;
@@ -1846,7 +2002,7 @@
         life: 0.8, r: 3,
         dmg: (9 + tu.lvl * 5) * (tu.ev ? 2.2 : 1) * player.dmgMul,
         pierce: 1 + Math.floor(tu.lvl / 2) + (tu.ev ? 2 : 0),
-        hits: [], kind: "shot", homing: false, kb: 2
+        hits: [], kind: "shot", ev: tu.ev, homing: false, kb: 2
       });
       sfx("shoot");
     }
@@ -1961,9 +2117,9 @@
       b.t += dt;
       if (b.t < b.dur) continue;
       bombs.splice(i, 1);
-      fx.push({ x: b.tx, y: b.ty, r0: 8, r1: b.rad, life: 0.32, maxLife: 0.32, color: b.ev ? "#fde047" : "#fb923c", lw: b.ev ? 5 : 3 });
+      fx.push({ x: b.tx, y: b.ty, r0: 8, r1: b.rad, life: 0.32, maxLife: 0.32, color: b.ev ? "#7dd3fc" : "#fb923c", lw: b.ev ? 5 : 3 });
       fx.push({ x: b.tx, y: b.ty, r0: 4, r1: b.rad * 0.6, life: 0.22, maxLife: 0.22, color: "#ffffff", lw: 2 });
-      burst(b.tx, b.ty, b.ev ? 20 : 10, b.ev ? "#fde047" : "#fb923c", 180, b.ev ? 4 : 3);
+      burst(b.tx, b.ty, b.ev ? 20 : 10, b.ev ? "#bae6fd" : "#fb923c", 180, b.ev ? 4 : 3);
       sfx("boom");
       shake = Math.max(shake, b.ev ? 0.4 : 0.25);
       for (var j = 0; j < enemies.length; j++) {
@@ -2001,8 +2157,18 @@
     c.fill();
   }
 
-  function drawPlunger(c, x, y, s) {
+  function drawPlunger(c, x, y, s, spiked) {
     var px = Math.round(x - 4 * s), py = Math.round(y - 4 * s);
+    if (spiked) {
+      // Spiked plunger: silver spikes around the red cup.
+      c.fillStyle = "#e2e8f0";
+      c.fillRect(px - s, py, s, 2 * s);
+      c.fillRect(px + 8 * s, py, s, 2 * s);
+      c.fillRect(px + 2 * s, py - s, 2 * s, s);
+      c.fillRect(px + 4 * s, py + 5 * s, 2 * s, s);
+      c.fillRect(px - s, py + 4 * s, s, s);
+      c.fillRect(px + 8 * s, py + 4 * s, s, s);
+    }
     c.fillStyle = "#b45309";
     c.fillRect(px + 3 * s, py - 4 * s, 2 * s, 5 * s);
     c.fillStyle = "#ef4444";
@@ -2056,21 +2222,23 @@
       var w = player.weapons[i];
       if (!w.on || w.aim === undefined) continue;
       if (w.id === "beam") {
+        // Camera laser: blue lens beam. Disintegrator Beam: wide pink TV ray.
         var half = w.half, len = w.len;
         ctx.save();
         ctx.translate(player.x, player.y);
         ctx.rotate(w.aim);
         ctx.globalAlpha = 0.35 + 0.1 * Math.sin(animTime * 24);
-        ctx.fillStyle = w.evolved ? "#f472b6" : "#d946ef";
+        ctx.fillStyle = w.evolved ? "#f472b6" : "#38bdf8";
         ctx.fillRect(0, -half, len, half * 2);
         ctx.globalAlpha = 0.8;
-        ctx.fillStyle = w.evolved ? "#fbcfe8" : "#fae8ff";
+        ctx.fillStyle = w.evolved ? "#fbcfe8" : "#e0f2fe";
         ctx.fillRect(0, -half * 0.45, len, half * 0.9);
         ctx.globalAlpha = 1;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, -1.5, len, 3);
         ctx.restore();
       } else if (w.id === "flame") {
+        // Core Flame: Titan Cameraman's blue core flame.
         var n = w.evolved ? 22 : 12;
         for (var k = 0; k < n; k++) {
           var ph = (animTime * (2.2 + (k % 3) * 0.3) + k * 0.37) % 1;
@@ -2080,7 +2248,7 @@
           var fy2 = player.y + Math.sin(ang) * dist;
           var sz = (w.evolved ? 9 : 7) * (1 - ph * 0.45) + (k % 2);
           ctx.globalAlpha = 0.75 * (1 - ph * 0.5);
-          ctx.fillStyle = k % 3 === 0 ? "#fde047" : (k % 3 === 1 ? "#fb923c" : "#ef4444");
+          ctx.fillStyle = k % 3 === 0 ? "#e0f2fe" : (k % 3 === 1 ? "#38bdf8" : "#1d4ed8");
           ctx.fillRect(Math.round(fx2 - sz / 2), Math.round(fy2 - sz / 2), Math.round(sz), Math.round(sz));
         }
         ctx.globalAlpha = 1;
@@ -2091,7 +2259,30 @@
   function drawBolts() {
     for (var b = 0; b < bolts.length; b++) {
       var bo = bolts[b];
-      ctx.globalAlpha = Math.max(0, bo.life / 0.16);
+      var blife = Math.max(0, bo.life / 0.16);
+      if (bo.kind === "sound") {
+        // Soundwave: expanding speaker rings at each linked enemy.
+        var grow = 1 - blife;
+        var rmax = bo.ev ? 30 : 18;
+        for (var p = 0; p < bo.pts.length; p++) {
+          var sp = bo.pts[p];
+          var rad = (p === 0 ? 8 : 5) + rmax * grow;
+          ctx.globalAlpha = blife * 0.9;
+          ctx.strokeStyle = bo.color;
+          ctx.lineWidth = bo.ev ? 3.5 : 2.5;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, rad, 0, TAU);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, rad * 0.55, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        continue;
+      }
+      ctx.globalAlpha = blife;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       for (var pass = 0; pass < 2; pass++) {
@@ -2120,40 +2311,67 @@
       var bl = bullets[b];
       var bx = Math.round(bl.x), by = Math.round(bl.y);
       if (bl.kind === "pellet") {
-        ctx.fillStyle = "#fdba74";
-        ctx.fillRect(bx - 2, by - 2, 4, 4);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(bx - 1, by - 1, 2, 2);
+        // Knife Launcher throws steel knives. Ult: red plasma spears.
+        var ka = Math.atan2(bl.vy, bl.vx);
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(ka);
+        if (bl.ev) {
+          ctx.fillStyle = "rgba(248, 113, 113, 0.35)";
+          ctx.fillRect(-12, -3, 24, 6);
+          ctx.fillStyle = "#f87171";
+          ctx.fillRect(-10, -1.5, 20, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-4, -1, 10, 2);
+          ctx.fillStyle = "#fecaca";
+          ctx.fillRect(8, -3, 5, 6);
+        } else {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(-1, -1.5, 8, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(2, -1, 4, 1);
+          ctx.fillStyle = "#b45309";
+          ctx.fillRect(-6, -1.5, 5, 3);
+        }
+        ctx.restore();
       } else if (bl.kind === "shot") {
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(bx - 3, by - 2, 6, 4);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(bx - 1, by - 1, 2, 2);
+        // Shoulder CCTV dart, or shoulder cannon round for the ultimate.
+        if (bl.ev) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(bx - 4, by - 2, 8, 4);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(bx - 1, by - 1, 3, 2);
+        } else {
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(bx - 3, by - 2, 6, 4);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(bx - 1, by - 1, 3, 2);
+        }
       } else if (bl.kind === "rail") {
+        // Titan Railgun: long cyan rail slug.
         var ra = Math.atan2(bl.vy, bl.vx);
         ctx.save();
         ctx.translate(bx, by);
         ctx.rotate(ra);
         ctx.fillStyle = "rgba(125, 211, 252, 0.4)";
-        ctx.fillRect(-12, -4, 24, 8);
+        ctx.fillRect(-14, -4, 28, 8);
         ctx.fillStyle = "#7dd3fc";
-        ctx.fillRect(-10, -2.5, 20, 5);
+        ctx.fillRect(-12, -2.5, 24, 5);
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(-5, -1, 10, 2);
+        ctx.fillRect(-7, -1, 14, 2);
         ctx.restore();
       } else {
-        var pa = Math.atan2(bl.vy, bl.vx);
+        // Camera Blaster: blue lens blast.
+        var ca = Math.atan2(bl.vy, bl.vx);
         ctx.save();
         ctx.translate(bx, by);
-        ctx.rotate(pa);
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(-7, -1, 7, 2);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(0, -3, 5, 6);
-        ctx.fillStyle = "#fca5a5";
-        ctx.fillRect(1, -2, 3, 2);
-        ctx.fillStyle = "#b91c1c";
-        ctx.fillRect(3, -3, 2, 6);
+        ctx.rotate(ca);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.fillRect(-8, -3, 14, 6);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(-5, -2, 10, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-2, -1, 6, 2);
         ctx.restore();
       }
     }
@@ -2169,6 +2387,12 @@
       ctx.fillStyle = "#fbbf24";
       ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2);
       ctx.globalAlpha = 1;
+      // Spiked plunger: silver spikes around the cup.
+      ctx.fillStyle = "#e2e8f0";
+      for (var sp = 0; sp < 6; sp++) {
+        var sa2 = sp * TAU / 6 + 0.3;
+        ctx.fillRect(Math.round(Math.cos(sa2) * 9 * s) - 1, Math.round(4 * s + Math.sin(sa2) * 5 * s) - 3, 3, 6);
+      }
     }
     ctx.fillStyle = "#b45309";
     ctx.fillRect(-2 * s, -12 * s, 4 * s, 10 * s);
@@ -2200,16 +2424,54 @@
 
     var i, k;
 
-    // FX rings (explosions, ultimate flash)
+    // FX rings: blasts, camera flash, TV static and death screen
     for (i = 0; i < fx.length; i++) {
       var fr = fx[i];
       var prog = 1 - fr.life / fr.maxLife;
-      ctx.globalAlpha = Math.max(0, fr.life / fr.maxLife) * 0.85;
-      ctx.strokeStyle = fr.color;
-      ctx.lineWidth = fr.lw;
-      ctx.beginPath();
-      ctx.arc(fr.x, fr.y, fr.r0 + (fr.r1 - fr.r0) * prog, 0, TAU);
-      ctx.stroke();
+      var frr = fr.r0 + (fr.r1 - fr.r0) * prog;
+      var fa = Math.max(0, fr.life / fr.maxLife);
+      ctx.globalAlpha = fa * 0.85;
+      if (fr.kind === "static") {
+        // TV static: broken ring with flickering white dots.
+        ctx.strokeStyle = fr.color;
+        ctx.lineWidth = fr.lw;
+        for (var sa = 0; sa < 16; sa++) {
+          if ((sa + Math.floor(animTime * 24)) % 3 === 0) continue;
+          var a0 = sa * TAU / 16 + animTime * 3;
+          ctx.beginPath();
+          ctx.arc(fr.x, fr.y, frr, a0, a0 + TAU / 26);
+          ctx.stroke();
+        }
+        for (var sd = 0; sd < 14; sd++) {
+          var a1 = sd * 2.399 + animTime * 5;
+          var rr1 = frr * (0.55 + 0.45 * ((sd * 0.37 + animTime * 1.7) % 1));
+          ctx.fillStyle = sd % 2 ? fr.color : "#ffffff";
+          var ss = fr.ev ? 3 : 2;
+          ctx.fillRect(Math.round(fr.x + Math.cos(a1) * rr1 - ss / 2), Math.round(fr.y + Math.sin(a1) * rr1 - ss / 2), ss, ss);
+        }
+      } else if (fr.kind === "screen") {
+        // Death screen: TV frame, red ring and a rolling scan line.
+        ctx.fillStyle = "rgba(244, 114, 182, 0.2)";
+        ctx.fillRect(Math.round(fr.x - frr * 0.8), Math.round(fr.y - frr * 0.8), Math.round(frr * 1.6), Math.round(frr * 1.6));
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = fr.lw;
+        ctx.beginPath();
+        ctx.arc(fr.x, fr.y, frr, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = fr.color;
+        ctx.lineWidth = fr.lw * 1.4;
+        ctx.beginPath();
+        ctx.arc(fr.x, fr.y, frr * 0.82, 0, TAU);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(Math.round(fr.x - frr * 0.82), Math.round(fr.y - 2 + (prog - 0.5) * frr * 1.2), Math.round(frr * 1.64), 3);
+      } else {
+        ctx.strokeStyle = fr.color;
+        ctx.lineWidth = fr.lw;
+        ctx.beginPath();
+        ctx.arc(fr.x, fr.y, frr, 0, TAU);
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
 
@@ -2276,7 +2538,7 @@
     for (i = 0; i < enemies.length; i++) {
       var en = enemies[i];
       if (en.x < ox - 60 || en.x > ox + VIEW_W + 60 || en.y < oy - 60 || en.y > oy + VIEW_H + 60) continue;
-      var rows = en.type === "boss" ? GMAN_ROWS : TOILET_ROWS;
+      var rows = enemyRows(en);
       var flash = en.flash > 0 || (en.type === "exploder" && en.fuse > 0 && Math.floor(animTime * 20) % 2 === 0);
       drawShadow(ctx, en.x, en.y + en.cell * 6, en.cell * 5.5, en.cell * 2);
       drawSprite(ctx, rows, enemyPal(en), en.x, en.y, false, en.cell, flash);
@@ -2300,23 +2562,43 @@
       }
     }
 
-    // Turrets
+    // Shoulder CCTVs and shoulder cannons (they orbit the player)
     for (i = 0; i < turrets.length; i++) {
       var tu = turrets[i];
       var tux = Math.round(tu.x), tuy = Math.round(tu.y);
-      drawShadow(ctx, tux, tuy + 8, 8, 3);
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(tux - 1, tuy, 3, 9);
-      ctx.fillRect(tux - 5, tuy + 8, 4, 2);
-      ctx.fillRect(tux + 2, tuy + 8, 4, 2);
-      ctx.fillStyle = tu.ev ? "#b45309" : "#475569";
-      ctx.fillRect(tux - 7, tuy - 9, 15, 10);
-      ctx.fillStyle = tu.ev ? "#fbbf24" : "#94a3b8";
-      ctx.fillRect(tux - 6, tuy - 8, 13, 3);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(tux - 2, tuy - 5, 5, 5);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(tux - 1, tuy - 4, 2, 2);
+      var ta = Math.atan2(tu.y - player.y, tu.x - player.x);
+      drawShadow(ctx, tux, tuy + 7, 6, 2.5);
+      ctx.save();
+      ctx.translate(tux, tuy);
+      ctx.rotate(ta);
+      if (tu.ev) {
+        // Shoulder cannon: metal barrel with amber core glow.
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(-6, -4, 10, 8);
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-5, -3, 8, 2);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(4, -3, 6, 6);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(9, -2, 3, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(10, -1, 2, 2);
+      } else {
+        // Shoulder CCTV: grey camera with blue lens and red recording dot.
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(-6, -5, 11, 10);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(-5, -4, 9, 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(3, -3, 5, 6);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(5, -2, 3, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(6, -1, 1, 2);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-5, -3, 2, 2);
+      }
+      ctx.restore();
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(tux - 8, tuy - 14, 16, 3);
       ctx.fillStyle = tu.ev ? "#fbbf24" : "#38bdf8";
@@ -2344,7 +2626,7 @@
           ctx.fill();
           ctx.globalAlpha = 1;
         }
-        drawPlunger(ctx, opx, opy, ow.evolved ? 1.6 : 1.1);
+        drawPlunger(ctx, opx, opy, ow.evolved ? 1.6 : 1.1, ow.evolved);
       }
     }
 
@@ -2354,18 +2636,43 @@
       drawSprite(ctx, CAM_ROWS, CAM_PAL, player.x, player.y, player.face, 2, false);
     }
 
-    // Bombs in the air
+    // Rockets in the air (or the glowing core for Core Meltdown)
     for (i = 0; i < bombs.length; i++) {
       var bb = bombs[i];
       var bt = bb.t / bb.dur;
       var bxx = bb.sx + (bb.tx - bb.sx) * bt;
       var byy = bb.sy + (bb.ty - bb.sy) * bt - Math.sin(Math.PI * bt) * 22;
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(bxx, byy, bb.ev ? 8 : 6, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = "#fbbf24";
-      ctx.fillRect(Math.round(bxx) - 1, Math.round(byy) - (bb.ev ? 12 : 10), 3, 4);
+      if (bb.ev) {
+        // Core Meltdown: glowing blue reactor core.
+        ctx.fillStyle = "rgba(125, 211, 252, 0.35)";
+        ctx.beginPath();
+        ctx.arc(bxx, byy, 11, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(bxx, byy, 7, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(Math.round(bxx) - 3, Math.round(byy) - 3, 6, 6);
+      } else {
+        // Cameraman rocket: grey body, red nose, fins, and flame.
+        var ra2 = Math.atan2(bb.ty - bb.sy, bb.tx - bb.sx);
+        ctx.save();
+        ctx.translate(bxx, byy);
+        ctx.rotate(ra2);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(-8, -3, 12, 6);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(4, -3, 6, 6);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(-8, -5, 3, 2);
+        ctx.fillRect(-8, 3, 3, 2);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(-13, -2, 5, 4);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(-15, -1, 2, 2);
+        ctx.restore();
+      }
     }
 
     drawBullets();

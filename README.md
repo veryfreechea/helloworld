@@ -58,6 +58,11 @@ asks you to pick:
 | Acid Sprayer | Acid Flood | Giant lasting acid pool | Titan Cameraman's Acid Sprayer |
 | TV Static | Hypnosis Screen | Huge ring that slows enemies for a long time | TV Men screens, and Titan TV Man's hypnosis screen |
 
+Sprites match the lore: a blue lens on the Cameraman's camera head, steel
+knives and red plasma spears, a blue camera laser, spiked plungers, grey
+rockets, blue core flame, a TV death screen, orbiting shoulder CCTVs and
+cannons, and a TV static ring.
+
 ### Passive upgrades
 
 Alliance gear and upgrades: Core Overcharge (damage), Quick Servos (attack
@@ -80,6 +85,12 @@ less max HP) and Field Repair (heal).
 - Overloaded Core Toilet: yellow. Its core blows up near you.
 - G-Toilet: the boss, on every 5th wave. A boss wave has fewer normal toilets.
   G-Toilet 2.0 fires bullet rings. G-Toilet 3.0 also calls Parasitic Toilets.
+
+Each enemy has its own sprite: rocket pods on the Fast Skibidi Toilet, armor
+plates on the Large Skibidi Toilet, glasses and a lab coat on the Chief
+Scientist Toilet, a visor and side cannon on the Astro Trooper, a glowing core
+on the Overloaded Core Toilet, and shoulder laser cannons on G-Toilet 2.0 and
+3.0. The Parasitic Skibidi Toilet has its own small sprite.
 
 ### Controls
 
