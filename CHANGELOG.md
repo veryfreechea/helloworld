@@ -408,6 +408,14 @@ Added:
   a red reticle, Jetpack Boost shows twin tanks and flames, Metal Plates is a
   steel plate with a plus, and Core Overload is a cracked glowing core.
 
+## 31. Ultimate slot gaps get shorter over time
+
+- Extra ultimate slots now cost fewer levels each time. The gaps are 10
+  levels after the first ultimate, then 5, then 4, then 3, and 3 levels for
+  every later slot.
+- Added `ULT_SLOT_STEPS` and `ultSlotGap()` and a `player.slotStep` counter to
+  track which gap comes next. The old fixed 9-level timer is gone.
+
 ---
 
 ## Current game state (quick reference)

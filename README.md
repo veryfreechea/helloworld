@@ -44,9 +44,9 @@ much stronger form. When all slots are full, other weapons at level 5 get
 OVERCLOCK cards instead, which raise them to level 6, 7 and 8.
 
 **Extra ultimate slots are hard to get.** The first ultimate starts a timer.
-You gain **1 extra ultimate slot 9 levels after you get an ultimate** (and 9
-levels after each extra slot after that). On that level up, a special screen
-asks you to pick:
+Gaps grow: you gain the next extra slot **10 levels** after the first ultimate,
+then **5**, then **4**, then **3**, and **3 levels** for every slot after that.
+On that level up, a special screen asks you to pick:
 
 - CONVERT an overclocked weapon into its ultimate form, or
 - SKIP. The slot stays free. Then you pick a normal card, and any level 5

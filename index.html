@@ -524,7 +524,12 @@
   var WORLD = 1440, WALL = 24;
   var MAX_ENEMIES = 80;
   var WAVE_BOSS_EVERY = 5;
-  var ULT_SLOT_EVERY = 9;
+  // Extra ultimate slots cost this many levels each, in order. After the last
+  // entry the gap stays at 3 levels.
+  var ULT_SLOT_STEPS = [10, 5, 4, 3];
+  function ultSlotGap(step) {
+    return ULT_SLOT_STEPS[Math.min(Math.max(0, step | 0), ULT_SLOT_STEPS.length - 1)];
+  }
   var MAX_WEAPONS = 6;
   var MAX_LVL = 5;
   var OVER_LVL = 8;
@@ -1992,6 +1997,7 @@
       moving: false,
       ultSlots: 1,
       nextSlotLvl: 0,
+      slotStep: 0,
       pas: {},
       weapons: [makeWeapon("pistol")]
     };
@@ -2036,8 +2042,8 @@
     var w = findWeapon(wid);
     if (!w) return;
     w.evolved = true;
-    // The first ultimate starts the clock for the next extra slot.
-    if (player.nextSlotLvl === 0) player.nextSlotLvl = player.level + ULT_SLOT_EVERY;
+    // The first ultimate starts the clock for the next extra slot (10 levels).
+    if (player.nextSlotLvl === 0) player.nextSlotLvl = player.level + ultSlotGap(0);
     addFloater("ULTIMATE: " + WEAPONS[wid].ult + "!", player.x, player.y - 30, "#fde047", true);
     fx.push({ x: player.x, y: player.y, r0: 8, r1: 90, life: 0.4, maxLife: 0.4, color: "#fde047", lw: 4 });
     burst(player.x, player.y, 18, "#fde047", 170, 3.5);
@@ -2880,7 +2886,8 @@
           pendingLevels++;
           while (player.nextSlotLvl > 0 && player.level >= player.nextSlotLvl) {
             player.ultSlots++;
-            player.nextSlotLvl += ULT_SLOT_EVERY;
+            player.slotStep++;
+            player.nextSlotLvl += ultSlotGap(player.slotStep);
             pendingSlot = true;
             addFloater("ULTIMATE SLOT +1!", player.x, player.y - 42, "#fde047", true);
           }
