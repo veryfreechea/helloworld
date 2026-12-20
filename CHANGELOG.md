@@ -388,6 +388,26 @@ Added:
 - The view size now comes from the real canvas box first, not only the
   window size. It is checked every frame so the map always fits the screen.
 
+## 30. Clearer toilet sprites and accurate card icons
+
+- Redrew every enemy sprite so it reads as a toilet, not a man in a chef
+  uniform. Each one now has a short narrow tank with a lid and flush lever,
+  the head in the middle, and a wide bowl with a bright rolled rim, a seat
+  shadow and a pedestal base.
+- Enlarged the art grid: 20x20 for normal toilets, 14x14 for the Parasitic
+  Toilet, 24x24 for the three bosses. Sprites draw about 20-25% bigger.
+- Enemy shadows and the boss health bar now follow the real sprite height.
+- Redrew all 12 weapon icons from the in-game art: the blue camera blast
+  bolt, the steel knife, the blue laser beam with white core, the red plunger
+  in a dashed orbit ring, the plunger with a return arrow, the grey rocket
+  with red nose and fins, two cyan soundwave rings linked by a bolt, the blue
+  flame cone, the white flash burst, the grey shoulder CCTV, the green acid
+  puddle and the broken static ring.
+- Redrew passive icons that did not match: Footage Recording is now the toilet
+  paper roll from the game, Circular Lens is the camera lens, Focused Laser is
+  a red reticle, Jetpack Boost shows twin tanks and flames, Metal Plates is a
+  steel plate with a plus, and Core Overload is a cracked glowing core.
+
 ---
 
 ## Current game state (quick reference)

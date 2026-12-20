@@ -72,7 +72,14 @@ Sprites match the lore: a blue lens on the Cameraman's camera head, steel
 knives and red plasma spears, a blue camera laser, spiked plungers, grey
 rockets, blue core flame, a TV death screen, orbiting shoulder CCTVs and
 cannons, and a TV static ring. Every weapon and every passive card shows its
-own 12x12 pixel icon on the level-up card.
+own 12x12 pixel icon on the level-up card. Each icon uses the same shapes and
+colours as the thing you see in the game: the blue camera blast bolt, the
+steel knife, the blue laser beam, the red plunger (in a dashed orbit ring, or
+with a return arrow for the boomerang), the grey rocket with red nose, two
+soundwave rings linked by a bolt, the blue flame cone, the white flash burst,
+the grey shoulder CCTV, the green acid puddle and the broken static ring. The
+Footage Recording icon is the toilet paper roll that drops in game, and the
+Circular Lens icon is the camera lens.
 
 The Cameraman is a slim 14x22 pixel sprite. He has two walk frames (one foot
 down, the other lifted) with a small body bob, and he stands still when idle.
@@ -107,8 +114,11 @@ less max HP) and Field Repair (heal).
   G-Toilet 2.0 fires bullet rings. G-Toilet 3.0 also calls Parasitic Toilets.
 
 All enemies are a little faster than before, but each one is slower than the
-Cameraman, so you can outrun them easily. Every toilet has a 16x16 pixel
-sprite (the Parasitic Toilet is 12x12) with an outline, shading and a face.
+Cameraman, so you can outrun them easily. Every toilet has a 20x20 pixel
+sprite (the Parasitic Toilet is 14x14, the bosses are 24x24) drawn a little
+bigger on screen. Each sprite clearly shows the toilet: a short narrow tank
+with a lid and flush lever on top, the man's head in the middle, and a wide
+porcelain bowl below it with a rolled rim, a seat shadow and a pedestal base.
 Wave, boss and ultimate messages are bigger and have a dark outline so they
 are easy to read.
 
