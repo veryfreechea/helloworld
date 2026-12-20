@@ -131,7 +131,9 @@ Advanced settings at the bottom:
 
 ### Controls
 
-The game fills the whole screen. The HUD sits on top of the game.
+The game fills the whole screen. The HUD sits on top of the game. The text and
+panels scale with the screen: they keep the phone size on phones and grow on
+tablets and landscape desktop screens.
 
 - Move: drag anywhere on the screen. On a keyboard, use the arrow keys or WASD.
 - Level up cards: press `1`, `2`, `3`, `4` or tap a card.
