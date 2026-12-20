@@ -1,8 +1,12 @@
 # 🚽 Skibidi Survivor
 
 A small pixel-art survival game in the style of Survivor.io, with Skibidi Toilet
-characters. It is one self-contained HTML file with no dependencies and no build
-step. It is a fan game. Skibidi Toilet is a series by DaFuq!?Boom!.
+characters. It is one HTML file with no build step and no libraries. It loads
+three small pixel font files from the same folder. It is a fan game. Skibidi
+Toilet is a series by DaFuq!?Boom!.
+
+The fonts are Press Start 2P by CodeMan38 and Silkscreen by Jason Kottke. Both
+are free under the SIL Open Font License.
 
 ### Play
 
@@ -11,6 +15,8 @@ Open `index.html` in a browser. That is all.
 - You are a Cameraman of The Alliance in a closed arena. Skibidi Toilets come
   in waves. The Alliance is the Cameramen, the Speakermen and the TV Men.
 - You shoot at the nearest toilet by yourself. Just move to dodge and kite them.
+- You start with 1 HP regeneration per second. Repair Crew cards add more.
+- When you clear a wave, you gain 10 HP.
 - Each wave has a set number of toilets. Clear the whole wave to start the next
   one. The HUD shows the wave number and how many enemies are left.
 - Every wave is bigger than the last. Only a set number of enemies can be on
@@ -92,6 +98,33 @@ Scientist Toilet, a visor and side cannon on the Astro Trooper, a glowing core
 on the Overloaded Core Toilet, and shoulder laser cannons on G-Toilet 2.0 and
 3.0. The Parasitic Skibidi Toilet has its own small sprite.
 
+### Settings
+
+Tap the pixel gear button in the bottom right corner to open the settings. The
+game freezes while the settings are open. Your settings are saved in the
+browser.
+
+Quick controls at the top:
+
+- SOUND: turn all sound on or off.
+- VIBRATE: phone vibration when you take damage.
+- SHAKE: screen shake on big hits.
+- SCANLINES: the retro scanline overlay.
+
+More settings below:
+
+- VOLUME: sound level from 0% to 100%.
+- PARTICLES: OFF, LOW or FULL for hit and death sparks.
+- ZOOM: FAR, NORMAL or CLOSE game view.
+- DRAG SIZE: how far you drag for full move speed.
+- DIFFICULTY: EASY, NORMAL or HARD enemy HP and damage.
+- FLOATING TEXT: wave banners, damage numbers and pickup text.
+- GROUND GRID: the tile grid on the floor.
+- AUTO-PAUSE: pause the game when the window loses focus.
+- FULLSCREEN: enter or exit full screen.
+- RESET BEST: clear your saved best time.
+- RESET DEFAULTS: put every setting back to normal.
+
 ### Controls
 
 The game fills the whole screen. The HUD sits on top of the game.
@@ -99,7 +132,8 @@ The game fills the whole screen. The HUD sits on top of the game.
 - Move: drag anywhere on the screen. On a keyboard, use the arrow keys or WASD.
 - Level up cards: press `1`, `2`, `3`, `4` or tap a card.
 - `Space` or a tap skips the break.
-- `P` or `Esc` to pause. `M` or the SOUND button turns sound on and off.
+- `P` or `Esc` to pause. `Esc` also closes the settings.
+- `M` turns sound on and off.
 - `Space`, `Enter`, or a tap starts and restarts the run.
 
 Your health bar is at the top. When it runs out, the run ends. The game over
