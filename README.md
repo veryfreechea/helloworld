@@ -21,3 +21,10 @@ Open `index.html` in a browser. That is all.
 - `Space`, `Enter`, or a tap starts and restarts the game.
 
 Your high score is saved in the browser.
+
+### On iPhone and iPad
+
+Open `index.html` in Safari, then tap the game to start. Swipe on the maze or
+use the on-screen buttons to steer, and press `P` or `Esc` to pause.
+
+To play full screen, tap Share and pick "Add to Home Screen".
