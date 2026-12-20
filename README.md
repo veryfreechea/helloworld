@@ -94,7 +94,9 @@ on the Overloaded Core Toilet, and shoulder laser cannons on G-Toilet 2.0 and
 
 ### Controls
 
-- Move: arrow keys, WASD, the on-screen buttons, or drag on the arena.
+The game fills the whole screen. The HUD sits on top of the game.
+
+- Move: drag anywhere on the screen. On a keyboard, use the arrow keys or WASD.
 - Level up cards: press `1`, `2`, `3`, `4` or tap a card.
 - `Space` or a tap skips the break.
 - `P` or `Esc` to pause. `M` or the SOUND button turns sound on and off.
@@ -107,6 +109,6 @@ browser.
 ### On iPhone and iPad
 
 Open `index.html` in Safari, then tap the game to start. Drag anywhere on the
-arena to move, or use the on-screen buttons.
+screen to move. There are no on-screen arrow keys.
 
 To play full screen, tap Share and pick "Add to Home Screen".

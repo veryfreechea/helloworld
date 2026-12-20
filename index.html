@@ -10,33 +10,42 @@
 <meta name="apple-mobile-web-app-title" content="Skibidi Survivor">
 <title>Skibidi Survivor</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #05060f; overscroll-behavior: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05060f;
+    overscroll-behavior: none;
+  }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Courier New", monospace;
     color: #e2e8f0;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: calc(14px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(20px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
-    box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
+    touch-action: none;
   }
-  #game { width: 100%; max-width: 420px; padding: 0 12px; box-sizing: border-box; }
-  #title {
-    margin: 0 0 8px;
-    text-align: center;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 3px;
-    color: #f472b6;
-    text-shadow: 0 0 14px rgba(244, 114, 182, .6);
+  #game { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: #060a16; }
+  /* Overlays sit on top of the full-screen game. */
+  #topbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+    padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 16px calc(10px + env(safe-area-inset-left));
+    background: linear-gradient(to bottom, rgba(5, 6, 15, .82), rgba(5, 6, 15, .45) 60%, rgba(5, 6, 15, 0));
+    box-sizing: border-box;
   }
   #hud {
     display: flex;
@@ -47,16 +56,17 @@
     font-size: 11px;
     letter-spacing: 1px;
     text-transform: uppercase;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
   }
   .stat { display: flex; flex-direction: column; gap: 2px; }
-  .lbl { color: #64748b; font-size: 9px; letter-spacing: 1.5px; }
+  .lbl { color: #94a3b8; font-size: 9px; letter-spacing: 1.5px; }
   .val {
     color: #fde047;
     font-weight: 700;
     font-size: 14px;
-    text-shadow: 0 0 8px rgba(253, 224, 71, .45);
+    text-shadow: 0 0 8px rgba(253, 224, 71, .45), 0 1px 3px rgba(0, 0, 0, .9);
   }
-  #bars { margin-bottom: 8px; }
+  #bars { max-width: 560px; box-sizing: border-box; margin-bottom: 8px; }
   #hpBar {
     position: relative;
     height: 16px;
@@ -96,23 +106,13 @@
     background: #0f172a; color: #93c5fd; white-space: nowrap;
   }
   #weaponBar span.ult { color: #fde047; border-color: #fbbf24; text-shadow: 0 0 6px rgba(253, 224, 71, .6); }
-  #stageWrap {
-    position: relative;
-    border: 3px solid #3b82f6;
-    box-shadow: 0 0 18px rgba(59, 130, 246, .45), inset 0 0 30px rgba(59, 130, 246, .15);
-    background: #060a16;
-    line-height: 0;
-    cursor: pointer;
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
-  }
   canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
     image-rendering: -webkit-optimize-contrast;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
@@ -133,22 +133,24 @@
     right: 0;
     bottom: 0;
     left: 0;
+    z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     text-align: center;
-    padding: 12px;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
     box-sizing: border-box;
-    background: rgba(5, 6, 15, .76);
+    background: rgba(5, 6, 15, .78);
     pointer-events: none;
     line-height: 1.3;
+    overflow-y: auto;
   }
-  #overlay.interactive { pointer-events: auto; background: rgba(5, 6, 15, .86); }
+  #overlay.interactive { pointer-events: auto; background: rgba(5, 6, 15, .88); }
   #overlay.hidden { display: none; }
   .ov-title {
-    font-size: 19px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: 2px;
     color: #fde047;
@@ -156,22 +158,22 @@
   }
   .ov-title.pink { color: #f472b6; text-shadow: 0 0 12px rgba(244, 114, 182, .7); }
   .ov-sub {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 1px;
     color: #93c5fd;
-    max-width: 290px;
+    max-width: 340px;
     line-height: 1.7;
   }
-  #ovChoices { display: none; flex-direction: column; gap: 5px; width: 100%; max-width: 264px; margin-top: 2px; }
+  #ovChoices { display: none; flex-direction: column; gap: 6px; width: 100%; max-width: 330px; margin-top: 2px; }
   #ovChoices.active { display: flex; }
   #ovChoices button {
     -webkit-appearance: none;
     appearance: none;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    padding: 6px 8px;
+    padding: 9px 11px;
     border: 2px solid #3b82f6;
     border-radius: 5px;
     background: #0f1b3d;
@@ -184,11 +186,11 @@
     -webkit-tap-highlight-color: transparent;
   }
   #ovChoices button:active { filter: brightness(1.35); }
-  #ovChoices .cn { font-weight: 800; color: #fde047; font-size: 13px; width: 13px; flex: none; }
+  #ovChoices .cn { font-weight: 800; color: #fde047; font-size: 15px; width: 15px; flex: none; }
   #ovChoices .cc { display: block; flex: 1; min-width: 0; }
-  #ovChoices .tag { display: block; font-size: 8px; font-weight: 700; letter-spacing: 1.5px; color: #93c5fd; }
-  #ovChoices b { display: block; font-size: 12px; letter-spacing: 0.5px; color: #f8fafc; }
-  #ovChoices .cd { display: block; font-size: 9px; letter-spacing: 0.5px; color: #94a3b8; }
+  #ovChoices .tag { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: #93c5fd; }
+  #ovChoices b { display: block; font-size: 15px; letter-spacing: 0.5px; color: #f8fafc; }
+  #ovChoices .cd { display: block; font-size: 10px; letter-spacing: 0.5px; color: #cbd5e1; }
   #ovChoices button.new { border-color: #38bdf8; background: #08213a; }
   #ovChoices button.new .tag { color: #38bdf8; }
   #ovChoices button.up { border-color: #22c55e; background: #0a2618; }
@@ -203,84 +205,55 @@
   #ovChoices button.pass { border-color: #64748b; background: #121a2d; }
   #ovChoices button.pass .tag { color: #94a3b8; }
   #ovChoices button.pass b { color: #e2e8f0; }
-  #breakNum { display: block; font-size: 28px; font-weight: 800; color: #fde047; text-shadow: 0 0 14px rgba(253, 224, 71, .7); line-height: 1.2; }
+  #breakNum { display: block; font-size: 34px; font-weight: 800; color: #fde047; text-shadow: 0 0 14px rgba(253, 224, 71, .7); line-height: 1.2; }
   #breakWrap { width: 190px; height: 8px; margin: 6px auto 4px; background: #1e293b; border: 2px solid #334155; border-radius: 4px; overflow: hidden; }
   #breakFill { height: 100%; width: 100%; background: #fde047; }
   #mute {
-    -webkit-appearance: none; appearance: none; margin-left: 4px; padding: 2px 6px;
-    border: 1px solid #334155; border-radius: 3px; background: #0f172a; color: #93c5fd;
-    font-family: inherit; font-size: 9px; letter-spacing: 1px; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  }
-  #pad {
-    display: grid;
-    grid-template-columns: repeat(3, 58px);
-    grid-template-rows: repeat(2, 42px);
-    gap: 6px;
-    justify-content: center;
-    margin-top: 10px;
-  }
-  #pad button {
-    -webkit-appearance: none;
-    appearance: none;
-    border: 2px solid #334155;
-    background: #0f172a;
-    color: #93c5fd;
-    font-size: 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
+    -webkit-appearance: none; appearance: none; margin-left: 6px; padding: 4px 10px;
+    border: 1px solid #334155; border-radius: 3px; background: rgba(15, 23, 42, .85); color: #93c5fd;
+    font-family: inherit; font-size: 10px; letter-spacing: 1px; cursor: pointer;
+    pointer-events: auto; touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    font-family: inherit;
   }
-  #pad button:active { background: #1d4ed8; color: #ffffff; border-color: #60a5fa; }
-  #pad .up { grid-column: 2; grid-row: 1; }
-  #pad .left { grid-column: 1; grid-row: 2; }
-  #pad .down { grid-column: 2; grid-row: 2; }
-  #pad .right { grid-column: 3; grid-row: 2; }
   #hint {
+    position: absolute;
+    right: 0;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
     text-align: center;
-    margin-top: 8px;
     font-size: 9px;
     letter-spacing: 1px;
-    color: #64748b;
+    color: #94a3b8;
     text-transform: uppercase;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
   }
 </style>
 </head>
 <body>
 <div id="game">
-  <h1 id="title">SKIBIDI SURVIVOR</h1>
-  <div id="hud">
-    <div class="stat"><span class="lbl">Wave</span><span class="val" id="wave">-</span></div>
-    <div class="stat"><span class="lbl">Time</span><span class="val" id="time">0:00</span></div>
-    <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
-    <div class="stat"><span class="lbl">Kills</span><span class="val" id="kills">0</span></div>
-  </div>
-  <div id="bars">
-    <div id="hpBar"><div id="hpFill"></div><span id="hpText">HP 100/100</span></div>
-    <div id="xpBar"><div id="xpFill"></div></div>
-    <div id="weaponBar"></div>
-  </div>
-  <div id="stageWrap">
-    <canvas id="cv" width="320" height="340"></canvas>
-    <div id="scan"></div>
-    <div id="overlay">
-      <div class="ov-title" id="ovTitle">SKIBIDI SURVIVOR</div>
-      <div class="ov-sub" id="ovSub"></div>
-      <div id="ovChoices"></div>
+  <canvas id="cv" width="320" height="340"></canvas>
+  <div id="scan"></div>
+  <div id="topbar">
+    <div id="hud">
+      <div class="stat"><span class="lbl">Wave</span><span class="val" id="wave">-</span></div>
+      <div class="stat"><span class="lbl">Time</span><span class="val" id="time">0:00</span></div>
+      <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
+      <div class="stat"><span class="lbl">Kills</span><span class="val" id="kills">0</span></div>
+    </div>
+    <div id="bars">
+      <div id="hpBar"><div id="hpFill"></div><span id="hpText">HP 100/100</span></div>
+      <div id="xpBar"><div id="xpFill"></div></div>
+      <div id="weaponBar"></div>
     </div>
   </div>
-  <div id="pad">
-    <button class="up" data-dir="up" aria-label="Up">&#9650;</button>
-    <button class="left" data-dir="left" aria-label="Left">&#9664;</button>
-    <button class="down" data-dir="down" aria-label="Down">&#9660;</button>
-    <button class="right" data-dir="right" aria-label="Right">&#9654;</button>
+  <div id="hint">DRAG OR WASD TO MOVE &middot; AUTO-FIRE &middot; P PAUSE<button id="mute">SOUND ON</button></div>
+  <div id="overlay">
+    <div class="ov-title" id="ovTitle">SKIBIDI SURVIVOR</div>
+    <div class="ov-sub" id="ovSub"></div>
+    <div id="ovChoices"></div>
   </div>
-  <div id="hint">WASD / drag to move &middot; auto-fire &middot; P pause<button id="mute">SOUND ON</button></div>
 </div>
 <script>
 (function () {
@@ -574,8 +547,7 @@
   var cv = document.getElementById("cv");
   var ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  var stageWrap = document.getElementById("stageWrap");
-  var padEl = document.getElementById("pad");
+  var gameEl = document.getElementById("game");
   var ov = document.getElementById("overlay");
   var ovTitle = document.getElementById("ovTitle");
   var ovSub = document.getElementById("ovSub");
@@ -608,7 +580,6 @@
   var shake = 0;
   var animTime = 0, lastTime = 0;
   var keys = {};
-  var padDir = null;
   var joy = null;
 
   try {
@@ -718,6 +689,21 @@
   }
   function setText(el, v) {
     if (el.textContent !== v) el.textContent = v;
+  }
+
+  // The game fills the whole screen. Pick a zoom so the view shows a fair
+  // amount of the arena on phones and on desktop screens.
+  function resizeView() {
+    var w = Math.max(240, window.innerWidth || 360);
+    var h = Math.max(240, window.innerHeight || 640);
+    var z = Math.max(w / 480, h / 720, 1);
+    z = Math.min(z, 2.5);
+    z = Math.max(z, w / 1200, h / 1200);
+    VIEW_W = Math.max(160, Math.round(w / z));
+    VIEW_H = Math.max(160, Math.round(h / z));
+    cv.width = VIEW_W;
+    cv.height = VIEW_H;
+    ctx.imageSmoothingEnabled = false;
   }
   function xpNeed() {
     var l = player.level - 1;
@@ -1485,18 +1471,16 @@
   }
 
   // ---- Input helpers ----
-  var DIRMAP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-
   function joystickClear() {
     joy = null;
   }
 
   function moveVector() {
     var vx = 0, vy = 0;
-    if (keys.ArrowLeft || keys.KeyA || padDir === DIRMAP.left) vx -= 1;
-    if (keys.ArrowRight || keys.KeyD || padDir === DIRMAP.right) vx += 1;
-    if (keys.ArrowUp || keys.KeyW || padDir === DIRMAP.up) vy -= 1;
-    if (keys.ArrowDown || keys.KeyS || padDir === DIRMAP.down) vy += 1;
+    if (keys.ArrowLeft || keys.KeyA) vx -= 1;
+    if (keys.ArrowRight || keys.KeyD) vx += 1;
+    if (keys.ArrowUp || keys.KeyW) vy -= 1;
+    if (keys.ArrowDown || keys.KeyS) vy += 1;
     if (vx !== 0 || vy !== 0) {
       var l = Math.sqrt(vx * vx + vy * vy);
       return { x: vx / l, y: vy / l };
@@ -2776,19 +2760,19 @@
 
   window.addEventListener("blur", function () {
     keys = {};
-    padDir = null;
     joystickClear();
     if (state === "playing") togglePause();
   });
 
-  // iOS: stop rubber-band scrolling and long-press menus on the game area.
-  stageWrap.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
-  padEl.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
-  stageWrap.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  padEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  window.addEventListener("resize", resizeView);
+  window.addEventListener("orientationchange", resizeView);
 
-  // Tap on the stage or drag to move (virtual stick).
-  stageWrap.addEventListener("pointerdown", function (e) {
+  // iOS: stop rubber-band scrolling and long-press menus on the game area.
+  gameEl.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  gameEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  // Tap anywhere or drag to move (virtual stick).
+  gameEl.addEventListener("pointerdown", function (e) {
     initAudio();
     if (state === "attract" || state === "gameover") {
       joy = { id: e.pointerId, tap: true, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0 };
@@ -2821,25 +2805,8 @@
     if (joy && joy.id === e.pointerId) joy = null;
   });
 
-  // D-pad: hold to move.
-  Array.prototype.forEach.call(document.querySelectorAll("#pad button"), function (btn) {
-    var d = DIRMAP[btn.getAttribute("data-dir")];
-    function down(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (state === "attract" || state === "gameover") startGame();
-      padDir = d;
-    }
-    function up() {
-      if (padDir === d) padDir = null;
-    }
-    btn.addEventListener("pointerdown", down);
-    btn.addEventListener("pointerup", up);
-    btn.addEventListener("pointerleave", up);
-    btn.addEventListener("pointercancel", up);
-  });
-
   // ---- Boot ----
+  resizeView();
   refreshMuteBtn();
   showAttract();
   window.requestAnimationFrame(loop);
