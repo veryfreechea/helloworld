@@ -286,6 +286,37 @@ Added:
   The GROUND GRID setting still turns the whole floor map on and off.
 - Updated the README settings list.
 
+## 25. Slim Cameraman walk cycle, smaller pixels and richer maps
+
+- Redrew the Cameraman as a slimmer 14x22 pixel sprite (was 18x18) so he no
+  longer looks wide. Same look: grey camera head, blue lens, red REC light,
+  blue suit, white shirt, red tie and belt buckle.
+- Added a walking animation: two walk frames (one foot down, the other
+  lifted) with a small body bob. He stands still when idle and animates when
+  moving in any direction.
+- Made the pixels a bit smaller on large screens: the view is now 640 units
+  wide (was 480) and the zoom cap is 2.0 (was 2.5). Phones keep the same
+  view, and pixels stay crisp.
+- Fixed the MAP setting: the map now updates right away when you press DONE,
+  and the drawing code picks the map for the current wave every frame, so it
+  cannot show an old map again.
+- Added much more detail to all five maps:
+  - **BUNKER**: steel plate shine lines, corner rivets, vents, floor hazard
+    marks, two dashed cable conduits, a 12-tick lens emblem, and yellow/dark
+    hazard blocks along all four walls.
+  - **SEWER**: puddles with ripple rings, grates with bolts and frames, moss
+    clusters, brick walls, a pipe with joints and animated slime drips, and a
+    riveted manhole emblem with a green glow ring.
+  - **TV STUDIO**: static noise specks, tape crosses with bright centres, a
+    film-strip wall with blinking lights and a red **ON AIR** sign, and a test
+    card emblem with coloured rings and ticks.
+  - **SPEAKER STAGE**: plank highlight seams, nails and grain dashes, a grille
+    emblem with mesh dots, bolts and sound waves, and blinking bulbs along all
+    four walls.
+  - **ROOFTOP**: corner roof vents, two glass skylights, panel seams, rails
+    with posts, blinking red corner beacons, and a dashed-ring helipad emblem.
+- Updated the README map description.
+
 ---
 
 ## Current game state (quick reference)

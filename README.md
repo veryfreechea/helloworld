@@ -70,6 +70,11 @@ knives and red plasma spears, a blue camera laser, spiked plungers, grey
 rockets, blue core flame, a TV death screen, orbiting shoulder CCTVs and
 cannons, and a TV static ring.
 
+The Cameraman is a slim 14x22 pixel sprite. He has two walk frames (one foot
+down, the other lifted) with a small body bob, and he stands still when idle.
+Game pixels stay crisp; on big screens they are a little smaller so you see
+more of the arena.
+
 ### Passive upgrades
 
 Alliance gear and upgrades: Core Overcharge (damage), Quick Servos (attack
@@ -119,8 +124,11 @@ Advanced settings at the bottom:
 - PARTICLES: OFF, LOW or FULL for hit and death sparks.
 - ZOOM: FAR, NORMAL or CLOSE game view.
 - MAP: AUTO (a new map every wave), BUNKER, SEWER, TV, STAGE or ROOF. The
-  maps change the floor pattern, the colours, the center emblem and the wall
-  details. They are looks only and do not block movement.
+  maps change the floor pattern, details, colours, center emblem and walls.
+  BUNKER has hazard blocks and cable conduits, SEWER has brick walls, pipes
+  and moss, TV has a film-strip wall with an ON AIR sign, STAGE has bulbs and
+  nails, and ROOF has vents, skylights and beacons. They are looks only and
+  do not block movement.
 - DRAG SIZE: how far you drag for full move speed. Default is 40 px.
 - DIFFICULTY: EASY, NORMAL or HARD enemy HP and damage.
 - EPILEPTIC MODE: turns off flashing effects: the white hit flash on toilets,

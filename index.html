@@ -565,29 +565,61 @@
   };
 
   // ---- Pixel sprites ----
-  // Cameraman: the player. Camera head with blue lens, black suit, white shirt, blue tie.
-  // Cameraman: a CCTV camera head (grey body, round cyan lens, red REC light)
-  // on a blue suit with a white shirt and red tie. 18x18 pixels.
-  var CAM_ROWS = [
-    "........kk........",
-    "..kkkkkkkkkkkkkk..",
-    "..kGrrGGGGGGggGk..",
-    "..kgggkkkkkkgggk..",
-    "..kgggkdLLdkgggk..",
-    "..kgggkdLLdkgggk..",
-    "..kgggkkkkkkgggk..",
-    "..kkkkkkkkkkkkkk..",
-    "........ss........",
-    ".....kkkkkkkk.....",
-    "...kBBbwwwwbpPk...",
-    "..kBBbbwttwbpPPk..",
-    "..kBBbbwttwbpPPk..",
-    "...kSsbwttwbsSk...",
-    "...kpppkGGkpppk...",
-    "...kppppppppppk...",
-    "...kpppk..kpppk...",
-    "...kkggk..kggkk..."
+  // Cameraman: the player. A slim 14x22 pixel sprite: a CCTV camera head (grey
+  // body, round cyan lens, red REC light, top mount) on a blue suit with a
+  // white shirt, red tie, belt buckle, dark trousers and grey shoes.
+  // Rows 0-15 are the head and body; CAM_LEGS holds the stand pose and the two
+  // walk frames (one leg lifts while the other steps down).
+  var CAM_TOP = [
+    ".....kkkk.....",
+    "..kkkkkkkkkk..",
+    "..kGrrGGGggk..",
+    "..kgkkkkkkgk..",
+    "..kgkdLLdkgk..",
+    "..kgkdLLdkgk..",
+    "..kgkkkkkkgk..",
+    "..kkkkkkkkkk..",
+    "......ss......",
+    "....kkkkkk....",
+    "..kBbwttwbpk..",
+    ".kBBbwttwbpPk.",
+    ".kBBbwttwbpPk.",
+    ".kBBbwttwbpPk.",
+    ".kSsbwttwbsSk.",
+    ".kpppkGGkpppk."
   ];
+  var CAM_LEGS = [
+    [ // stand
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kggk..kggk..",
+      "..kkkk..kkkk.."
+    ],
+    [ // walk A: left foot down, right foot lifted
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kppk..kggk..",
+      "..kggk..kkkk..",
+      "..kkkk........"
+    ],
+    [ // walk B: right foot down, left foot lifted
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kppk..kppk..",
+      "..kggk..kppk..",
+      "..kkkk..kggk..",
+      "........kkkk.."
+    ]
+  ];
+  var CAM_FRAMES = [
+    CAM_TOP.concat(CAM_LEGS[0]),
+    CAM_TOP.concat(CAM_LEGS[1]),
+    CAM_TOP.concat(CAM_LEGS[2])
+  ];
+  var CAM_ROWS = CAM_FRAMES[0];
   var CAM_PAL = {
     k: "#0f172a", // outline
     g: "#94a3b8", // camera body / shoes
@@ -1218,6 +1250,8 @@
     if (!settingsOpen) return;
     settingsOpen = false;
     if (settingsEl) settingsEl.className = "hidden";
+    // Make sure a new MAP choice shows at once when the panel closes.
+    activeMap = mapForWave(wave || 1);
     sfx("pickup");
   }
 
@@ -1250,8 +1284,10 @@
   function resizeView() {
     var w = Math.max(240, window.innerWidth || 360);
     var h = Math.max(240, window.innerHeight || 640);
-    var z = Math.max(w / 480, h / 720, 1);
-    z = Math.min(z, 2.5);
+    // A slightly wider view than before so each pixel is a little smaller on
+    // desktop screens, while pixels stay crisp and easy to see.
+    var z = Math.max(w / 640, h / 720, 1);
+    z = Math.min(z, 2);
     z *= (settings && settings.zoom) ? settings.zoom : 1;
     z = Math.max(z, w / 1200, h / 1200);
     VIEW_W = Math.max(160, Math.round(w / z));
@@ -1390,6 +1426,7 @@
       xp: 0,
       invuln: 0,
       face: false,
+      moving: false,
       ultSlots: 1,
       nextSlotLvl: 0,
       pas: {},
@@ -2075,6 +2112,7 @@
     player.y = clamp(player.y + mv.y * player.speed * dt, WALL + 10, WORLD - WALL - 10);
     if (mv.x < -0.1) player.face = true;
     else if (mv.x > 0.1) player.face = false;
+    player.moving = Math.abs(mv.x) + Math.abs(mv.y) > 0.05;
 
     cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
     cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
@@ -2738,28 +2776,28 @@
   var MAPS = {
     bunker: {
       name: "BUNKER",
-      floorA: "#0c142c", floorB: "#0f1935", line: "#1b2c58", speck: "#2a4278",
-      border: "#0f1840", trim: "#3f6df0", trim2: "#60a5fa"
+      floorA: "#0b1326", floorB: "#0e1830", line: "#1b2d58", hi: "#22376a", speck: "#3e5c9e", dark: "#070c1a",
+      border: "#0c1430", trim: "#3f6df0", trim2: "#8fb0ff", accent: "#f2b705"
     },
     sewer: {
       name: "SEWER",
-      floorA: "#0d1f18", floorB: "#10251c", line: "#1d4030", speck: "#2c5c45",
-      border: "#12271f", trim: "#2f9e72", trim2: "#3ddc97"
+      floorA: "#0c1c16", floorB: "#0f241c", line: "#1d4233", hi: "#265845", speck: "#3d7a5f", dark: "#06110d",
+      border: "#0f231c", trim: "#2f9e72", trim2: "#5eeaa8", accent: "#46c98b"
     },
     tv: {
       name: "TV STUDIO",
-      floorA: "#1a0b2e", floorB: "#241040", line: "#3b1d66", speck: "#5b2b99",
-      border: "#160a28", trim: "#f472b6", trim2: "#f9a8d4"
+      floorA: "#170a2b", floorB: "#221040", line: "#3a1c66", hi: "#4e2a8a", speck: "#7c4dc4", dark: "#0d0519",
+      border: "#120822", trim: "#f472b6", trim2: "#fbcfe8", accent: "#fde047"
     },
     stage: {
       name: "SPEAKER STAGE",
-      floorA: "#23150c", floorB: "#2c1b0f", line: "#170d07", speck: "#3f2817",
-      border: "#1d1109", trim: "#f59e0b", trim2: "#fbbf24"
+      floorA: "#24150c", floorB: "#2c1a0e", line: "#150c06", hi: "#3a2414", speck: "#52351d", dark: "#0d0703",
+      border: "#180e07", trim: "#f59e0b", trim2: "#fde047", accent: "#ffcf5c"
     },
     roof: {
       name: "ROOFTOP",
-      floorA: "#1a1f2c", floorB: "#1f2534", line: "#2d3648", speck: "#3a465c",
-      border: "#151923", trim: "#94a3b8", trim2: "#cbd5e1"
+      floorA: "#1a1f2b", floorB: "#1f2533", line: "#303a4e", hi: "#3a465e", speck: "#4b5a78", dark: "#0f131c",
+      border: "#141821", trim: "#94a3b8", trim2: "#e2e8f0", accent: "#eab308"
     }
   };
   // AUTO picks a new map every wave, in this order.
@@ -2768,41 +2806,64 @@
     return MAP_IDS[(Math.max(1, n | 0) - 1) % MAP_IDS.length];
   }
 
-  function drawGround(ox, oy) {
+  function drawGround(ox, oy, mapId) {
     if (!settings.grid) return;
-    var th = MAPS[activeMap] || MAPS.bunker;
+    var th = MAPS[mapId] || MAPS.bunker;
     var TS = 40;
     var tx0 = Math.floor(ox / TS), tx1 = Math.floor((ox + VIEW_W) / TS);
     var ty0 = Math.floor(oy / TS), ty1 = Math.floor((oy + VIEW_H) / TS);
-    var tx, ty, h, i, d, a, px, py;
+    var tx, ty, h, i, d, px, py, gx, gy;
     var cx = WORLD / 2 - ox, cy = WORLD / 2 - oy;
     ctx.fillStyle = th.floorA;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-    if (activeMap === "stage") {
-      // Wooden stage planks with staggered joints.
+    if (mapId === "stage") {
+      // Wooden stage planks: seams, staggered joints, grain dashes and knots.
       var PH = 20;
       var iy0 = Math.floor(oy / PH), iy1 = Math.floor((oy + VIEW_H) / PH);
       for (i = iy0; i <= iy1; i++) {
+        var pyi = i * PH - oy;
         ctx.fillStyle = (i & 1) ? th.floorB : th.floorA;
-        ctx.fillRect(0, i * PH - oy, VIEW_W, PH);
+        ctx.fillRect(0, pyi, VIEW_W, PH);
         ctx.fillStyle = th.line;
-        ctx.fillRect(0, i * PH - oy, VIEW_W, 1);
+        ctx.fillRect(0, pyi, VIEW_W, 1);
+        ctx.fillStyle = th.hi;
+        ctx.fillRect(0, pyi + 1, VIEW_W, 1);
         var off = (i & 1) ? 40 : 0;
+        ctx.fillStyle = th.line;
         for (tx = Math.floor((ox - off) / 80) - 1; tx <= Math.floor((ox + VIEW_W + off) / 80) + 1; tx++) {
-          ctx.fillRect(tx * 80 + off - ox, i * PH - oy, 1, PH);
+          ctx.fillRect(tx * 80 + off - ox, pyi, 1, PH);
         }
       }
-      // Wood knots.
-      ctx.fillStyle = th.speck;
+      // Nails beside each plank joint.
+      ctx.fillStyle = th.dark;
+      for (i = iy0; i <= iy1; i++) {
+        var noff = (i & 1) ? 40 : 0;
+        for (tx = Math.floor((ox - noff) / 40) - 1; tx <= Math.floor((ox + VIEW_W + noff) / 40) + 1; tx++) {
+          var nx = tx * 40 + noff - ox;
+          ctx.fillRect(nx + 5, i * PH - oy + 9, 2, 2);
+          ctx.fillRect(nx + 32, i * PH - oy + 9, 2, 2);
+        }
+      }
+      // Grain dashes and knots.
       for (tx = tx0; tx <= tx1; tx++) {
         for (ty = ty0; ty <= ty1; ty++) {
           h = (tx * 73856093) ^ (ty * 19349663);
-          if ((h & 31) === 8) ctx.fillRect(tx * TS - ox + ((h >> 4) & 23), ty * TS - oy + ((h >> 9) & 31), 3, 2);
+          px = tx * TS - ox; py = ty * TS - oy;
+          if ((h & 31) === 8) {
+            ctx.fillStyle = th.dark;
+            ctx.fillRect(px + 18, py + 20, 6, 4);
+            ctx.fillStyle = th.speck;
+            ctx.fillRect(px + 17, py + 19, 8, 1);
+            ctx.fillRect(px + 17, py + 24, 8, 1);
+          } else if ((h & 7) === 2) {
+            ctx.fillStyle = th.speck;
+            ctx.fillRect(px + ((h >> 4) & 23), py + 4 + ((h >> 9) & 27), 10, 1);
+          }
         }
       }
-    } else if (activeMap === "tv") {
-      // Purple checkerboard studio floor.
+    } else if (mapId === "tv") {
+      // Purple checkerboard studio floor with grid, tape crosses and static dots.
       ctx.fillStyle = th.floorB;
       for (tx = tx0; tx <= tx1; tx++) {
         for (ty = ty0; ty <= ty1; ty++) {
@@ -2812,6 +2873,19 @@
       ctx.fillStyle = th.line;
       for (tx = tx0; tx <= tx1; tx++) ctx.fillRect(tx * TS - ox, 0, 1, VIEW_H);
       for (ty = ty0; ty <= ty1; ty++) ctx.fillRect(0, ty * TS - oy, VIEW_W, 1);
+      // Static noise specks.
+      for (tx = tx0; tx <= tx1; tx++) {
+        for (ty = ty0; ty <= ty1; ty++) {
+          h = (tx * 73856093) ^ (ty * 19349663);
+          if ((h & 15) === 6) {
+            px = tx * TS - ox + ((h >> 4) & 27); py = ty * TS - oy + ((h >> 9) & 27);
+            ctx.fillStyle = th.speck;
+            ctx.fillRect(px, py, 2, 2);
+            ctx.fillRect(px + 6, py + 3, 2, 2);
+            ctx.fillRect(px + 3, py + 8, 2, 2);
+          }
+        }
+      }
       // Tape crosses on the studio floor.
       ctx.fillStyle = th.speck;
       var marks = [[360, 360], [1080, 360], [360, 1080], [1080, 1080]];
@@ -2822,9 +2896,12 @@
           ctx.fillRect(mx + d * 6, my + d * 6, 4, 4);
           ctx.fillRect(mx + d * 6, my - d * 6, 4, 4);
         }
+        ctx.fillStyle = th.hi;
+        ctx.fillRect(mx - 2, my - 2, 4, 4);
+        ctx.fillStyle = th.speck;
       }
     } else {
-      // Tiled floors: checker tiles, grid lines, rivets, puddles, grates, cracks.
+      // Tiled floors: checker tiles, grid lines and theme details.
       ctx.fillStyle = th.floorB;
       for (tx = tx0; tx <= tx1; tx++) {
         for (ty = ty0; ty <= ty1; ty++) {
@@ -2838,54 +2915,90 @@
         for (ty = ty0; ty <= ty1; ty++) {
           h = (tx * 73856093) ^ (ty * 19349663);
           px = tx * TS - ox; py = ty * TS - oy;
-          if (activeMap === "bunker") {
-            // Rivets on the plate corners and a rare vent.
+          if (mapId === "bunker") {
+            // Steel plates: shine line, corner rivets and a rare vent.
+            if (((tx + ty) & 1) === 0) {
+              ctx.fillStyle = th.hi;
+              ctx.fillRect(px + 1, py + 1, TS - 2, 1);
+            }
             ctx.fillStyle = th.speck;
             ctx.fillRect(px + 4, py + 4, 2, 2);
             ctx.fillRect(px + TS - 6, py + 4, 2, 2);
             ctx.fillRect(px + 4, py + TS - 6, 2, 2);
             ctx.fillRect(px + TS - 6, py + TS - 6, 2, 2);
             if ((h & 31) === 5) {
-              ctx.fillStyle = "#070d1c";
-              ctx.fillRect(px + 10, py + 14, 20, 10);
+              ctx.fillStyle = th.dark;
+              ctx.fillRect(px + 9, py + 13, 22, 12);
+              ctx.fillStyle = th.hi;
+              ctx.fillRect(px + 9, py + 13, 22, 1);
               ctx.fillStyle = th.line;
-              for (i = 0; i < 4; i++) ctx.fillRect(px + 12 + i * 5, py + 16, 2, 6);
+              for (i = 0; i < 4; i++) ctx.fillRect(px + 12 + i * 5, py + 16, 2, 7);
+            } else if ((h & 15) === 9) {
+              // Small floor hazard mark.
+              ctx.fillStyle = th.accent;
+              ctx.fillRect(px + 15, py + 17, 8, 2);
+              ctx.fillStyle = th.dark;
+              ctx.fillRect(px + 19, py + 17, 2, 2);
             }
-          } else if (activeMap === "sewer") {
+          } else if (mapId === "sewer") {
             if ((h & 15) === 3) {
-              // Puddle with a moving glint.
-              ctx.fillStyle = "#0e3a2d";
+              // Puddle with a moving glint and a ripple ring.
+              ctx.fillStyle = th.dark;
               ctx.beginPath();
-              ctx.ellipse(px + 20, py + 22, 13, 7, 0, 0, TAU);
+              ctx.ellipse(px + 20, py + 22, 15, 8, 0, 0, TAU);
               ctx.fill();
-              ctx.fillStyle = "#1f6b52";
-              ctx.fillRect(px + 14 + ((Math.floor(animTime * 2) + (h & 3)) % 8), py + 20, 4, 2);
+              ctx.fillStyle = "#0f3d2f";
+              ctx.beginPath();
+              ctx.ellipse(px + 20, py + 22, 13, 6, 0, 0, TAU);
+              ctx.fill();
+              ctx.fillStyle = th.accent;
+              ctx.fillRect(px + 13 + ((Math.floor(animTime * 2) + (h & 3)) % 9), py + 20, 4, 2);
+              ctx.fillStyle = th.hi;
+              ctx.fillRect(px + 21, py + 24, 3, 1);
             } else if ((h & 31) === 11) {
-              // Drain grate.
-              ctx.fillStyle = "#081410";
-              ctx.fillRect(px + 11, py + 12, 18, 16);
+              // Drain grate with a bolt on each side.
+              ctx.fillStyle = th.dark;
+              ctx.fillRect(px + 9, py + 11, 22, 18);
               ctx.fillStyle = th.speck;
-              ctx.fillRect(px + 11, py + 12, 18, 2);
-              for (i = 0; i < 3; i++) ctx.fillRect(px + 14 + i * 5, py + 16, 2, 10);
+              ctx.fillRect(px + 9, py + 11, 22, 2);
+              ctx.fillRect(px + 9, py + 27, 22, 2);
+              ctx.fillRect(px + 9, py + 11, 2, 18);
+              ctx.fillRect(px + 29, py + 11, 2, 18);
+              ctx.fillStyle = th.line;
+              for (i = 0; i < 4; i++) ctx.fillRect(px + 13 + i * 4, py + 15, 2, 10);
+            } else if ((h & 31) === 14) {
+              // Moss cluster.
+              ctx.fillStyle = th.hi;
+              ctx.fillRect(px + 8, py + 26, 5, 3);
+              ctx.fillRect(px + 13, py + 24, 4, 3);
+              ctx.fillStyle = th.accent;
+              ctx.fillRect(px + 10, py + 25, 2, 1);
             } else if ((h & 7) === 0) {
               ctx.fillStyle = th.speck;
               ctx.fillRect(px + ((h >> 3) & 31), py + ((h >> 8) & 31), 2, 2);
             }
           } else {
-            // Rooftop concrete: puddles and cracks.
+            // Rooftop concrete: puddles, cracks and specks.
             if ((h & 31) === 6) {
-              ctx.fillStyle = "#152238";
+              ctx.fillStyle = th.dark;
               ctx.beginPath();
-              ctx.ellipse(px + 20, py + 24, 12, 6, 0, 0, TAU);
+              ctx.ellipse(px + 20, py + 24, 14, 7, 0, 0, TAU);
               ctx.fill();
-              ctx.fillStyle = "#2b4a66";
-              ctx.fillRect(px + 15 + ((Math.floor(animTime * 2) + (h & 3)) % 7), py + 22, 3, 2);
+              ctx.fillStyle = "#16283c";
+              ctx.beginPath();
+              ctx.ellipse(px + 20, py + 24, 12, 5.5, 0, 0, TAU);
+              ctx.fill();
+              ctx.fillStyle = "#3a6a92";
+              ctx.fillRect(px + 14 + ((Math.floor(animTime * 2) + (h & 3)) % 7), py + 22, 4, 2);
             } else if ((h & 15) === 2) {
-              ctx.fillStyle = "#111623";
-              ctx.fillRect(px + 8, py + 10, 2, 2);
-              ctx.fillRect(px + 10, py + 12, 2, 2);
+              ctx.fillStyle = th.dark;
+              ctx.fillRect(px + 7, py + 9, 3, 2);
+              ctx.fillRect(px + 10, py + 11, 2, 3);
               ctx.fillRect(px + 12, py + 14, 3, 2);
               ctx.fillRect(px + 15, py + 16, 2, 3);
+              ctx.fillRect(px + 17, py + 19, 4, 2);
+              ctx.fillStyle = th.hi;
+              ctx.fillRect(px + 9, py + 11, 1, 1);
             } else if ((h & 7) === 0) {
               ctx.fillStyle = th.speck;
               ctx.fillRect(px + ((h >> 3) & 31), py + ((h >> 8) & 31), 2, 2);
@@ -2893,86 +3006,343 @@
           }
         }
       }
+      if (mapId === "bunker") {
+        // Two dashed cable conduits across the floor with small clamps.
+        for (i = 0; i < 2; i++) {
+          var cwy = i === 0 ? 360 : 1080;
+          if (cwy > oy - 10 && cwy < oy + VIEW_H + 10) {
+            ctx.fillStyle = th.dark;
+            ctx.fillRect(0, cwy - oy - 1, VIEW_W, 5);
+            ctx.fillStyle = th.hi;
+            for (gx = 0; gx < WORLD; gx += 32) ctx.fillRect(gx - ox, cwy - oy, 18, 3);
+            for (gx = 80; gx < WORLD; gx += 160) {
+              ctx.fillStyle = th.speck;
+              ctx.fillRect(gx - ox - 2, cwy - oy - 2, 4, 7);
+            }
+          }
+        }
+      } else if (mapId === "roof") {
+        // Big roof vents in the four corners.
+        var vents = [[250, 250], [1190, 250], [250, 1190], [1190, 1190]];
+        for (i = 0; i < vents.length; i++) {
+          var vx = vents[i][0] - ox, vy = vents[i][1] - oy;
+          if (vx < -50 || vx > VIEW_W + 50 || vy < -50 || vy > VIEW_H + 50) continue;
+          ctx.fillStyle = th.dark;
+          ctx.fillRect(vx - 3, vy - 3, 50, 38);
+          ctx.fillStyle = "#2a3346";
+          ctx.fillRect(vx - 1, vy - 1, 46, 34);
+          ctx.fillStyle = th.hi;
+          ctx.fillRect(vx - 1, vy - 1, 46, 4);
+          ctx.fillStyle = "#151b28";
+          for (d = 0; d < 4; d++) ctx.fillRect(vx + 5 + d * 10, vy + 8, 5, 20);
+          ctx.fillStyle = th.speck;
+          ctx.fillRect(vx + 2, vy + 30, 2, 2);
+          ctx.fillRect(vx + 40, vy + 30, 2, 2);
+        }
+        // Two glass skylights above and below the helipad.
+        var sky = [[668, 236], [668, 1160]];
+        for (i = 0; i < sky.length; i++) {
+          var sx = sky[i][0] - ox, sy = sky[i][1] - oy;
+          if (sx < -110 || sx > VIEW_W + 20 || sy < -50 || sy > VIEW_H + 50) continue;
+          ctx.fillStyle = th.hi;
+          ctx.fillRect(sx, sy, 104, 40);
+          ctx.fillStyle = th.dark;
+          ctx.fillRect(sx + 3, sy + 3, 98, 34);
+          ctx.fillStyle = "#16283c";
+          ctx.fillRect(sx + 5, sy + 5, 94, 30);
+          ctx.fillStyle = "#2b4a66";
+          ctx.fillRect(sx + 11, sy + 9, 26, 3);
+          ctx.fillRect(sx + 20, sy + 14, 12, 2);
+          ctx.fillRect(sx + 74, sy + 24, 16, 3);
+          ctx.fillStyle = th.hi;
+          ctx.fillRect(sx + 51, sy + 5, 2, 30);
+        }
+      }
     }
 
     // Big floor emblem in the middle of the arena (a decal, nothing blocks).
-    if (cx > -170 && cx < VIEW_W + 170 && cy > -170 && cy < VIEW_H + 170) drawMapEmblem(cx, cy);
+    if (cx > -200 && cx < VIEW_W + 200 && cy > -200 && cy < VIEW_H + 200) drawMapEmblem(cx, cy, mapId);
   }
 
-  function drawMapEmblem(cx, cy) {
+  function drawMapEmblem(cx, cy, mapId) {
     var i, a;
-    if (activeMap === "bunker") {
-      // Camera lens rings with four bolts.
-      ctx.strokeStyle = "#1d3263";
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(cx, cy, 130, 0, TAU); ctx.stroke();
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy, 96, 0, TAU); ctx.stroke();
+    if (mapId === "bunker") {
+      // Camera lens: outer rings, tick marks, glass and core.
+      ctx.fillStyle = "#0d1830";
+      ctx.beginPath(); ctx.arc(cx, cy, 138, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#24407a"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, 134, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "#2c4d94"; ctx.lineWidth = 3;
+      for (i = 0; i < 12; i++) {
+        a = i * Math.PI / 6;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 106, cy + Math.sin(a) * 106);
+        ctx.lineTo(cx + Math.cos(a) * 122, cy + Math.sin(a) * 122);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#3a62b8"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, 94, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#122448";
+      ctx.beginPath(); ctx.arc(cx, cy, 64, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#3f6df0"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 64, 0, TAU); ctx.stroke();
       ctx.fillStyle = "#1d3263";
+      ctx.fillRect(cx - 8, cy - 8, 16, 16);
+      ctx.fillStyle = "#2c4d94";
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+    } else if (mapId === "sewer") {
+      // Manhole cover: glow ring, rivets, cross bars and a green hub.
+      ctx.strokeStyle = "rgba(70, 201, 139, 0.22)"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(cx, cy, 136, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#07130f";
+      ctx.beginPath(); ctx.arc(cx, cy, 118, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#2a5f4c"; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(cx, cy, 112, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#3d7a5f";
+      for (i = 0; i < 12; i++) {
+        a = i * Math.PI / 6;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * 112) - 3, Math.round(cy + Math.sin(a) * 112) - 3, 6, 6);
+      }
+      ctx.strokeStyle = "#245a45"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, 82, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#1c4535";
+      ctx.fillRect(cx - 82, cy - 5, 164, 10);
+      ctx.fillRect(cx - 5, cy - 82, 10, 164);
+      ctx.fillStyle = "#0a1813";
+      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#46c98b"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#46c98b";
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+    } else if (mapId === "tv") {
+      // TV test card: pink, yellow and cyan rings, ticks and a bright centre.
+      ctx.fillStyle = "#10071f";
+      ctx.beginPath(); ctx.arc(cx, cy, 140, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx, cy, 134, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, 102, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, 70, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "#7c4dc4"; ctx.lineWidth = 3;
       for (i = 0; i < 4; i++) {
         a = i * Math.PI / 2 + Math.PI / 4;
-        ctx.fillRect(Math.round(cx + Math.cos(a) * 113) - 3, Math.round(cy + Math.sin(a) * 113) - 3, 6, 6);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 104, cy + Math.sin(a) * 104);
+        ctx.lineTo(cx + Math.cos(a) * 130, cy + Math.sin(a) * 130);
+        ctx.stroke();
       }
-    } else if (activeMap === "sewer") {
-      // Round manhole cover with cross bars.
-      ctx.fillStyle = "#0a1813";
-      ctx.beginPath(); ctx.arc(cx, cy, 104, 0, TAU); ctx.fill();
-      ctx.strokeStyle = "#245a45";
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(cx, cy, 100, 0, TAU); ctx.stroke();
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(cx, cy, 70, 0, TAU); ctx.stroke();
-      ctx.fillStyle = "#1c4535";
-      ctx.fillRect(cx - 70, cy - 4, 140, 8);
-      ctx.fillRect(cx - 4, cy - 70, 8, 140);
-    } else if (activeMap === "tv") {
-      // TV test card rings.
-      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(cx, cy, 128, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(cx, cy, 96, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(cx, cy, 64, 0, TAU); ctx.stroke();
       ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, TAU); ctx.fill();
-    } else if (activeMap === "stage") {
-      // Speaker grille with sound waves.
-      ctx.fillStyle = "#120b06";
-      ctx.beginPath(); ctx.arc(cx, cy, 112, 0, TAU); ctx.fill();
-      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(cx, cy, 108, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = "#7c4a1e"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(cx, cy, 78, 0, TAU); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, 48, 0, TAU); ctx.stroke();
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath(); ctx.arc(cx, cy, 14, 0, TAU); ctx.fill();
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.22)";
-      ctx.lineWidth = 5;
-      for (i = 1; i <= 3; i++) {
-        ctx.beginPath(); ctx.arc(cx, cy, 108 + i * 26, -0.6, 0.6); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, 108 + i * 26, Math.PI - 0.6, Math.PI + 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 22, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#f472b6";
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, TAU); ctx.fill();
+    } else if (mapId === "stage") {
+      // Speaker grille: cone rings, mesh dots, bolts and sound waves.
+      ctx.fillStyle = "#0d0703";
+      ctx.beginPath(); ctx.arc(cx, cy, 122, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx, cy, 116, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#ffcf5c";
+      for (i = 0; i < 4; i++) {
+        a = i * Math.PI / 2 + Math.PI / 4;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * 116) - 3, Math.round(cy + Math.sin(a) * 116) - 3, 6, 6);
       }
-    } else if (activeMap === "roof") {
-      // Helipad ring with a big H.
+      ctx.fillStyle = "#1c1008";
+      ctx.beginPath(); ctx.arc(cx, cy, 96, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#7c4a1e"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, 92, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 62, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#7c4a1e";
+      for (i = 0; i < 12; i++) {
+        a = i * Math.PI / 6 + 0.26;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * 77) - 2, Math.round(cy + Math.sin(a) * 77) - 2, 4, 4);
+      }
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.arc(cx, cy, 26, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(cx - 6, cy - 6, 8, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.22)"; ctx.lineWidth = 5;
+      for (i = 1; i <= 3; i++) {
+        ctx.beginPath(); ctx.arc(cx, cy, 116 + i * 22, -0.55, 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 116 + i * 22, Math.PI - 0.55, Math.PI + 0.55); ctx.stroke();
+      }
+    } else if (mapId === "roof") {
+      // Helipad: dark disc, dashed yellow ring and a big yellow H.
       ctx.fillStyle = "#202838";
-      ctx.beginPath(); ctx.arc(cx, cy, 112, 0, TAU); ctx.fill();
-      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.arc(cx, cy, 108, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 126, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#11161f"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(cx, cy, 122, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 8;
+      for (i = 0; i < 16; i++) {
+        if (i % 2 === 0) {
+          a = i * Math.PI / 8;
+          ctx.beginPath(); ctx.arc(cx, cy, 122, a, a + Math.PI / 8 - 0.05); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = "#b8960c"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, 100, 0, TAU); ctx.stroke();
       ctx.fillStyle = "#eab308";
-      ctx.fillRect(cx - 32, cy - 36, 14, 72);
-      ctx.fillRect(cx + 18, cy - 36, 14, 72);
-      ctx.fillRect(cx - 18, cy - 7, 36, 14);
+      ctx.fillRect(cx - 36, cy - 40, 16, 80);
+      ctx.fillRect(cx + 20, cy - 40, 16, 80);
+      ctx.fillRect(cx - 20, cy - 8, 40, 16);
     }
   }
 
-  function drawBorder(ox, oy) {
-    var th = MAPS[activeMap] || MAPS.bunker;
-    var x, y, c = 26;
+  function drawBorder(ox, oy, mapId) {
+    var th = MAPS[mapId] || MAPS.bunker;
+    var x, y, i, c = 26;
     ctx.fillStyle = th.border;
     ctx.fillRect(-ox, -oy, WORLD, WALL);
     ctx.fillRect(-ox, WORLD - WALL - oy, WORLD, WALL);
     ctx.fillRect(-ox, -oy, WALL, WORLD);
     ctx.fillRect(WORLD - WALL - ox, -oy, WALL, WORLD);
+
+    if (mapId === "bunker") {
+      // Yellow and dark hazard blocks along all four walls.
+      for (x = WALL; x < WORLD - WALL; x += 12) {
+        var odd = (Math.floor((x - WALL) / 12) & 1) === 1;
+        ctx.fillStyle = odd ? th.dark : th.accent;
+        ctx.fillRect(x - ox, WALL - 10 - oy, 12, 7);
+        ctx.fillStyle = odd ? th.accent : th.dark;
+        ctx.fillRect(x - ox, WORLD - WALL + 3 - oy, 12, 7);
+      }
+      for (y = WALL; y < WORLD - WALL; y += 12) {
+        var odd2 = (Math.floor((y - WALL) / 12) & 1) === 1;
+        ctx.fillStyle = odd2 ? th.dark : th.accent;
+        ctx.fillRect(WALL - 10 - ox, y - oy, 7, 12);
+        ctx.fillStyle = odd2 ? th.accent : th.dark;
+        ctx.fillRect(WORLD - WALL + 3 - ox, y - oy, 7, 12);
+      }
+      ctx.fillStyle = th.speck;
+      for (x = 40; x < WORLD; x += 80) {
+        ctx.fillRect(x - ox, 4 - oy, 3, 3);
+        ctx.fillRect(x - ox, WORLD - 7 - oy, 3, 3);
+      }
+    } else if (mapId === "sewer") {
+      // Brick mortar lines on the walls, then a pipe with slime drips.
+      ctx.fillStyle = th.line;
+      ctx.fillRect(0, 12 - oy, VIEW_W, 1);
+      ctx.fillRect(0, WORLD - 12 - oy, VIEW_W, 1);
+      ctx.fillRect(12 - ox, 0, 1, VIEW_H);
+      ctx.fillRect(WORLD - 12 - ox, 0, 1, VIEW_H);
+      for (x = 0; x <= WORLD; x += 24) {
+        ctx.fillRect(x - ox, 0, 1, 12);
+        ctx.fillRect(x + 12 - ox, 12, 1, WALL - 12);
+        ctx.fillRect(x - ox, WORLD - WALL, 1, 12);
+        ctx.fillRect(x + 12 - ox, WORLD - 12, 1, WALL - 12);
+      }
+      for (y = 0; y <= WORLD; y += 24) {
+        ctx.fillRect(0, y - oy, 12, 1);
+        ctx.fillRect(12, y + 12 - oy, WALL - 12, 1);
+        ctx.fillRect(WORLD - WALL, y - oy, 12, 1);
+        ctx.fillRect(WORLD - 12, y + 12 - oy, WALL - 12, 1);
+      }
+      ctx.fillStyle = "#2b3f47";
+      ctx.fillRect(-ox, 2 - oy, WORLD, 7);
+      ctx.fillStyle = "#52707c";
+      ctx.fillRect(-ox, 3 - oy, WORLD, 2);
+      for (x = 0; x < WORLD; x += 64) {
+        ctx.fillStyle = "#1a272d";
+        ctx.fillRect(x - ox, 1 - oy, 6, 9);
+        ctx.fillStyle = "#52707c";
+        ctx.fillRect(x + 1 - ox, 2 - oy, 1, 6);
+      }
+      ctx.fillStyle = th.accent;
+      for (x = 30; x < WORLD; x += 96) {
+        var drip = 3 + ((Math.floor(animTime * 2) + x) % 5);
+        ctx.fillRect(x - ox, 9 - oy, 5, 3 + drip);
+        ctx.fillRect(x + 1 - ox, 12 + drip - oy, 3, 2);
+      }
+    } else if (mapId === "tv") {
+      // Film strip holes along the walls, blinking lights and an ON AIR sign.
+      ctx.fillStyle = th.hi;
+      for (x = 8; x < WORLD - 8; x += 28) {
+        ctx.fillRect(x - ox, 4 - oy, 12, 7);
+        ctx.fillRect(x - ox, WORLD - 11 - oy, 12, 7);
+      }
+      for (y = 8; y < WORLD - 8; y += 28) {
+        ctx.fillRect(4 - ox, y - oy, 7, 12);
+        ctx.fillRect(WORLD - 11 - ox, y - oy, 7, 12);
+      }
+      for (x = 44; x < WORLD; x += 96) {
+        ctx.fillStyle = ((Math.floor(animTime * 2) + Math.floor(x / 96)) % 3 === 0) ? th.accent : th.trim;
+        ctx.fillRect(x - ox, 15 - oy, 8, 5);
+      }
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(656 - ox, 1 - oy, 128, 22);
+      ctx.fillStyle = th.border;
+      ctx.fillRect(659 - ox, 3 - oy, 122, 18);
+      ctx.save();
+      ctx.fillStyle = "#ef4444";
+      ctx.font = "bold 10px 'Silkscreen', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ON AIR", 720 - ox, 13 - oy);
+      ctx.restore();
+    } else if (mapId === "stage") {
+      // Amber bulbs along the top and bottom walls and the two side walls.
+      for (x = 34; x < WORLD; x += 64) {
+        var lit = (Math.floor(animTime * 3) + Math.floor(x / 64)) % 2 === 0;
+        ctx.fillStyle = "#5c3a10";
+        ctx.beginPath(); ctx.arc(x - ox, 8 - oy, 5, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(x - ox, WORLD - 8 - oy, 5, 0, TAU); ctx.fill();
+        if (lit) {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath(); ctx.arc(x - ox, 8 - oy, 3.5, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(x - ox, WORLD - 8 - oy, 3.5, 0, TAU); ctx.fill();
+          ctx.fillStyle = th.accent;
+          ctx.fillRect(x - ox - 1, 8 - oy - 1, 2, 2);
+          ctx.fillRect(x - ox - 1, WORLD - 8 - oy - 1, 2, 2);
+        }
+      }
+      for (y = 34; y < WORLD; y += 64) {
+        var lit2 = (Math.floor(animTime * 3) + Math.floor(y / 64)) % 2 === 0;
+        ctx.fillStyle = "#5c3a10";
+        ctx.beginPath(); ctx.arc(8 - ox, y - oy, 5, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(WORLD - 8 - ox, y - oy, 5, 0, TAU); ctx.fill();
+        if (lit2) {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath(); ctx.arc(8 - ox, y - oy, 3.5, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(WORLD - 8 - ox, y - oy, 3.5, 0, TAU); ctx.fill();
+        }
+      }
+    } else if (mapId === "roof") {
+      // Concrete panel seams, railing and red corner beacons.
+      ctx.fillStyle = th.line;
+      for (x = 60; x < WORLD; x += 60) {
+        ctx.fillRect(x - ox, 0, 1, WALL);
+        ctx.fillRect(x - ox, WORLD - WALL - oy, 1, WALL);
+      }
+      for (y = 60; y < WORLD; y += 60) {
+        ctx.fillRect(0, y - oy, WALL, 1);
+        ctx.fillRect(WORLD - WALL - ox, y - oy, WALL, 1);
+      }
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(-ox, 6 - oy, WORLD, 2);
+      ctx.fillRect(-ox, WORLD - 8 - oy, WORLD, 2);
+      ctx.fillRect(6 - ox, -oy, 2, WORLD);
+      ctx.fillRect(WORLD - 8 - ox, -oy, 2, WORLD);
+      ctx.fillStyle = "#94a3b8";
+      for (x = 40; x < WORLD; x += 80) {
+        ctx.fillRect(x - ox, 4 - oy, 4, 14);
+        ctx.fillRect(x - ox, WORLD - 18 - oy, 4, 14);
+      }
+      for (y = 40; y < WORLD; y += 80) {
+        ctx.fillRect(4 - ox, y - oy, 14, 4);
+        ctx.fillRect(WORLD - 18 - ox, y - oy, 14, 4);
+      }
+      var beaconOn = Math.floor(animTime * 2) % 2 === 0;
+      var beacons = [[30, 15], [WORLD - 30, 15], [30, WORLD - 15], [WORLD - 30, WORLD - 15]];
+      for (i = 0; i < 4; i++) {
+        ctx.fillStyle = beaconOn ? "#ef4444" : "#7f1d1d";
+        ctx.beginPath(); ctx.arc(beacons[i][0] - ox, beacons[i][1] - oy, 5, 0, TAU); ctx.fill();
+        if (beaconOn) {
+          ctx.fillStyle = "#fecaca";
+          ctx.fillRect(beacons[i][0] - ox - 1, beacons[i][1] - oy - 1, 2, 2);
+        }
+      }
+    }
+
     // Inner trim line.
     ctx.fillStyle = th.trim;
     ctx.fillRect(WALL - ox, WALL - oy, WORLD - WALL * 2, 2);
@@ -2989,46 +3359,6 @@
     ctx.fillRect(WALL - ox, WORLD - WALL - c - oy, 4, c);
     ctx.fillRect(WORLD - WALL - c - ox, WORLD - WALL - 4 - oy, c, 4);
     ctx.fillRect(WORLD - WALL - 4 - ox, WORLD - WALL - c - oy, 4, c);
-
-    if (activeMap === "bunker") {
-      // Yellow hazard blocks along the top and bottom walls.
-      ctx.fillStyle = "#d9a406";
-      for (x = WALL + 30; x < WORLD - WALL - 20; x += 48) {
-        ctx.fillRect(x - ox, 8 - oy, 14, 6);
-        ctx.fillRect(x - ox, WORLD - 14 - oy, 14, 6);
-      }
-    } else if (activeMap === "sewer") {
-      // Green slime dripping from the top wall.
-      ctx.fillStyle = "#2f9e72";
-      for (x = 44; x < WORLD; x += 90) {
-        var drip = 3 + ((Math.floor(animTime * 2) + x) % 5);
-        ctx.fillRect(x - ox, WALL - 2 - oy, 8, 4 + drip);
-      }
-    } else if (activeMap === "tv") {
-      // Blinking studio lights along the top wall.
-      for (x = 60; x < WORLD; x += 120) {
-        ctx.fillStyle = ((Math.floor(animTime * 2) + Math.floor(x / 120)) % 3 === 0) ? "#fde047" : "#f472b6";
-        ctx.fillRect(x - ox, 9 - oy, 8, 6);
-      }
-    } else if (activeMap === "stage") {
-      // Small speaker dots on the top and bottom walls.
-      ctx.fillStyle = "#f59e0b";
-      for (x = 50; x < WORLD; x += 100) {
-        ctx.beginPath(); ctx.arc(x - ox, 12 - oy, 4, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.arc(x - ox, WORLD - 12 - oy, 4, 0, TAU); ctx.fill();
-      }
-    } else if (activeMap === "roof") {
-      // Railing posts along all four walls.
-      ctx.fillStyle = "#64748b";
-      for (x = 40; x < WORLD; x += 80) {
-        ctx.fillRect(x - ox, 6 - oy, 4, 12);
-        ctx.fillRect(x - ox, WORLD - 18 - oy, 4, 12);
-      }
-      for (y = 40; y < WORLD; y += 80) {
-        ctx.fillRect(6 - ox, y - oy, 12, 4);
-        ctx.fillRect(WORLD - 18 - ox, y - oy, 12, 4);
-      }
-    }
   }
 
   function drawWeaponFx() {
@@ -3230,8 +3560,11 @@
     var ox = Math.round(cam.x) + shx;
     var oy = Math.round(cam.y) + shy;
 
-    drawGround(ox, oy);
-    drawBorder(ox, oy);
+    // Pick the map here too, so a settings change always shows on the next frame.
+    var mapId = mapForWave(wave || 1);
+    activeMap = mapId;
+    drawGround(ox, oy, mapId);
+    drawBorder(ox, oy, mapId);
 
     ctx.save();
     ctx.translate(-ox, -oy);
@@ -3445,10 +3778,14 @@
       }
     }
 
-    // Player: Cameraman. Epileptic mode keeps him steady instead of blinking.
-    drawShadow(ctx, player.x, player.y + 17, 11, 4);
+    // Player: Cameraman with a 2 frame walk cycle and a small body bob.
+    // Epileptic mode keeps him steady instead of blinking.
+    var camFrame = 0;
+    if (player.moving) camFrame = (Math.floor(animTime * 8) % 2) ? 2 : 1;
+    var camBob = camFrame === 1 ? -1 : 0;
+    drawShadow(ctx, player.x, player.y + 21, 12, 4);
     if (settings.epileptic || !(player.invuln > 0 && Math.floor(animTime * 16) % 2 === 0)) {
-      drawSprite(ctx, CAM_ROWS, CAM_PAL, player.x, player.y, player.face, 2, false);
+      drawSprite(ctx, CAM_FRAMES[camFrame], CAM_PAL, player.x, player.y + camBob, player.face, 2, false);
     }
 
     // Rockets in the air (or the glowing core for Core Meltdown)
