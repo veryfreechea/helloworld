@@ -1716,7 +1716,9 @@
     waveSpawnTimer = 0.25;
     waveSpawnIdx = n * 3;
     if (boss) spawnBoss();
-    addFloater(boss ? "WAVE " + n + " - BOSS!" : "WAVE " + n, player.x, player.y - 34, boss ? "#f472b6" : "#fde047", true);
+    // Show the map name with the wave so a map change is always easy to see.
+    var mapName = (MAPS[activeMap] || MAPS.bunker).name;
+    addFloater("WAVE " + n + " - " + mapName + (boss ? " BOSS!" : ""), player.x, player.y - 34, boss ? "#f472b6" : "#fde047", true);
   }
 
   function updateWaves(dt) {
@@ -3060,8 +3062,486 @@
       }
     }
 
+    // Large theme features inside the arena: walkways, canal, stage props.
+    drawFloorScene(mapId, ox, oy, th);
+
     // Big floor emblem in the middle of the arena (a decal, nothing blocks).
     if (cx > -200 && cx < VIEW_W + 200 && cy > -200 && cy < VIEW_H + 200) drawMapEmblem(cx, cy, mapId);
+  }
+
+  // Large theme features drawn on the arena floor (not on the walls): walkways,
+  // a canal, a red carpet, solar panels, colour bars and more. All of them are
+  // flat decals only: they never block the player or enemies.
+  function drawFloorText(text, x, y, size, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = "bold " + size + "px 'Silkscreen', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  // Diagonal warning stripes inside the given view rectangle.
+  function drawHazardBand(x, y, w, h, c1, c2, step) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.fillStyle = c1;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = c2;
+    var s = step || 18, k;
+    for (k = -h - s; k < w + s; k += s * 2) {
+      ctx.beginPath();
+      ctx.moveTo(x + k, y + h);
+      ctx.lineTo(x + k + s, y + h);
+      ctx.lineTo(x + k + s + h, y);
+      ctx.lineTo(x + k + h, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // A fat cable that follows a path of straight horizontal and vertical runs.
+  function drawCablePath(pts, ox, oy, color) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      var ax = pts[i][0], ay = pts[i][1], bx = pts[i + 1][0], by = pts[i + 1][1];
+      var rx, ry, rw, rh;
+      if (ax === bx) {
+        rx = ax - ox - 5; ry = Math.min(ay, by) - oy; rw = 10; rh = Math.abs(by - ay);
+      } else {
+        rx = Math.min(ax, bx) - ox; ry = ay - oy - 5; rw = Math.abs(bx - ax); rh = 10;
+      }
+      if (rx > VIEW_W + 6 || ry > VIEW_H + 6 || rx + rw < -6 || ry + rh < -6) continue;
+      ctx.fillStyle = "#07060f";
+      ctx.fillRect(rx - 2, ry - 2, rw + 4, rh + 4);
+      ctx.fillStyle = color;
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      if (ax === bx) ctx.fillRect(rx + 2, ry + 2, 2, Math.max(0, rh - 4));
+      else ctx.fillRect(rx + 2, ry + 2, Math.max(0, rw - 4), 2);
+    }
+  }
+
+  // Water puddle with a moving glint. View coordinates.
+  function drawPuddle(x, y, rx, ry, dark, mid, glint, h) {
+    ctx.fillStyle = dark;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = mid;
+    ctx.beginPath();
+    ctx.ellipse(x - rx * 0.05, y - ry * 0.08, rx * 0.82, ry * 0.72, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = glint;
+    var g = (Math.floor(animTime * 2.5) + (h || 0)) % 6;
+    ctx.fillRect(x - rx * 0.55 + g * (rx * 0.18), y - ry * 0.25, Math.max(4, rx * 0.28), Math.max(2, ry * 0.16));
+    ctx.fillRect(x - rx * 0.20 - g * (rx * 0.10), y + ry * 0.25, Math.max(3, rx * 0.20), Math.max(2, ry * 0.12));
+  }
+
+  function drawFloorScene(mapId, ox, oy, th) {
+    var x, y, i, k, vx, vy, cx, cy, yc, sx;
+    cx = 720 - ox; cy = 720 - oy;
+    if (mapId === "bunker") {
+      // Crossed yellow hazard walkways through the arena.
+      drawHazardBand(0, 706 - oy, VIEW_W, 28, "rgba(242,183,5,0.30)", "rgba(7,12,26,0.62)", 18);
+      drawHazardBand(706 - ox, 0, 28, VIEW_H, "rgba(242,183,5,0.30)", "rgba(7,12,26,0.62)", 18);
+      // Painted bay numbers.
+      drawFloorText("B-07", 720 - ox, 150 - oy, 40, "rgba(62,92,158,0.34)");
+      drawFloorText("ARMORY", 1200 - ox, 570 - oy, 22, "rgba(62,92,158,0.34)");
+      drawFloorText("EXIT", 250 - ox, 720 - oy, 26, "rgba(242,183,5,0.34)");
+      // Four big floor vents.
+      var vents = [[120, 116], [1252, 116], [120, 1264], [1252, 1264]];
+      for (i = 0; i < vents.length; i++) {
+        vx = vents[i][0] - ox; vy = vents[i][1] - oy;
+        if (vx < -110 || vx > VIEW_W + 20 || vy < -90 || vy > VIEW_H + 20) continue;
+        ctx.fillStyle = "#070c1a";
+        ctx.fillRect(vx - 4, vy - 4, 84, 60);
+        ctx.fillStyle = "#22376a";
+        ctx.fillRect(vx - 2, vy - 2, 80, 56);
+        ctx.fillStyle = "#0b1326";
+        ctx.fillRect(vx + 2, vy + 2, 72, 48);
+        for (k = 0; k < 6; k++) {
+          ctx.fillStyle = "#1b2d58";
+          ctx.fillRect(vx + 6, vy + 6 + k * 7, 64, 4);
+          ctx.fillStyle = "#3e5c9e";
+          ctx.fillRect(vx + 6, vy + 6 + k * 7, 64, 1);
+        }
+        ctx.fillStyle = "#f2b705";
+        ctx.fillRect(vx - 3, vy + 20, 4, 12);
+        ctx.fillRect(vx + 75, vy + 20, 4, 12);
+      }
+      // Cargo crates with straps and hazard labels.
+      var crates = [[170, 470, 46, 46], [220, 470, 46, 46], [195, 520, 46, 46],
+                    [1150, 900, 46, 46], [1200, 900, 46, 46], [1150, 950, 46, 46],
+                    [1000, 210, 46, 46], [1050, 210, 46, 46]];
+      for (i = 0; i < crates.length; i++) {
+        vx = crates[i][0] - ox; vy = crates[i][1] - oy;
+        if (vx < -60 || vx > VIEW_W + 10 || vy < -60 || vy > VIEW_H + 10) continue;
+        ctx.fillStyle = "#070c1a";
+        ctx.fillRect(vx - 2, vy - 2, 50, 50);
+        ctx.fillStyle = "#22376a";
+        ctx.fillRect(vx, vy, 46, 46);
+        ctx.fillStyle = "#182b52";
+        ctx.fillRect(vx + 3, vy + 3, 40, 40);
+        ctx.fillStyle = "#3e5c9e";
+        ctx.fillRect(vx + 3, vy + 3, 40, 2);
+        ctx.fillRect(vx + 3, vy + 41, 40, 2);
+        ctx.fillRect(vx + 3, vy + 3, 2, 40);
+        ctx.fillRect(vx + 41, vy + 3, 2, 40);
+        ctx.fillStyle = "#0b1326";
+        ctx.fillRect(vx + 20, vy + 3, 6, 40);
+        ctx.fillStyle = "#f2b705";
+        ctx.fillRect(vx + 8, vy + 20, 8, 6);
+        ctx.fillStyle = "#070c1a";
+        ctx.fillRect(vx + 10, vy + 20, 2, 6);
+      }
+      // Floor hatch with a ladder and a hazard frame.
+      vx = 1080 - ox; vy = 1150 - oy;
+      if (vx > -110 && vx < VIEW_W + 10 && vy > -90 && vy < VIEW_H + 10) {
+        drawHazardBand(vx - 4, vy - 4, 104, 84, "#f2b705", "#070c1a", 12);
+        ctx.fillStyle = "#22376a";
+        ctx.fillRect(vx + 2, vy + 2, 92, 72);
+        ctx.fillStyle = "#070c1a";
+        ctx.fillRect(vx + 7, vy + 7, 82, 62);
+        ctx.fillStyle = "#1b2d58";
+        for (k = 0; k < 5; k++) ctx.fillRect(vx + 16, vy + 14 + k * 11, 64, 4);
+        ctx.fillStyle = "#3e5c9e";
+        ctx.fillRect(vx + 12, vy + 10, 4, 56);
+        ctx.fillRect(vx + 80, vy + 10, 4, 56);
+        ctx.fillStyle = "#8fb0ff";
+        ctx.fillRect(vx + 46, vy + 4, 8, 4);
+      }
+    } else if (mapId === "sewer") {
+      // A winding green canal flows across the arena from left to right.
+      var cw = 38;
+      for (sx = 0; sx < WORLD; sx += 24) {
+        if (sx + 26 < ox || sx > ox + VIEW_W) continue;
+        yc = 720 + Math.sin((sx - 340) / 230) * 240;
+        vx = sx - ox;
+        vy = yc - oy;
+        ctx.fillStyle = "#040c0a";
+        ctx.fillRect(vx - 1, vy - cw - 7, 26, cw * 2 + 14);
+        ctx.fillStyle = "#1d4233";
+        ctx.fillRect(vx - 1, vy - cw - 4, 26, 5);
+        ctx.fillRect(vx - 1, vy + cw - 1, 26, 5);
+        ctx.fillStyle = "#0d3529";
+        ctx.fillRect(vx - 1, vy - cw + 1, 26, cw * 2 - 2);
+        ctx.fillStyle = "#124a38";
+        ctx.fillRect(vx - 1, vy - cw + 8, 26, 12);
+        ctx.fillRect(vx - 1, vy + cw - 20, 26, 8);
+        ctx.fillStyle = "#2f9e72";
+        ctx.fillRect(vx, vy - 10 + Math.sin(sx * 0.045 + animTime * 2.4) * 13, 12, 2);
+        ctx.fillRect(vx + 8, vy + 7 + Math.cos(sx * 0.032 + animTime * 1.8) * 12, 10, 2);
+        ctx.fillStyle = "#46c98b";
+        ctx.fillRect(vx + 4, vy - 22 + Math.sin(sx * 0.05 + animTime * 3.1) * 8, 6, 2);
+      }
+      // Stepping stones across the canal near the left side.
+      if (420 - ox > -50 && 420 - ox < VIEW_W + 50) {
+        var sy0 = 720 + Math.sin(80 / 230) * 240;
+        for (i = 0; i < 5; i++) {
+          vx = 402 - ox; vy = sy0 - 50 + i * 25 - oy;
+          ctx.fillStyle = "#06110d";
+          ctx.fillRect(vx - 2, vy - 2, 32, 18);
+          ctx.fillStyle = "#265845";
+          ctx.fillRect(vx, vy, 28, 14);
+          ctx.fillStyle = "#3d7a5f";
+          ctx.fillRect(vx, vy, 28, 3);
+          ctx.fillStyle = "#5eeaa8";
+          ctx.fillRect(vx + 5, vy + 4, 6, 2);
+        }
+      }
+      // Two big drain pipes in the floor with slime inside.
+      var drains = [[150, 900], [1290, 900]];
+      for (i = 0; i < drains.length; i++) {
+        vx = drains[i][0] - ox; vy = drains[i][1] - oy;
+        if (vx < -90 || vx > VIEW_W + 90 || vy < -90 || vy > VIEW_H + 90) continue;
+        ctx.fillStyle = "#06110d";
+        ctx.beginPath(); ctx.arc(vx, vy, 44, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#2a5f4c";
+        ctx.beginPath(); ctx.arc(vx, vy, 38, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#0a1813";
+        ctx.beginPath(); ctx.arc(vx, vy, 28, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#46c98b";
+        ctx.beginPath(); ctx.arc(vx - 4, vy + 7, 15, 0.2, Math.PI - 0.2); ctx.fill();
+        ctx.fillStyle = "#0a1813";
+        ctx.beginPath(); ctx.arc(vx - 2, vy + 2, 13, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#3d7a5f";
+        for (k = 0; k < 8; k++) {
+          x = vx + Math.cos(k * Math.PI / 4) * 33;
+          y = vy + Math.sin(k * Math.PI / 4) * 33;
+          ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);
+        }
+      }
+      // Big moss patches.
+      var moss = [[300, 300, 0], [1130, 330, 1], [320, 1120, 2], [1110, 1100, 3], [980, 700, 4]];
+      for (i = 0; i < moss.length; i++) {
+        vx = moss[i][0] - ox; vy = moss[i][1] - oy;
+        if (vx < -100 || vx > VIEW_W + 100 || vy < -80 || vy > VIEW_H + 80) continue;
+        ctx.fillStyle = "#143d30";
+        ctx.beginPath(); ctx.ellipse(vx, vy, 52, 28, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#265845";
+        ctx.beginPath(); ctx.ellipse(vx - 8, vy - 4, 38, 20, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#3d7a5f";
+        for (k = 0; k < 10; k++) {
+          x = vx + ((k * 37 + moss[i][2] * 11) % 64) - 32;
+          y = vy + ((k * 23 + moss[i][2] * 7) % 34) - 17;
+          ctx.fillRect(x, y, 6, 4);
+        }
+        ctx.fillStyle = "#46c98b";
+        for (k = 0; k < 4; k++) {
+          x = vx + ((k * 41 + moss[i][2] * 5) % 50) - 25;
+          y = vy + ((k * 29 + 3) % 26) - 13;
+          ctx.fillRect(x, y, 3, 2);
+        }
+      }
+    } else if (mapId === "tv") {
+      // Soft spotlight pools on the studio floor.
+      ctx.fillStyle = "rgba(255,255,255,0.045)";
+      ctx.beginPath(); ctx.arc(310 - ox, 1030 - oy, 130, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(1130 - ox, 410 - oy, 130, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.035)";
+      ctx.beginPath(); ctx.arc(310 - ox, 1030 - oy, 78, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(1130 - ox, 410 - oy, 78, 0, TAU); ctx.fill();
+      // Seven colour bars painted across the floor, top and bottom.
+      var barCols = ["#f8fafc", "#fde047", "#22d3ee", "#22c55e", "#f472b6", "#ef4444", "#3b82f6"];
+      var bands = [128, 1212];
+      for (k = 0; k < bands.length; k++) {
+        vy = bands[k] - oy;
+        if (vy < -60 || vy > VIEW_H + 60) continue;
+        ctx.save();
+        ctx.globalAlpha = 0.30;
+        for (i = 0; i < 7; i++) {
+          x = 130 + Math.round(i * 1180 / 7);
+          var x2 = 130 + Math.round((i + 1) * 1180 / 7);
+          ctx.fillStyle = barCols[i];
+          ctx.fillRect(x - ox, vy, x2 - x, 46);
+        }
+        ctx.restore();
+        ctx.fillStyle = "rgba(13,5,25,0.55)";
+        ctx.fillRect(126 - ox, vy - 4, 1188, 4);
+        ctx.fillRect(126 - ox, vy + 46, 1188, 4);
+        ctx.fillRect(126 - ox, vy - 4, 4, 54);
+        ctx.fillRect(1310 - ox, vy - 4, 4, 54);
+      }
+      // Big circular camera dolly track around the center emblem.
+      if (cx > -300 && cx < VIEW_W + 300 && cy > -300 && cy < VIEW_H + 300) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(249,168,212,0.20)";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy, 246, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 268, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = "rgba(124,77,196,0.40)";
+        ctx.lineWidth = 3;
+        for (i = 0; i < 36; i++) {
+          var a = i * Math.PI / 18;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 244, cy + Math.sin(a) * 244);
+          ctx.lineTo(cx + Math.cos(a) * 270, cy + Math.sin(a) * 270);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Coloured studio cables on the floor.
+      drawCablePath([[24, 360], [250, 360], [250, 600], [24, 600]], ox, oy, "#f472b6");
+      drawCablePath([[1416, 1080], [1190, 1080], [1190, 840], [1416, 840]], ox, oy, "#38bdf8");
+      drawCablePath([[520, 24], [520, 96], [900, 96], [900, 24]], ox, oy, "#fde047");
+      drawCablePath([[220, 1416], [220, 1330], [420, 1330]], ox, oy, "#a855f7");
+      // Floor monitors that show colour bars and animated static.
+      var monitors = [[188, 686], [1230, 686], [606, 196], [746, 196], [606, 1080], [746, 1080]];
+      for (i = 0; i < monitors.length; i++) {
+        vx = monitors[i][0] - ox; vy = monitors[i][1] - oy;
+        if (vx < -110 || vx > VIEW_W + 20 || vy < -90 || vy > VIEW_H + 20) continue;
+        ctx.fillStyle = "#0d0519";
+        ctx.fillRect(vx - 4, vy - 4, 100, 72);
+        ctx.fillStyle = "#2a1150";
+        ctx.fillRect(vx - 2, vy - 2, 96, 68);
+        ctx.fillStyle = "#120822";
+        ctx.fillRect(vx + 6, vy + 6, 80, 52);
+        ctx.save();
+        ctx.globalAlpha = 0.75;
+        for (k = 0; k < 4; k++) {
+          ctx.fillStyle = barCols[k + 2];
+          ctx.fillRect(vx + 10 + k * 18, vy + 10, 16, 30);
+        }
+        ctx.restore();
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(vx + 10, vy + 44, 72, 8);
+        ctx.fillStyle = "#0d0519";
+        for (k = 0; k < 9; k++) {
+          if (((k + Math.floor(animTime * 6)) & 1) === 0) ctx.fillRect(vx + 12 + k * 8, vy + 45, 4, 6);
+        }
+        ctx.fillStyle = (Math.floor(animTime * 2) % 2 === 0) ? "#ef4444" : "#7f1d1d";
+        ctx.fillRect(vx + 84, vy - 1, 6, 4);
+        ctx.fillRect(vx + 6, vy + 61, 6, 4);
+        ctx.fillRect(vx + 80, vy + 61, 6, 4);
+      }
+      drawFloorText("STUDIO 7", 720 - ox, 1350 - oy, 40, "rgba(249,168,212,0.32)");
+    } else if (mapId === "stage") {
+      // Warm spotlight pools on the stage floor.
+      var pools = [[300, 330], [1140, 330], [300, 1110], [1140, 1110]];
+      for (i = 0; i < pools.length; i++) {
+        vx = pools[i][0] - ox; vy = pools[i][1] - oy;
+        if (vx < -160 || vx > VIEW_W + 160 || vy < -160 || vy > VIEW_H + 160) continue;
+        ctx.fillStyle = "rgba(253,224,71,0.06)";
+        ctx.beginPath(); ctx.arc(vx, vy, 130, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(253,224,71,0.05)";
+        ctx.beginPath(); ctx.arc(vx, vy, 78, 0, TAU); ctx.fill();
+      }
+      // Red carpet runner with gold edges and a diamond pattern.
+      vx = 656 - ox;
+      ctx.fillStyle = "rgba(127,29,29,0.80)";
+      ctx.fillRect(vx, 0, 128, VIEW_H);
+      ctx.fillStyle = "rgba(153,27,27,0.80)";
+      ctx.fillRect(vx + 14, 0, 100, VIEW_H);
+      ctx.fillStyle = "rgba(253,224,71,0.55)";
+      ctx.fillRect(vx - 4, 0, 4, VIEW_H);
+      ctx.fillRect(vx + 128, 0, 4, VIEW_H);
+      ctx.fillRect(vx + 14, 0, 2, VIEW_H);
+      ctx.fillRect(vx + 112, 0, 2, VIEW_H);
+      ctx.fillStyle = "rgba(253,224,71,0.28)";
+      for (y = 80; y < WORLD; y += 90) {
+        vy = y - oy;
+        if (vy < -20 || vy > VIEW_H + 20) continue;
+        ctx.beginPath();
+        ctx.moveTo(720 - ox, vy - 12);
+        ctx.lineTo(734 - ox, vy);
+        ctx.lineTo(720 - ox, vy + 12);
+        ctx.lineTo(706 - ox, vy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Confetti on the floor.
+      var ccols = ["#f472b6", "#fde047", "#38bdf8", "#4ade80", "#fb923c"];
+      ctx.save();
+      ctx.globalAlpha = 0.6;
+      for (i = 0; i < 110; i++) {
+        x = ((i * 397 + 61) % (WORLD - 80)) + 40 - ox;
+        y = ((i * 733 + 97) % (WORLD - 80)) + 40 - oy;
+        if (x < -8 || x > VIEW_W + 8 || y < -8 || y > VIEW_H + 8) continue;
+        ctx.fillStyle = ccols[i % 5];
+        ctx.fillRect(x, y, (i % 3 === 0) ? 5 : 3, 3);
+      }
+      ctx.restore();
+      // Speaker cabinets on the floor, each with two cones.
+      var cabs = [[524, 180], [820, 180], [524, 1128], [820, 1128]];
+      for (i = 0; i < cabs.length; i++) {
+        vx = cabs[i][0] - ox; vy = cabs[i][1] - oy;
+        if (vx < -120 || vx > VIEW_W + 20 || vy < -100 || vy > VIEW_H + 20) continue;
+        ctx.fillStyle = "#0d0703";
+        ctx.fillRect(vx - 4, vy - 4, 104, 80);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(vx - 2, vy - 2, 100, 76);
+        ctx.fillStyle = "#2a1a0e";
+        ctx.fillRect(vx + 2, vy + 2, 92, 68);
+        ctx.fillStyle = "#1c1008";
+        ctx.fillRect(vx + 8, vy + 8, 80, 56);
+        for (k = 0; k < 2; k++) {
+          x = vx + 28 + k * 40;
+          y = vy + 36;
+          ctx.fillStyle = "#3a2414";
+          ctx.beginPath(); ctx.arc(x, y, 19, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#0d0703";
+          ctx.beginPath(); ctx.arc(x, y, 15, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "#7c4a1e";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.stroke();
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+        }
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(vx + 4, vy + 4, 4, 4);
+        ctx.fillRect(vx + 88, vy + 4, 4, 4);
+        ctx.fillRect(vx + 4, vy + 64, 4, 4);
+        ctx.fillRect(vx + 88, vy + 64, 4, 4);
+      }
+      // Amber and grey cables running to the speakers.
+      drawCablePath([[572, 252], [572, 420], [480, 420], [480, 560]], ox, oy, "#f59e0b");
+      drawCablePath([[868, 252], [868, 400], [960, 400], [960, 560]], ox, oy, "#d4d4d8");
+      drawCablePath([[572, 1128], [572, 960], [450, 960]], ox, oy, "#d4d4d8");
+      drawCablePath([[868, 1128], [868, 980], [1040, 980]], ox, oy, "#f59e0b");
+      drawFloorText("LIVE", 430 - ox, 720 - oy, 44, "rgba(253,224,71,0.32)");
+    } else if (mapId === "roof") {
+      // Big rain puddles with moving glints.
+      var bigPud = [[330, 560, 48, 22, 0], [1110, 900, 54, 24, 1], [980, 360, 30, 14, 2], [460, 1110, 34, 16, 3], [1060, 640, 26, 12, 4]];
+      for (i = 0; i < bigPud.length; i++) {
+        vx = bigPud[i][0] - ox; vy = bigPud[i][1] - oy;
+        if (vx < -70 || vx > VIEW_W + 70 || vy < -40 || vy > VIEW_H + 40) continue;
+        drawPuddle(vx, vy, bigPud[i][2], bigPud[i][3], "rgba(9,13,20,0.88)", "#16283c", "#4d7ea8", bigPud[i][4]);
+      }
+      // Solar panel rows in two corners.
+      var panels = [[110, 116], [206, 116], [302, 116], [1050, 1244], [1146, 1244], [1242, 1244]];
+      for (i = 0; i < panels.length; i++) {
+        vx = panels[i][0] - ox; vy = panels[i][1] - oy;
+        if (vx < -110 || vx > VIEW_W + 20 || vy < -90 || vy > VIEW_H + 20) continue;
+        ctx.fillStyle = "#0f131c";
+        ctx.fillRect(vx - 3, vy - 3, 94, 64);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(vx - 1, vy - 1, 90, 60);
+        ctx.fillStyle = "#1e3a8a";
+        ctx.fillRect(vx + 4, vy + 4, 80, 50);
+        ctx.fillStyle = "#2f55b8";
+        for (k = 1; k < 8; k++) ctx.fillRect(vx + 4 + k * 10, vy + 4, 1, 50);
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(vx + 4, vy + 28, 80, 1);
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(vx + 10, vy + 8, 22, 3);
+        ctx.fillRect(vx + 18, vy + 14, 12, 2);
+        ctx.fillRect(vx + 58, vy + 36, 16, 3);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(vx - 1, vy - 1, 4, 4);
+        ctx.fillRect(vx + 85, vy - 1, 4, 4);
+        ctx.fillRect(vx - 1, vy + 55, 4, 4);
+        ctx.fillRect(vx + 85, vy + 55, 4, 4);
+      }
+      // Roof access stairwell with hazard frame and steps.
+      vx = 646 - ox; vy = 106 - oy;
+      if (vx > -170 && vx < VIEW_W + 20 && vy > -90 && vy < VIEW_H + 20) {
+        drawHazardBand(vx - 5, vy - 5, 158, 76, "#eab308", "#141821", 14);
+        ctx.fillStyle = "#202838";
+        ctx.fillRect(vx, vy, 148, 66);
+        ctx.fillStyle = "#0f131c";
+        ctx.fillRect(vx + 8, vy + 8, 132, 50);
+        ctx.fillStyle = "#2a3346";
+        for (k = 0; k < 6; k++) ctx.fillRect(vx + 12, vy + 12 + k * 7, 124, 3);
+        ctx.fillStyle = "#eab308";
+        ctx.fillRect(vx + 70, vy + 22, 8, 26);
+        ctx.beginPath();
+        ctx.moveTo(vx + 60, vy + 24);
+        ctx.lineTo(vx + 74, vy + 8);
+        ctx.lineTo(vx + 88, vy + 24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(vx + 4, vy + 4, 6, 2);
+        ctx.fillRect(vx + 138, vy + 4, 6, 2);
+      }
+      // Painted yellow chevrons that point to the helipad.
+      var arrowDefs = [[500, 720, 1], [940, 720, -1], [720, 500, 2], [720, 940, -2]];
+      ctx.fillStyle = "rgba(234,179,8,0.45)";
+      for (i = 0; i < 4; i++) {
+        var dir = arrowDefs[i][2];
+        for (k = 0; k < 3; k++) {
+          vx = arrowDefs[i][0] - ox; vy = arrowDefs[i][1] - oy;
+          var back = k * 26;
+          if (dir === 1) {
+            vx -= back;
+            ctx.beginPath(); ctx.moveTo(vx + 18, vy); ctx.lineTo(vx - 10, vy - 16); ctx.lineTo(vx - 10, vy + 16); ctx.closePath(); ctx.fill();
+          } else if (dir === -1) {
+            vx += back;
+            ctx.beginPath(); ctx.moveTo(vx - 18, vy); ctx.lineTo(vx + 10, vy - 16); ctx.lineTo(vx + 10, vy + 16); ctx.closePath(); ctx.fill();
+          } else if (dir === 2) {
+            vy -= back;
+            ctx.beginPath(); ctx.moveTo(vx, vy + 18); ctx.lineTo(vx - 16, vy - 10); ctx.lineTo(vx + 16, vy - 10); ctx.closePath(); ctx.fill();
+          } else {
+            vy += back;
+            ctx.beginPath(); ctx.moveTo(vx, vy - 18); ctx.lineTo(vx - 16, vy + 10); ctx.lineTo(vx + 16, vy + 10); ctx.closePath(); ctx.fill();
+          }
+        }
+      }
+    }
   }
 
   function drawMapEmblem(cx, cy, mapId) {

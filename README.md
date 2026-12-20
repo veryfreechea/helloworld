@@ -123,12 +123,14 @@ Advanced settings at the bottom:
 - VOLUME: sound level from 0% to 100%.
 - PARTICLES: OFF, LOW or FULL for hit and death sparks.
 - ZOOM: FAR, NORMAL or CLOSE game view.
-- MAP: AUTO (a new map every wave), BUNKER, SEWER, TV, STAGE or ROOF. The
-  maps change the floor pattern, details, colours, center emblem and walls.
-  BUNKER has hazard blocks and cable conduits, SEWER has brick walls, pipes
-  and moss, TV has a film-strip wall with an ON AIR sign, STAGE has bulbs and
-  nails, and ROOF has vents, skylights and beacons. They are looks only and
-  do not block movement.
+- MAP: AUTO (a new map every wave), BUNKER, SEWER, TV, STAGE or ROOF. Each
+  map has big features on the floor itself, not only on the walls. BUNKER has
+  crossed hazard walkways, crates, vents and a floor hatch. SEWER has a
+  winding green canal with stepping stones, moss and drain pipes. TV has
+  colour bars, monitors, cables and a round camera track. STAGE has a red
+  carpet, speaker cabinets, cables and confetti. ROOF has solar panels, a
+  stairwell, painted arrows and big puddles. The wave message also shows the
+  map name. Maps are looks only and do not block movement.
 - DRAG SIZE: how far you drag for full move speed. Default is 40 px.
 - DIFFICULTY: EASY, NORMAL or HARD enemy HP and damage.
 - EPILEPTIC MODE: turns off flashing effects: the white hit flash on toilets,

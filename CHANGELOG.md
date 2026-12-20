@@ -317,6 +317,29 @@ Added:
     with posts, blinking red corner beacons, and a dashed-ring helipad emblem.
 - Updated the README map description.
 
+## 26. Big detailed scenes inside every map
+
+- Added large features on the arena floor itself, not just on the walls:
+  - **BUNKER**: crossed yellow hazard walkways, four big floor vents, cargo
+    crates with straps, a floor hatch with a ladder, painted floor text
+    (B-07, ARMORY, EXIT) and two dashed cable conduits.
+  - **SEWER**: a winding green canal that flows across the whole arena with
+    moving ripples, stepping stones, two big drain pipes, and big moss
+    patches.
+  - **TV STUDIO**: painted TV colour bars top and bottom, a round camera
+    dolly track around the center, coloured cables, six floor monitors with
+    colour bars and animated static, soft spotlight pools and STUDIO 7 text.
+  - **SPEAKER STAGE**: a red carpet runner with gold edges and diamonds,
+    four speaker cabinets with cones, amber and grey cables, confetti, warm
+    spotlight pools and LIVE text.
+  - **ROOFTOP**: two rows of solar panels, a roof access stairwell with
+    hazard stripes, yellow chevrons that point to the helipad, and big
+    rain puddles with moving glints.
+- The wave message now shows the map name (for example "WAVE 2 - SEWER"),
+  so a map change is easy to see.
+- All floor features are flat decals: they never block movement.
+- Updated the README map description.
+
 ---
 
 ## Current game state (quick reference)
