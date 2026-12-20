@@ -197,6 +197,9 @@
   #ovChoices button.ult { border-color: #fbbf24; background: #2b1e05; box-shadow: 0 0 12px rgba(251, 191, 36, .55); }
   #ovChoices button.ult .tag { color: #fbbf24; }
   #ovChoices button.ult b { color: #fde047; text-shadow: 0 0 8px rgba(253, 224, 71, .7); }
+  #ovChoices button.oc { border-color: #f97316; background: #2a1405; }
+  #ovChoices button.oc .tag { color: #fb923c; }
+  #ovChoices button.oc b { color: #fed7aa; }
   #ovChoices button.pass { border-color: #64748b; background: #121a2d; }
   #ovChoices button.pass .tag { color: #94a3b8; }
   #ovChoices button.pass b { color: #e2e8f0; }
@@ -289,6 +292,7 @@
   var MAX_ENEMIES = 80;
   var MAX_WEAPONS = 6;
   var MAX_LVL = 5;
+  var OVER_LVL = 8;
   var TAU = Math.PI * 2;
   var BEST_KEY = "skibidi_survivor_best";
   var MUTE_KEY = "skibidi_survivor_muted";
@@ -384,7 +388,11 @@
     boomer:  { name: "BOOMERANG PLUNGER", ult: "PLUNGER CYCLONE", tag: "Flies out, hits all, comes back", ultTag: "Twin giant cyclones", up: "+damage, +size, faster" },
     bomb:    { name: "TOILET BOMB", ult: "TOILET NUKE", tag: "Lobbed bomb. Big explosion.", ultTag: "Massive nuke blast", up: "+damage, +blast size, faster" },
     tesla:   { name: "TESLA FLUSH", ult: "TOILET STORM", tag: "Lightning that chains between enemies", ultTag: "Mega chain + stun", up: "+2 chains, +damage, faster" },
-    flame:   { name: "GAS FLAME", ult: "INFERNO", tag: "Burning cone of fire", ultTag: "Wide inferno cone", up: "+damage, +range, +width" }
+    flame:   { name: "GAS FLAME", ult: "INFERNO", tag: "Burning cone of fire", ultTag: "Wide inferno cone", up: "+damage, +range, +width" },
+    flash:   { name: "LENS FLASH", ult: "SUPERNOVA", tag: "Light burst hits everything around you", ultTag: "Huge blast + stun", up: "+damage, +radius, faster" },
+    turret:  { name: "CCTV TURRET", ult: "CCTV NETWORK", tag: "Drops a turret that shoots for you", ultTag: "Twin rapid-fire turrets", up: "+damage, +time, faster" },
+    acid:    { name: "TOXIC FLUSH", ult: "ACID FLOOD", tag: "Poison puddle burns enemies over time", ultTag: "Giant lasting acid pool", up: "+damage, +size, faster" },
+    frost:   { name: "FROST FLUSH", ult: "ABSOLUTE ZERO", tag: "Ice ring that slows nearby enemies", ultTag: "Huge ring, long freeze", up: "+damage, +radius, faster" }
   };
 
   // ---- Passive upgrades ----
@@ -397,6 +405,10 @@
     crit:   { name: "CRIT LENS", desc: "+8% chance to deal double damage", max: 5 },
     xp:     { name: "GOLDEN ROLL", desc: "+20% XP from orbs", max: 4 },
     regen:  { name: "FIRST AID KIT", desc: "Heal 1 HP per second", max: 4 },
+    spare:  { name: "SPARE HEART", desc: "Cheat death once and heal to 60%", max: 1 },
+    armor:  { name: "IRON SKIN", desc: "-12% damage taken", max: 4 },
+    critdmg:{ name: "HEAVY CRIT", desc: "+30% crit damage", max: 4 },
+    glass:  { name: "GLASS CANNON", desc: "+20% damage, -8 max HP", max: 3 },
     heal:   { name: "TOILET BREAK", desc: "Restore 40 HP", max: 99 }
   };
 
@@ -424,10 +436,10 @@
   var state = "attract"; // attract | playing | levelup | break | paused | gameover
   var player = null;
   var enemies = [], bullets = [], orbs = [], floaters = [];
-  var booms = [], bombs = [], bolts = [], ebullets = [], parts = [], fx = [];
+  var booms = [], bombs = [], bolts = [], ebullets = [], parts = [], fx = [], turrets = [], pools = [];
   var cam = { x: 0, y: 0 };
   var time = 0, kills = 0, best = 0;
-  var spawnTimer = 0, nextBoss = 45, bossCount = 0;
+  var spawnTimer = 0, nextBoss = 60, bossCount = 0;
   var pendingLevels = 0;
   var currentChoices = [];
   var breakTimer = 0, breakTotal = 2.2;
@@ -484,7 +496,7 @@
     } catch (e3) { /* ignore */ }
   }
 
-  var SFX_GAP = { shoot: 0.06, hit: 0.05, kill: 0.05, pickup: 0.04, boom: 0.08, zap: 0.06, lob: 0.08, throw: 0.08 };
+  var SFX_GAP = { shoot: 0.06, hit: 0.05, kill: 0.05, pickup: 0.04, boom: 0.08, zap: 0.06, lob: 0.08, throw: 0.08, flash: 0.12, ice: 0.1, fizz: 0.1 };
   function sfx(name) {
     if (muted || !AC) return;
     var now = AC.currentTime;
@@ -501,6 +513,9 @@
       case "hurt": tone(160, 50, 0.22, "sawtooth", 0.055); break;
       case "boom": tone(120, 35, 0.3, "sawtooth", 0.07); break;
       case "zap": tone(900, 300, 0.1, "square", 0.028); break;
+      case "flash": tone(1200, 300, 0.16, "triangle", 0.04); break;
+      case "ice": tone(1400, 900, 0.14, "sine", 0.035); break;
+      case "fizz": tone(300, 180, 0.15, "sawtooth", 0.03); break;
       case "break": tone(660, 880, 0.14, "sine", 0.04); break;
       case "boss": tone(90, 45, 0.6, "sawtooth", 0.07); break;
       case "level":
@@ -545,7 +560,8 @@
     if (el.textContent !== v) el.textContent = v;
   }
   function xpNeed() {
-    return 5 + (player.level - 1) * 5;
+    var l = player.level - 1;
+    return Math.round(7 + l * 6.5 + Math.pow(l, 1.55));
   }
 
   // ---- HUD / overlay ----
@@ -600,7 +616,7 @@
     showOverlay(
       "SKIBIDI SURVIVOR",
       "SURVIVE THE TOILET HORDE<br>" +
-      "8 WEAPONS &middot; 8 ULTIMATES &middot; 7 TOILET TYPES<br>" +
+      "12 WEAPONS &middot; 12 ULTIMATES (PICK 1) &middot; 7 TOILET TYPES<br>" +
       "YOU SHOOT BY YOURSELF &middot; JUST MOVE<br>" +
       "<span style='color:#fde047'>PRESS AN ARROW KEY OR TAP TO START</span>",
       false
@@ -623,7 +639,7 @@
     kills = 0;
     pendingLevels = 0;
     spawnTimer = 0.4;
-    nextBoss = 45;
+    nextBoss = 60;
     bossCount = 0;
     breakTimer = 0;
     brNum = null;
@@ -639,6 +655,8 @@
     ebullets = [];
     parts = [];
     fx = [];
+    turrets = [];
+    pools = [];
     lastWeaponHtml = "-";
     joystickClear();
     player = {
@@ -650,7 +668,10 @@
       dmgMul: 1,
       cdMul: 1,
       crit: 0,
-      magnet: 70,
+      critMult: 2,
+      armor: 0,
+      revives: 0,
+      magnet: 80,
       xpMul: 1,
       regen: 0,
       level: 1,
@@ -709,23 +730,26 @@
     var pool = [];
     var owned = {};
     var i, w, id, p;
+    var hasUlt = false;
+    for (i = 0; i < player.weapons.length; i++) if (player.weapons[i].evolved) hasUlt = true;
     for (i = 0; i < player.weapons.length; i++) {
       w = player.weapons[i];
       owned[w.id] = true;
       if (w.evolved) continue;
-      if (w.lvl < MAX_LVL) pool.push({ kind: "upgrade", wid: w.id, lvl: w.lvl, weight: 3 });
-      else pool.push({ kind: "ultimate", wid: w.id, weight: 7 });
+      if (w.lvl < MAX_LVL) pool.push({ kind: "upgrade", wid: w.id, lvl: w.lvl, weight: 6 });
+      else if (!hasUlt) pool.push({ kind: "ultimate", wid: w.id, weight: 14 });
+      else if (w.lvl < OVER_LVL) pool.push({ kind: "overclock", wid: w.id, lvl: w.lvl, weight: 4 });
     }
     if (player.weapons.length < MAX_WEAPONS) {
       for (id in WEAPONS) {
-        if (!owned[id]) pool.push({ kind: "new", wid: id, weight: 4 });
+        if (!owned[id]) pool.push({ kind: "new", wid: id, weight: 3 });
       }
     }
     for (id in PASSIVES) {
       p = PASSIVES[id];
       if (id === "heal" && player.hp >= player.maxHp * 0.85) continue;
       if ((player.pas[id] || 0) >= p.max) continue;
-      pool.push({ kind: "passive", pid: id, weight: 2 });
+      pool.push({ kind: "passive", pid: id, weight: id === "heal" ? 2 : 1.2 });
     }
     var out = [];
     while (out.length < 3 && pool.length > 0) {
@@ -755,7 +779,11 @@
     }
     if (c.kind === "ultimate") {
       var d3 = WEAPONS[c.wid];
-      return { tag: "ULTIMATE", cls: "ult", name: d3.ult, desc: d3.ultTag };
+      return { tag: "ULTIMATE 1 OF 1", cls: "ult", name: d3.ult, desc: d3.ultTag };
+    }
+    if (c.kind === "overclock") {
+      var d4 = WEAPONS[c.wid];
+      return { tag: "OVERCLOCK LV " + c.lvl + " > " + (c.lvl + 1), cls: "oc", name: d4.name, desc: d4.up };
     }
     var p = PASSIVES[c.pid];
     return { tag: "PASSIVE", cls: "pass", name: p.name, desc: p.desc };
@@ -796,10 +824,11 @@
       player.weapons.push(makeWeapon(c.wid));
       addFloater(WEAPONS[c.wid].name + "!", player.x, player.y - 26, "#38bdf8", true);
       sfx("pickup");
-    } else if (c.kind === "upgrade") {
+    } else if (c.kind === "upgrade" || c.kind === "overclock") {
       var w = findWeapon(c.wid);
       if (w) w.lvl++;
-      addFloater(WEAPONS[c.wid].name + " LV " + (w ? w.lvl : ""), player.x, player.y - 26, "#4ade80", false);
+      var oc = c.kind === "overclock";
+      addFloater((oc ? "OVERCLOCK LV " : WEAPONS[c.wid].name + " LV ") + (w ? w.lvl : ""), player.x, player.y - 26, oc ? "#fb923c" : "#4ade80", false);
       sfx("pickup");
     } else if (c.kind === "ultimate") {
       var w2 = findWeapon(c.wid);
@@ -834,6 +863,14 @@
       case "crit": player.crit += 0.08; break;
       case "xp": player.xpMul *= 1.2; break;
       case "regen": player.regen += 1; break;
+      case "spare": player.revives += 1; break;
+      case "armor": player.armor = Math.min(0.55, player.armor + 0.12); break;
+      case "critdmg": player.critMult += 0.3; break;
+      case "glass":
+        player.dmgMul *= 1.2;
+        player.maxHp = Math.max(50, player.maxHp - 8);
+        player.hp = Math.min(player.hp, player.maxHp);
+        break;
       case "heal": player.hp = Math.min(player.maxHp, player.hp + 40); break;
     }
   }
@@ -927,10 +964,21 @@
     return r < 0.22 ? "basic" : r < 0.42 ? "fast" : r < 0.6 ? "splitter" : r < 0.72 ? "shooter" : r < 0.84 ? "exploder" : "tank";
   }
 
+  // Enemies get harder as the player levels up: more HP, more damage, more speed.
+  function scaleEnemy(def) {
+    var lv = Math.max(0, player.level - 1);
+    return {
+      hp: Math.round(def.hp * Math.pow(1.06, lv) * (1 + time / 300)),
+      dmg: Math.round(def.dmg * Math.min(4, Math.pow(1.03, lv))),
+      speed: def.speed * (1 + Math.min(0.35, lv * 0.009))
+    };
+  }
+
   function spawnEnemy(type, hpOverride) {
     var def = DEFS[type];
     var pos = randSpawnPos(Math.floor(Math.random() * 4));
-    var hp = hpOverride !== undefined ? hpOverride : Math.round(def.hp * (1 + time / 60));
+    var sc = scaleEnemy(def);
+    var hp = hpOverride !== undefined ? hpOverride : sc.hp;
     enemies.push({
       type: type,
       tier: 0,
@@ -938,9 +986,9 @@
       y: pos.y,
       hp: hp,
       maxHp: hp,
-      speed: def.speed,
+      speed: sc.speed,
       r: def.r,
-      dmg: def.dmg,
+      dmg: sc.dmg,
       xp: def.xp,
       cell: def.cell,
       flash: 0,
@@ -957,17 +1005,17 @@
 
   function spawnAt(type, x, y) {
     var def = DEFS[type];
-    var hp = Math.round(def.hp * (1 + time / 60));
+    var sc = scaleEnemy(def);
     enemies.push({
       type: type,
       tier: 0,
       x: clamp(x, WALL + 10, WORLD - WALL - 10),
       y: clamp(y, WALL + 10, WORLD - WALL - 10),
-      hp: hp,
-      maxHp: hp,
-      speed: def.speed,
+      hp: sc.hp,
+      maxHp: sc.hp,
+      speed: sc.speed,
       r: def.r,
-      dmg: def.dmg,
+      dmg: sc.dmg,
       xp: def.xp,
       cell: def.cell,
       flash: 0,
@@ -985,7 +1033,9 @@
   function spawnBoss() {
     bossCount++;
     var tier = Math.min(3, bossCount);
-    var hp = Math.round(260 + (bossCount - 1) * 200 + time * 2);
+    var bdef = { hp: 240 + (bossCount - 1) * 140, dmg: 22, speed: 28 + tier * 4 };
+    var bsc = scaleEnemy(bdef);
+    var hp = bsc.hp;
     var pos = randSpawnPos(Math.floor(Math.random() * 4));
     enemies.push({
       type: "boss",
@@ -994,9 +1044,9 @@
       y: pos.y,
       hp: hp,
       maxHp: hp,
-      speed: 28 + tier * 4,
+      speed: bsc.speed,
       r: 20,
-      dmg: 22,
+      dmg: bsc.dmg,
       xp: 20,
       cell: 3.4,
       flash: 0,
@@ -1073,7 +1123,7 @@
   function damageEnemy(e, dmg, vx, vy, kb) {
     if (e.dead) return;
     if (player.crit > 0 && Math.random() < player.crit) {
-      dmg *= 2;
+      dmg *= player.critMult;
       addParticle(e.x, e.y, 0, -40, 0.2, 3, "#fde047");
     }
     e.hp -= dmg;
@@ -1122,6 +1172,7 @@
 
   function hurtPlayer(d) {
     if (player.invuln > 0 || state !== "playing") return;
+    d = Math.max(1, Math.round(d * (1 - player.armor)));
     player.hp -= d;
     player.invuln = 0.75;
     shake = Math.max(shake, 0.2);
@@ -1129,6 +1180,26 @@
     burst(player.x, player.y, 6, "#f87171", 90, 2.5);
     addFloater("-" + d, player.x, player.y - 14, "#f87171", false);
     if (player.hp <= 0) {
+      if (player.revives > 0) {
+        player.revives--;
+        player.hp = Math.round(player.maxHp * 0.6);
+        player.invuln = 2.2;
+        ebullets = [];
+        for (var i = 0; i < enemies.length; i++) {
+          var e = enemies[i];
+          var dx = e.x - player.x, dy = e.y - player.y;
+          var dd = Math.sqrt(dx * dx + dy * dy) || 1;
+          e.kx += dx / dd * 260;
+          e.ky += dy / dd * 260;
+          if (e.type === "exploder") e.fuse = 0;
+        }
+        fx.push({ x: player.x, y: player.y, r0: 8, r1: 110, life: 0.4, maxLife: 0.4, color: "#fde047", lw: 4 });
+        burst(player.x, player.y, 20, "#fde047", 180, 3.5);
+        shake = Math.max(shake, 0.3);
+        sfx("ult");
+        addFloater("SECOND WIND!", player.x, player.y - 30, "#fde047", true);
+        return;
+      }
       player.hp = 0;
       gameOver();
     }
@@ -1188,10 +1259,12 @@
     }
     if (time >= nextBoss) {
       spawnBoss();
-      nextBoss += 45;
+      nextBoss += 60;
     }
 
     tickWeapons(dt);
+    tickTurrets(dt);
+    tickPools(dt);
     updateBullets(dt);
     updateBooms(dt);
     updateBombs(dt);
@@ -1323,7 +1396,7 @@
       if (dx * dx + dy * dy < rr * rr) {
         ebullets.splice(i, 1);
         hurtPlayer(b.dmg);
-        if (state !== "playing") return;
+        return;
       }
     }
   }
@@ -1539,6 +1612,73 @@
           sfx("zap");
           break;
         }
+        case "flash": {
+          var fr = ev ? 175 : 80 + lv * 10;
+          if (w.cd > 0) break;
+          t = nearestEnemy(player.x, player.y, fr + 40);
+          if (!t) { w.cd = 0.08; break; }
+          w.cd = Math.max(1.1, 2.8 - lv * 0.25) * (ev ? 0.65 : 1) * player.cdMul;
+          dmg = (14 + lv * 7) * (ev ? 2.3 : 1) * player.dmgMul;
+          fx.push({ x: player.x, y: player.y, r0: 8, r1: fr, life: 0.3, maxLife: 0.3, color: ev ? "#fde047" : "#e0f2fe", lw: 4 });
+          for (k = 0; k < enemies.length; k++) {
+            var fl2 = enemies[k];
+            if (fl2.dead) continue;
+            ex = fl2.x - player.x; ey = fl2.y - player.y;
+            var fld = Math.sqrt(ex * ex + ey * ey);
+            if (fld < fr + fl2.r) {
+              damageEnemy(fl2, dmg, ex, ey, 8);
+              if (ev) fl2.slow = Math.max(fl2.slow, 1.3);
+            }
+          }
+          shake = Math.max(shake, 0.15);
+          sfx("flash");
+          break;
+        }
+        case "frost": {
+          var rr2 = ev ? 200 : 70 + lv * 12;
+          if (w.cd > 0) break;
+          t = nearestEnemy(player.x, player.y, rr2 + 30);
+          if (!t) { w.cd = 0.1; break; }
+          w.cd = Math.max(0.9, 2.4 - lv * 0.2) * (ev ? 0.6 : 1) * player.cdMul;
+          dmg = (6 + lv * 4) * (ev ? 2.2 : 1) * player.dmgMul;
+          var sl = ev ? 2.4 : 1.0 + lv * 0.1;
+          fx.push({ x: player.x, y: player.y, r0: 8, r1: rr2, life: 0.35, maxLife: 0.35, color: "#a5f3fc", lw: 3 });
+          for (k = 0; k < enemies.length; k++) {
+            var fl3 = enemies[k];
+            if (fl3.dead) continue;
+            ex = fl3.x - player.x; ey = fl3.y - player.y;
+            var fld3 = Math.sqrt(ex * ex + ey * ey);
+            if (fld3 < rr2 + fl3.r) {
+              fl3.slow = Math.max(fl3.slow, sl);
+              damageEnemy(fl3, dmg, ex, ey, 1);
+            }
+          }
+          sfx("ice");
+          break;
+        }
+        case "turret": {
+          if (w.cd > 0) break;
+          t = nearestEnemy(player.x, player.y, 240);
+          if (!t) { w.cd = 0.15; break; }
+          w.cd = Math.max(2.5, 5.5 - lv * 0.5) * (ev ? 0.65 : 1) * player.cdMul;
+          var maxT = ev ? 6 : 4;
+          var tlife = ev ? 9 : 4 + lv;
+          if (turrets.length >= maxT) turrets.shift();
+          turrets.push({ x: player.x, y: player.y, life: tlife, maxLife: tlife, cd: 0.15, lvl: lv, ev: ev });
+          sfx("pickup");
+          break;
+        }
+        case "acid": {
+          if (w.cd > 0) break;
+          t = nearestEnemy(player.x, player.y, 260);
+          if (!t) { w.cd = 0.1; break; }
+          w.cd = Math.max(1.4, 3.0 - lv * 0.25) * (ev ? 0.65 : 1) * player.cdMul;
+          var plife = ev ? 6 : 2.5 + lv * 0.2;
+          if (pools.length >= 6) pools.shift();
+          pools.push({ x: t.x, y: t.y, r: ev ? 72 : 30 + lv * 4, life: plife, maxLife: plife, lvl: lv, ev: ev, tick: 0 });
+          sfx("fizz");
+          break;
+        }
         case "flame": {
           t = nearestEnemy(player.x, player.y, 220);
           w.on = !!t;
@@ -1559,6 +1699,51 @@
             }
           }
           break;
+        }
+      }
+    }
+  }
+
+  function tickTurrets(dt) {
+    for (var i = turrets.length - 1; i >= 0; i--) {
+      var tu = turrets[i];
+      tu.life -= dt;
+      if (tu.life <= 0) { turrets.splice(i, 1); continue; }
+      if (tu.cd > 0) tu.cd -= dt;
+      if (tu.cd > 0) continue;
+      var t = nearestEnemy(tu.x, tu.y, 280);
+      if (!t) { tu.cd = 0.08; continue; }
+      tu.cd = (tu.ev ? 0.16 : 0.3) * player.cdMul;
+      var a = Math.atan2(t.y - tu.y, t.x - tu.x);
+      bullets.push({
+        x: tu.x + Math.cos(a) * 6, y: tu.y + Math.sin(a) * 6,
+        vx: Math.cos(a) * 430, vy: Math.sin(a) * 430,
+        life: 0.75, r: 3,
+        dmg: (7 + tu.lvl * 4) * (tu.ev ? 2.2 : 1) * player.dmgMul,
+        pierce: 1 + Math.floor(tu.lvl / 2) + (tu.ev ? 2 : 0),
+        hits: [], kind: "shot", homing: false, kb: 2
+      });
+      sfx("shoot");
+    }
+  }
+
+  function tickPools(dt) {
+    for (var i = pools.length - 1; i >= 0; i--) {
+      var p = pools[i];
+      p.life -= dt;
+      if (p.life <= 0) { pools.splice(i, 1); continue; }
+      p.tick -= dt;
+      if (p.tick > 0) continue;
+      p.tick = 0.3;
+      var dmg = (4 + p.lvl * 2) * (p.ev ? 2 : 1) * player.dmgMul;
+      for (var j = 0; j < enemies.length; j++) {
+        var e = enemies[j];
+        if (e.dead) continue;
+        var dx = e.x - p.x, dy = e.y - p.y;
+        var rr = p.r + e.r * 0.5;
+        if (dx * dx + dy * dy < rr * rr) {
+          damageEnemy(e, dmg, dx, dy, 0.3);
+          if (p.ev) e.slow = Math.max(e.slow, 0.7);
         }
       }
     }
@@ -1814,6 +1999,11 @@
         ctx.fillRect(bx - 2, by - 2, 4, 4);
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(bx - 1, by - 1, 2, 2);
+      } else if (bl.kind === "shot") {
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(bx - 3, by - 2, 6, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(bx - 1, by - 1, 2, 2);
       } else if (bl.kind === "rail") {
         var ra = Math.atan2(bl.vy, bl.vx);
         ctx.save();
@@ -1898,6 +2088,30 @@
     }
     ctx.globalAlpha = 1;
 
+    // Acid pools
+    for (i = 0; i < pools.length; i++) {
+      var pl = pools[i];
+      var fade = Math.min(1, pl.life / 0.6);
+      ctx.globalAlpha = 0.42 * fade;
+      ctx.fillStyle = pl.ev ? "#a3e635" : "#22c55e";
+      ctx.beginPath();
+      ctx.arc(pl.x, pl.y, pl.r, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 0.85 * fade;
+      ctx.strokeStyle = pl.ev ? "#fde047" : "#4ade80";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pl.x, pl.y, pl.r, 0, TAU);
+      ctx.stroke();
+      for (k = 0; k < 5; k++) {
+        var ba = animTime * 1.5 + k * 1.7;
+        var bd = (0.3 + 0.5 * ((k * 0.37 + animTime * 0.3) % 1)) * pl.r;
+        ctx.fillStyle = "#bef264";
+        ctx.fillRect(Math.round(pl.x + Math.cos(ba) * bd) - 2, Math.round(pl.y + Math.sin(ba) * bd) - 2, 4, 4);
+      }
+    }
+    ctx.globalAlpha = 1;
+
     // XP orbs: toilet paper rolls.
     for (i = 0; i < orbs.length; i++) {
       var orb = orbs[i];
@@ -1959,6 +2173,29 @@
         ctx.fillStyle = en.tier >= 3 ? "#fde047" : "#f472b6";
         ctx.fillRect(bx, by, Math.max(0, Math.round(bw * en.hp / en.maxHp)), 5);
       }
+    }
+
+    // Turrets
+    for (i = 0; i < turrets.length; i++) {
+      var tu = turrets[i];
+      var tux = Math.round(tu.x), tuy = Math.round(tu.y);
+      drawShadow(ctx, tux, tuy + 8, 8, 3);
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(tux - 1, tuy, 3, 9);
+      ctx.fillRect(tux - 5, tuy + 8, 4, 2);
+      ctx.fillRect(tux + 2, tuy + 8, 4, 2);
+      ctx.fillStyle = tu.ev ? "#b45309" : "#475569";
+      ctx.fillRect(tux - 7, tuy - 9, 15, 10);
+      ctx.fillStyle = tu.ev ? "#fbbf24" : "#94a3b8";
+      ctx.fillRect(tux - 6, tuy - 8, 13, 3);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(tux - 2, tuy - 5, 5, 5);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(tux - 1, tuy - 4, 2, 2);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(tux - 8, tuy - 14, 16, 3);
+      ctx.fillStyle = tu.ev ? "#fbbf24" : "#38bdf8";
+      ctx.fillRect(tux - 8, tuy - 14, Math.max(0, Math.round(16 * Math.min(1, tu.life / tu.maxLife))), 3);
     }
 
     // Boomerangs

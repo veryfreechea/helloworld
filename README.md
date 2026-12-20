@@ -11,17 +11,24 @@ Open `index.html` in a browser. That is all.
 - You are a Cameraman in a closed arena. Waves of Skibidi Toilets chase you.
 - You shoot at the nearest toilet by yourself. Just move to dodge and kite them.
 - Toilets drop toilet-paper rolls when they die. Pick them up to gain XP.
-- When you level up, the game pauses and you pick 1 of 3 cards. Then you get a
-  short break: enemies are pushed back, bullets are cleared, and the timer
-  stops for about 2 seconds before the action starts again.
+- Level up is slow at first, then slower each time. You get a card choice on
+  each level up, then a short break: enemies are pushed back, bullets are
+  cleared, and the timer stops for about 2 seconds.
+- Enemies grow as you level up. They get more HP, more damage and more speed.
+  The higher your level, the faster they grow.
 
 ### Weapons and ultimates
 
 You start with the Plunger Pistol. You can hold up to 6 weapons at once. Every
-weapon has 5 levels. When a weapon reaches level 5, its next card is an
-ULTIMATE that changes the weapon into a much stronger form.
+weapon has 5 normal levels.
 
-| Weapon | Level 5 ultimate | What it does |
+**You can have only 1 ultimate weapon at a time.** When a weapon reaches level
+5, its next card is an ULTIMATE. That card changes the weapon into a much
+stronger form. While you hold one ultimate, no other weapon can become an
+ultimate. Other weapons at level 5 get OVERCLOCK cards instead, which raise them
+to level 6, 7 and 8.
+
+| Weapon | Ultimate | What it does |
 | --- | --- | --- |
 | Plunger Pistol | Hyper Plunger | 3 homing rail bolts that pierce every enemy |
 | Scatter Plunger | Mega Blaster | Huge piercing pellet blast |
@@ -31,9 +38,16 @@ ULTIMATE that changes the weapon into a much stronger form.
 | Toilet Bomb | Toilet Nuke | Massive nuke explosion |
 | Tesla Flush | Toilet Storm | Lightning chain that stuns |
 | Gas Flame | Inferno | Wide burning cone |
+| Lens Flash | Supernova | Huge blast around you, plus stun |
+| CCTV Turret | CCTV Network | Twin rapid-fire turrets that stay in place |
+| Toxic Flush | Acid Flood | Giant lasting acid pool |
+| Frost Flush | Absolute Zero | Huge ice ring with a long freeze |
 
-Cards also include passive upgrades: damage, attack speed, move speed, pickup
-range, max HP, crit chance, bonus XP, health regen, and a heal.
+### Passive upgrades
+
+Damage, attack speed, move speed, pickup range, max HP, crit chance, crit
+damage, bonus XP, health regen, damage reduction, a bigger damage boost at a
+cost of max HP, a heal, and a Spare Heart that saves you from death once.
 
 ### Enemies
 
@@ -43,7 +57,7 @@ range, max HP, crit chance, bonus XP, health regen, and a heal.
 - Spitter Toilet: orange. Keeps its distance and spits at you.
 - Boom Toilet: yellow. Blinks, then explodes near you.
 - Tank Toilet: grey and armoured, with red eyes. Slow and tough.
-- G-Man Toilet: the boss, every 45 seconds. G-Man 2.0 and Super G-Man add
+- G-Man Toilet: the boss, every 60 seconds. G-Man 2.0 and Super G-Man add
   bullet rings and helpers.
 
 ### Controls
