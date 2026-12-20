@@ -15,7 +15,8 @@ Open `index.html` in a browser. That is all.
 
 - You are a Cameraman of The Alliance in a closed arena. Skibidi Toilets come
   in waves. The Alliance is the Cameramen, the Speakermen and the TV Men.
-- You shoot at the nearest toilet by yourself. Just move to dodge and kite them.
+- You shoot at the toilets by yourself. Just move to dodge and kite them. The
+  AUTO-AIM setting picks the target: nearest, weakest or boss first.
 - You start with 1 HP regeneration per second. Repair Crew cards add more.
 - When you clear a wave, you gain 10 HP.
 - Each wave has a set number of toilets. Clear the whole wave to start the next
@@ -24,9 +25,8 @@ Open `index.html` in a browser. That is all.
   the field at once, so they do not pile up in one big blob.
 - Toilets drop toilet-paper rolls when they die. Pick them up to gain XP.
 - Level up is slow at first, then slower each time. You get a card choice on
-  each level up. The short pause after a level up is off by default. Turn on
-  UPGRADE PAUSE in the settings to get a 2 second freeze: enemies are pushed
-  back, bullets are cleared, and the timer stops.
+  each level up. After you pick a card, the game goes straight back to the
+  action with a very short 0.4 second shield.
 - Enemies grow as you level up and as time passes. They get more HP, more
   damage and more speed. The higher your level, the faster they grow.
 
@@ -110,21 +110,20 @@ Simple settings at the top:
 
 - SOUND: turn all sound on or off.
 - VIBRATE: phone vibration when you take damage.
-- SHAKE: screen shake on big hits.
-- SCANLINES: the retro scanline overlay.
+- SHAKE: screen shake on big hits. Off by default.
+- DAMAGE NUMBERS: the red "-10" number when you get hurt.
 
 Advanced settings at the bottom:
 
 - VOLUME: sound level from 0% to 100%.
 - PARTICLES: OFF, LOW or FULL for hit and death sparks.
 - ZOOM: FAR, NORMAL or CLOSE game view.
-- DRAG SIZE: how far you drag for full move speed.
+- DRAG SIZE: how far you drag for full move speed. Default is 40 px.
 - DIFFICULTY: EASY, NORMAL or HARD enemy HP and damage.
-- FLOATING TEXT: wave banners, damage numbers and pickup text.
+- AUTO-AIM: NEAREST, WEAKEST (lowest HP) or BOSS for what your weapons shoot.
+- FLOATING TEXT: wave, boss and ultimate messages above the player.
 - GROUND GRID: the tile grid on the floor.
-- AUTO-PAUSE: pause the game when the window loses focus.
-- UPGRADE PAUSE: the 2 second freeze after you pick a level up card. Off by
-  default; when off, the game goes straight back to the action.
+- SHOW FPS: show the frame rate in the top HUD.
 - FULLSCREEN: enter or exit full screen.
 - RESET BEST: clear your saved best time.
 - RESET DEFAULTS: put every setting back to normal.
@@ -137,8 +136,7 @@ tablets and landscape desktop screens.
 
 - Move: drag anywhere on the screen. On a keyboard, use the arrow keys or WASD.
 - Level up cards: press `1`, `2`, `3`, `4` or tap a card.
-- `Space` or a tap skips the break.
-- `P` or `Esc` to pause. `Esc` also closes the settings.
+- `Esc` or `Enter` closes the settings.
 - `M` turns sound on and off.
 - `Space`, `Enter`, or a tap starts and restarts the run.
 

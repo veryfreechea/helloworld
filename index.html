@@ -147,15 +147,6 @@
     image-rendering: crisp-edges;
     touch-action: none;
   }
-  #scan {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
-  }
   #overlay {
     position: absolute;
     top: 0;
@@ -275,9 +266,6 @@
   #ovChoices button.pass { border-color: #64748b; background: #121a2d; }
   #ovChoices button.pass .tag { color: #94a3b8; }
   #ovChoices button.pass b { color: #e2e8f0; }
-  #breakNum { display: block; font-size: calc(30px * var(--ui)); font-weight: 700; color: #fde047; text-shadow: calc(3px * var(--ui)) calc(3px * var(--ui)) 0 #713f12, 0 0 14px rgba(253, 224, 71, .6); line-height: 1.2; }
-  #breakWrap { width: calc(190px * var(--ui)); height: calc(10px * var(--ui)); margin: calc(6px * var(--ui)) auto calc(4px * var(--ui)); background: #1e293b; border: calc(2px * var(--ui)) solid #334155; border-radius: 0; overflow: hidden; }
-  #breakFill { height: 100%; width: 100%; background: #fde047; }
   /* Pixel gear button that opens the settings panel. */
   #settingsBtn {
     position: fixed;
@@ -487,13 +475,13 @@
 <body>
 <div id="game">
   <canvas id="cv" width="320" height="340"></canvas>
-  <div id="scan"></div>
   <div id="topbar">
     <div id="hud">
       <div class="stat"><span class="lbl">Wave</span><span class="val" id="wave">-</span></div>
       <div class="stat"><span class="lbl">Time</span><span class="val" id="time">0:00</span></div>
       <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
       <div class="stat"><span class="lbl">Kills</span><span class="val" id="kills">0</span></div>
+      <div class="stat" id="fpsStat" style="display:none"><span class="lbl">FPS</span><span class="val" id="fps">60</span></div>
     </div>
     <div id="bars">
       <div id="hpBar"><div id="hpFill"></div><span id="hpText">HP 100/100</span></div>
@@ -543,16 +531,16 @@
     sound: true,
     volume: 70,
     vibrate: true,
-    shake: true,
-    scanlines: true,
+    shake: false,
+    dmgText: true,    // red "-10" damage numbers
     effects: 2,       // 0 off, 1 low, 2 full
-    floatText: true,
+    floatText: true,  // wave, boss and ultimate messages
     grid: true,
     zoom: 1,          // 0.82 far, 1 normal, 1.25 close
-    joySize: 46,      // drag distance in px for full speed
+    joySize: 40,      // drag distance in px for full speed
     difficulty: 1,    // 0 easy, 1 normal, 2 hard
-    autoPause: true,
-    breakPause: false  // pause after a level up card pick (off by default)
+    aim: 0,           // 0 nearest, 1 weakest, 2 boss first
+    showFps: false
   };
 
   var DEFS = {
@@ -843,7 +831,8 @@
   var elHpText = document.getElementById("hpText");
   var elXpFill = document.getElementById("xpFill");
   var elWeapons = document.getElementById("weaponBar");
-  var elScan = document.getElementById("scan");
+  var elFps = document.getElementById("fps");
+  var elFpsStat = document.getElementById("fpsStat");
   var settingsBtn = document.getElementById("settingsBtn");
   var gearIcon = document.getElementById("gearIcon");
   var settingsEl = document.getElementById("settings");
@@ -855,7 +844,7 @@
   var settingsOpen = false;
 
   // ---- State ----
-  var state = "attract"; // attract | playing | levelup | break | paused | gameover
+  var state = "attract"; // attract | playing | levelup | gameover
   var player = null;
   var enemies = [], bullets = [], orbs = [], floaters = [];
   var booms = [], bombs = [], bolts = [], ebullets = [], parts = [], fx = [], turrets = [], pools = [];
@@ -866,9 +855,8 @@
   var pendingSlot = false;
   var pendingLevels = 0;
   var currentChoices = [];
-  var breakTimer = 0, breakTotal = 2.2;
-  var brNum = null, brFill = null;
   var lastWeaponHtml = "";
+  var fpsSmooth = 0;
   var shake = 0;
   var animTime = 0, lastTime = 0;
   var keys = {};
@@ -938,7 +926,6 @@
       case "flash": tone(1200, 300, 0.16, "triangle", 0.04); break;
       case "ice": tone(1400, 900, 0.14, "sine", 0.035); break;
       case "fizz": tone(300, 180, 0.15, "sawtooth", 0.03); break;
-      case "break": tone(660, 880, 0.14, "sine", 0.04); break;
       case "boss": tone(90, 45, 0.6, "sawtooth", 0.07); break;
       case "level":
         tone(440, 440, 0.08, "triangle", 0.05, 0);
@@ -977,7 +964,7 @@
     ["sound", "SOUND"],
     ["vibrate", "VIBRATE"],
     ["shake", "SHAKE"],
-    ["scanlines", "SCANLINES"]
+    ["dmgText", "DAMAGE NUMBERS"]
   ];
   var SET_ROWS = [
     { type: "range", key: "volume", label: "VOLUME", min: 0, max: 100, step: 5, fmt: function (v) { return v + "%"; } },
@@ -985,10 +972,10 @@
     { type: "choice", key: "zoom", label: "ZOOM", opts: [["FAR", 0.82], ["NORMAL", 1], ["CLOSE", 1.25]] },
     { type: "range", key: "joySize", label: "DRAG SIZE", min: 24, max: 90, step: 2, fmt: function (v) { return v + " PX"; } },
     { type: "choice", key: "difficulty", label: "DIFFICULTY", opts: [["EASY", 0], ["NORMAL", 1], ["HARD", 2]] },
+    { type: "choice", key: "aim", label: "AUTO-AIM", opts: [["NEAREST", 0], ["WEAKEST", 1], ["BOSS", 2]] },
     { type: "toggle", key: "floatText", label: "FLOATING TEXT" },
     { type: "toggle", key: "grid", label: "GROUND GRID" },
-    { type: "toggle", key: "autoPause", label: "AUTO-PAUSE" },
-    { type: "toggle", key: "breakPause", label: "UPGRADE PAUSE" },
+    { type: "toggle", key: "showFps", label: "SHOW FPS" },
     { type: "action", id: "fullscreen", label: "FULLSCREEN" }
   ];
   var quickBtns = [];
@@ -1013,6 +1000,7 @@
     settings.joySize = clamp(Math.round(settings.joySize), 24, 90);
     if (settings.effects !== 0 && settings.effects !== 1 && settings.effects !== 2) settings.effects = 2;
     if (settings.difficulty !== 0 && settings.difficulty !== 1 && settings.difficulty !== 2) settings.difficulty = 1;
+    if (settings.aim !== 0 && settings.aim !== 1 && settings.aim !== 2) settings.aim = 0;
     if (settings.zoom !== 0.82 && settings.zoom !== 1 && settings.zoom !== 1.25) settings.zoom = 1;
   }
   function saveSettings() {
@@ -1020,7 +1008,7 @@
   }
   function applySettings() {
     muted = !settings.sound;
-    if (elScan) elScan.style.display = settings.scanlines ? "" : "none";
+    if (elFpsStat) elFpsStat.style.display = settings.showFps ? "" : "none";
   }
   function onSettingChanged(key) {
     if (key === "zoom") resizeView();
@@ -1328,9 +1316,6 @@
     waveSpawnTimer = 0;
     waveSpawnIdx = 0;
     bossCount = 0;
-    breakTimer = 0;
-    brNum = null;
-    brFill = null;
     shake = 0;
     enemies = [];
     bullets = [];
@@ -1381,22 +1366,8 @@
     updateHud();
   }
 
-  function togglePause() {
-    if (state === "playing") {
-      state = "paused";
-      showOverlay("PAUSED", "PRESS P OR TAP TO RESUME", false);
-    } else if (state === "paused") {
-      state = "playing";
-      hideOverlay();
-    }
-  }
-
   function tapAction() {
     if (state === "attract" || state === "gameover") startGame();
-    else if (state === "paused") {
-      state = "playing";
-      hideOverlay();
-    }
   }
 
   function gameOver() {
@@ -1593,12 +1564,9 @@
     if (pendingLevels > 0) {
       setText(ovSub, "CHOOSE " + pendingLevels + " MORE");
       showChoices();
-    } else if (settings.breakPause) {
-      startBreak();
     } else {
-      // Upgrade pause is off: go straight back to the action.
+      // Go straight back to the action, with a very short grace shield.
       state = "playing";
-      breakTimer = 0;
       hideOverlay();
       player.invuln = Math.max(player.invuln, 0.4);
     }
@@ -1625,70 +1593,6 @@
         break;
       case "heal": player.hp = Math.min(player.maxHp, player.hp + 40); break;
     }
-  }
-
-  // ---- Break: a short frozen rest after each level ----
-  function startBreak() {
-    state = "break";
-    breakTotal = 2.2;
-    breakTimer = breakTotal;
-    ebullets = [];
-    for (var i = 0; i < enemies.length; i++) {
-      var e = enemies[i];
-      if (e.dead) continue;
-      var dx = e.x - player.x, dy = e.y - player.y;
-      var d = Math.sqrt(dx * dx + dy * dy) || 1;
-      if (d < 170) {
-        var f = (1 - d / 170) * 300 + 90;
-        e.kx += dx / d * f;
-        e.ky += dy / d * f;
-      }
-      if (e.type === "exploder") e.fuse = 0;
-    }
-    player.invuln = Math.max(player.invuln, breakTotal + 0.6);
-    showOverlay(
-      "LEVEL " + player.level + " CLEAR!",
-      "TAKE A BREATH<br><span id='breakNum'>" + Math.ceil(breakTotal) + "</span>" +
-      "<div id='breakWrap'><div id='breakFill'></div></div>" +
-      "<span style='color:#64748b'>TAP TO SKIP</span>",
-      false, false
-    );
-    brNum = document.getElementById("breakNum");
-    brFill = document.getElementById("breakFill");
-    sfx("break");
-  }
-
-  function endBreak() {
-    state = "playing";
-    breakTimer = 0;
-    brNum = null;
-    brFill = null;
-    hideOverlay();
-  }
-
-  function updateBreak(dt) {
-    breakTimer -= dt;
-    for (var i = 0; i < enemies.length; i++) {
-      var e = enemies[i];
-      if (e.dead) continue;
-      if (e.kx !== 0 || e.ky !== 0) {
-        e.x = clamp(e.x + e.kx * dt, WALL + 10, WORLD - WALL - 10);
-        e.y = clamp(e.y + e.ky * dt, WALL + 10, WORLD - WALL - 10);
-        var damp = Math.max(0, 1 - 5 * dt);
-        e.kx *= damp;
-        e.ky *= damp;
-      }
-      if (e.flash > 0) e.flash -= dt;
-      if (e.slow > 0) e.slow -= dt;
-    }
-    updateOrbs(dt);
-    updateParts(dt);
-    updateBolts(dt);
-    updateFx(dt);
-    updateFloaters(dt);
-    if (brFill) brFill.style.width = Math.max(0, breakTimer / breakTotal * 100) + "%";
-    if (brNum) setText(brNum, String(Math.max(0, Math.ceil(breakTimer))));
-    if (breakTimer <= 0) endBreak();
   }
 
   // ---- Spawning ----
@@ -1901,15 +1805,28 @@
     floaters.push({ x: x, y: ny, text: text, color: color, life: life, big: big });
   }
 
+  // AUTO-AIM setting: 0 = nearest, 1 = weakest (lowest HP), 2 = boss first.
   function nearestEnemy(x, y, maxDist) {
-    var bestD = maxDist * maxDist;
+    var bestRange = maxDist * maxDist;
+    var mode = (settings && settings.aim) || 0;
     var found = null;
+    var bestScore = 0;
     for (var i = 0; i < enemies.length; i++) {
       var e = enemies[i];
       if (e.dead) continue;
       var dx = e.x - x, dy = e.y - y;
       var d = dx * dx + dy * dy;
-      if (d < bestD) { bestD = d; found = e; }
+      if (d > bestRange) continue;
+      if (!found) { found = e; bestScore = (mode === 1) ? e.hp : d; continue; }
+      if (mode === 1) {
+        if (e.hp < bestScore) { found = e; bestScore = e.hp; }
+      } else if (mode === 2) {
+        var eBoss = e.type === "boss", fBoss = found.type === "boss";
+        if (eBoss && !fBoss) { found = e; bestScore = d; }
+        else if (eBoss === fBoss && d < bestScore) { found = e; bestScore = d; }
+      } else if (d < bestScore) {
+        found = e; bestScore = d;
+      }
     }
     return found;
   }
@@ -2017,7 +1934,7 @@
     }
     sfx("hurt");
     burst(player.x, player.y, 6, "#f87171", 90, 2.5);
-    addFloater("-" + d, player.x, player.y - 14, "#f87171", false);
+    if (settings.dmgText) addFloater("-" + d, player.x, player.y - 14, "#f87171", false);
     if (player.hp <= 0) {
       if (player.revives > 0) {
         player.revives--;
@@ -3267,8 +3184,13 @@
   // ---- Main loop ----
   function loop(now) {
     if (!lastTime) lastTime = now;
-    var dt = (now - lastTime) / 1000;
+    var rawDt = (now - lastTime) / 1000;
     lastTime = now;
+    if (rawDt > 0.001) {
+      fpsSmooth = fpsSmooth ? fpsSmooth * 0.9 + (1 / rawDt) * 0.1 : 1 / rawDt;
+      if (settings.showFps && elFps) setText(elFps, String(Math.round(fpsSmooth)));
+    }
+    var dt = rawDt;
     if (dt > 0.05) dt = 0.05;
     if (settingsOpen) {
       draw();
@@ -3279,10 +3201,6 @@
 
     if (state === "playing") {
       update(dt);
-      if (state === "playing" && pendingLevels > 0) openLevelUp();
-      updateHud();
-    } else if (state === "break") {
-      updateBreak(dt);
       if (state === "playing" && pendingLevels > 0) openLevelUp();
       updateHud();
     }
@@ -3296,7 +3214,7 @@
     var c = e.code;
     initAudio();
     if (settingsOpen) {
-      if (c === "Escape" || c === "KeyP" || c === "Enter") {
+      if (c === "Escape" || c === "Enter") {
         e.preventDefault();
         closeSettings();
       }
@@ -3312,7 +3230,6 @@
     if (c === "Space" || c === "Enter") {
       e.preventDefault();
       if (state === "attract" || state === "gameover") startGame();
-      else if (state === "break" && breakTimer < breakTotal - 0.4) endBreak();
       return;
     }
     if (state === "levelup" && (c === "Digit1" || c === "Digit2" || c === "Digit3" || c === "Digit4" ||
@@ -3321,7 +3238,6 @@
       return;
     }
     if (c === "KeyM") toggleMute();
-    if (c === "KeyP" || c === "Escape") togglePause();
   });
 
   function toggleMute() {
@@ -3378,7 +3294,6 @@
   window.addEventListener("blur", function () {
     keys = {};
     joystickClear();
-    if (settings.autoPause && state === "playing") togglePause();
   });
 
   window.addEventListener("resize", resizeView);
@@ -3394,14 +3309,6 @@
     initAudio();
     if (state === "attract" || state === "gameover") {
       joy = { id: e.pointerId, tap: true, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0 };
-      return;
-    }
-    if (state === "break") {
-      if (breakTimer < breakTotal - 0.4) endBreak();
-      return;
-    }
-    if (state === "paused") {
-      tapAction();
       return;
     }
     if (state === "playing") {
