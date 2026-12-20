@@ -259,6 +259,33 @@ Added:
 - The Skibidi Toilet names inside the game (toilets, weapons, lore text) stay
   the same, because those are the characters of the fan game.
 
+## 24. Map themes (the plain grid is gone)
+
+- Added five arena maps. Each map has its own floor pattern, colours, center
+  emblem and wall details:
+  - **BUNKER**: dark steel plates with rivets, small vents, a camera lens ring
+    in the middle and yellow hazard blocks on the top and bottom walls.
+  - **SEWER**: green tiles with mossy puddles that glint, drain grates, a round
+    manhole cover with cross bars in the middle, and slime dripping from the
+    top wall.
+  - **TV STUDIO**: purple checkerboard floor, tape crosses on the floor, a TV
+    test card with pink, yellow and blue rings in the middle, and blinking
+    studio lights on the top wall.
+  - **SPEAKER STAGE**: warm wooden planks with seams, joints and knots, a big
+    speaker grille with sound waves in the middle, and speaker dots on the
+    walls.
+  - **ROOFTOP**: grey concrete with puddles and cracks, a yellow helipad ring
+    with a big "H" in the middle, and railing posts along all four walls.
+- New **MAP** setting in ADVANCED SETTINGS: AUTO, BUNKER, SEWER, TV, STAGE or
+  ROOF. It sits on its own line in the panel so all six buttons fit on phones.
+- **AUTO** is the default and picks the next map on every wave (bunker, sewer,
+  tv, stage, roof, then back to bunker). A fixed map stays for the whole run.
+- Picking a map in the settings changes the floor right away. RESET DEFAULTS
+  puts it back to AUTO.
+- Maps are looks only: they do not block movement or change the arena size.
+  The GROUND GRID setting still turns the whole floor map on and off.
+- Updated the README settings list.
+
 ---
 
 ## Current game state (quick reference)

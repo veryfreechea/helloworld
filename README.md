@@ -118,6 +118,9 @@ Advanced settings at the bottom:
 - VOLUME: sound level from 0% to 100%.
 - PARTICLES: OFF, LOW or FULL for hit and death sparks.
 - ZOOM: FAR, NORMAL or CLOSE game view.
+- MAP: AUTO (a new map every wave), BUNKER, SEWER, TV, STAGE or ROOF. The
+  maps change the floor pattern, the colours, the center emblem and the wall
+  details. They are looks only and do not block movement.
 - DRAG SIZE: how far you drag for full move speed. Default is 40 px.
 - DIFFICULTY: EASY, NORMAL or HARD enemy HP and damage.
 - EPILEPTIC MODE: turns off flashing effects: the white hit flash on toilets,
@@ -125,7 +128,8 @@ Advanced settings at the bottom:
   default.
 - AUTO-AIM: NEAREST, WEAKEST (lowest HP) or BOSS for what your weapons shoot.
 - FLOATING TEXT: wave, boss and ultimate messages above the player.
-- GROUND GRID: the tile grid on the floor.
+- GROUND GRID: the floor map, tiles and floor details. Off gives a plain dark
+  floor.
 - SHOW FPS: show the frame rate in the top HUD.
 - FULLSCREEN: enter or exit full screen.
 - RESET BEST: clear your saved best time.
