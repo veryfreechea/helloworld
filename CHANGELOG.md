@@ -373,6 +373,21 @@ Added:
   The full-screen canvas style now applies only to the game canvas, so card
   icons stay inside their cards.
 
+## 29. Fix the blank map on the very first open
+
+- The first frame is now drawn straight away at boot. Before, the map waited
+  for the browser's animation callback. Some browsers and file previews skip
+  or pause that callback on the first open, which left a blank map until the
+  file was closed and opened again.
+- Added a timer fallback: if animation frames stall for more than 70 ms, the
+  game runs a frame itself every 100 ms. The loop also restarts on show,
+  focus and visibility changes.
+- GROUND GRID OFF now only hides the tile grid and small tile details. The
+  map scene and the centre emblem always draw, so an old saved setting can
+  no longer leave the map blank except for the borders.
+- The view size now comes from the real canvas box first, not only the
+  window size. It is checked every frame so the map always fits the screen.
+
 ---
 
 ## Current game state (quick reference)
@@ -415,7 +430,7 @@ Added:
 | EPILEPTIC MODE | Turns off hit flashes, exploding-toilet blink and player shield blink. | OFF |
 | AUTO-AIM | Weapons target the NEAREST, WEAKEST or BOSS enemy. | NEAREST |
 | FLOATING TEXT | Wave, boss and ultimate messages above the player. | ON |
-| GROUND GRID | Tile grid on the floor. | ON |
+| GROUND GRID | Tile grid and tile details on the floor (the map scene still shows). | ON |
 | FULLSCREEN | Enter or exit full screen. | - |
 | RESET BEST | Clear the saved best survival time. | - |
 | RESET DEFAULTS | Put every setting back to its default. | - |

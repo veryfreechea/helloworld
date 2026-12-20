@@ -1728,9 +1728,25 @@
 
   // The game fills the whole screen. Pick a zoom so the view shows a fair
   // amount of the arena on phones and on desktop screens.
+  // Real size of the game area. The canvas box is used first, because some
+  // browsers report a wrong window size on the first page load.
+  function viewSize() {
+    var bw = 0, bh = 0;
+    try {
+      if (cv.getBoundingClientRect) {
+        var r = cv.getBoundingClientRect();
+        bw = Math.round(r.width) || 0;
+        bh = Math.round(r.height) || 0;
+      }
+    } catch (e) { bw = 0; bh = 0; }
+    if (bw <= 0) bw = window.innerWidth || 0;
+    if (bh <= 0) bh = window.innerHeight || 0;
+    return { w: bw, h: bh };
+  }
   function resizeView() {
-    var w = Math.max(240, window.innerWidth || 360);
-    var h = Math.max(240, window.innerHeight || 640);
+    var vs = viewSize();
+    var w = Math.max(240, vs.w || 360);
+    var h = Math.max(240, vs.h || 640);
     // A slightly wider view than before so each pixel is a little smaller on
     // desktop screens, while pixels stay crisp and easy to see.
     var z = Math.max(w / 640, h / 720, 1);
@@ -1749,8 +1765,8 @@
       cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
       cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
     }
-    lastWinW = window.innerWidth || 0;
-    lastWinH = window.innerHeight || 0;
+    lastWinW = vs.w;
+    lastWinH = vs.h;
     // Scale the HTML text and panels with the screen: 1 on phones, bigger on
     // tablets and desktop screens. The CSS reads this value as --ui.
     var ui = Math.sqrt(w * h) / 720;
@@ -3313,7 +3329,6 @@
   }
 
   function drawGround(ox, oy, mapId) {
-    if (!settings.grid) return;
     var th = MAPS[mapId] || MAPS.bunker;
     var TS = 40;
     var tx0 = Math.floor(ox / TS), tx1 = Math.floor((ox + VIEW_W) / TS);
@@ -3322,6 +3337,14 @@
     var cx = WORLD / 2 - ox, cy = WORLD / 2 - oy;
     ctx.fillStyle = th.floorA;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // GROUND GRID OFF only drops the tile grid and small tile details. The
+    // map scene and the centre emblem always draw, so a saved setting can
+    // never leave the arena blank.
+    if (!settings.grid) {
+      drawFloorScene(mapId, ox, oy, th);
+      if (cx > -200 && cx < VIEW_W + 200 && cy > -200 && cy < VIEW_H + 200) drawMapEmblem(cx, cy, mapId);
+      return;
+    }
 
     if (mapId === "stage") {
       // Wooden stage planks: seams, staggered joints, grain dashes and knots.
@@ -4895,18 +4918,38 @@
   }
 
   // ---- Main loop ----
+  // requestAnimationFrame drives the game. Some in-app browsers and file
+  // previews pause or skip requestAnimationFrame on the first open, which left
+  // a blank canvas. So the first frame is drawn at boot, a timer redraws if
+  // frames stop, and the loop restarts when the page becomes visible again.
+  var rafPending = false, lastFrameAt = 0;
+  function nowMs() {
+    if (window.performance && window.performance.now) return window.performance.now();
+    return Date.now();
+  }
+  function requestFrame() {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(function (ts) {
+      rafPending = false;
+      loop(ts);
+    });
+  }
   function loop(now) {
     if (!lastTime) lastTime = now;
     var rawDt = (now - lastTime) / 1000;
+    if (!(rawDt > 0)) rawDt = 0;
     lastTime = now;
     var dt = rawDt;
     if (dt > 0.05) dt = 0.05;
-    // Some browsers (and a page opened in a background tab) report a wrong
-    // window size at boot and send no resize event. Check it every frame.
-    if ((window.innerWidth || 0) !== lastWinW || (window.innerHeight || 0) !== lastWinH) resizeView();
+    // Check the real view size every frame. This catches a wrong first size,
+    // rotation, and mobile address bar changes without a resize event.
+    var vs = viewSize();
+    if (vs.w !== lastWinW || vs.h !== lastWinH) resizeView();
+    lastFrameAt = Date.now();
     if (settingsOpen) {
       draw();
-      window.requestAnimationFrame(loop);
+      requestFrame();
       return;
     }
     animTime += dt;
@@ -4918,7 +4961,18 @@
     }
 
     draw();
-    window.requestAnimationFrame(loop);
+    requestFrame();
+  }
+  // Safety net: if no frame ran for a while, run one now.
+  if (window.setInterval) {
+    window.setInterval(function () {
+      if (Date.now() - lastFrameAt > 70) loop(nowMs());
+    }, 100);
+  }
+  function kickLoop() {
+    lastTime = 0;
+    resizeView();
+    loop(nowMs());
   }
 
   // ---- Input ----
@@ -5047,7 +5101,16 @@
   buildSettingsUI();
   resizeView();
   showAttract();
-  window.requestAnimationFrame(loop);
+  // Draw the first frame right now, then start the requestAnimationFrame loop.
+  loop(nowMs());
+  // Redraw when the page comes back (app switch, tab switch, back/forward cache).
+  try {
+    window.addEventListener("pageshow", kickLoop);
+    window.addEventListener("focus", kickLoop);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) kickLoop();
+    });
+  } catch (e) { /* ignore */ }
 })();
 </script>
 </body>

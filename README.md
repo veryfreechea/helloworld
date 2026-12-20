@@ -153,8 +153,8 @@ Advanced settings at the bottom:
   default.
 - AUTO-AIM: NEAREST, WEAKEST (lowest HP) or BOSS for what your weapons shoot.
 - FLOATING TEXT: wave, boss and ultimate messages above the player.
-- GROUND GRID: the floor map, tiles and floor details. Off gives a plain dark
-  floor.
+- GROUND GRID: the tile grid and small floor details. Off gives a plain
+  floor, but the map scene and the centre emblem still show.
 - FULLSCREEN: enter or exit full screen.
 - RESET BEST: clear your saved best time.
 - RESET DEFAULTS: put every setting back to normal.
