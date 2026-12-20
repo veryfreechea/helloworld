@@ -279,6 +279,7 @@
     right: calc(10px + env(safe-area-inset-right));
     bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 30;
+    box-sizing: border-box;
     width: 46px;
     height: 46px;
     display: flex;
@@ -296,7 +297,18 @@
     -webkit-tap-highlight-color: transparent;
   }
   #settingsBtn:active { background: #1d4ed8; border-color: #93c5fd; }
-  #gearIcon { display: block; width: 24px; height: 24px; background: transparent; }
+  /* 16x16 pixel sprite drawn on a small canvas, scaled to 32px and centred in the button. */
+  #gearIcon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  #settingsBtn:active #gearIcon { filter: brightness(1.5); }
   /* Settings panel */
   #settings {
     position: fixed;
@@ -485,7 +497,7 @@
     <div id="ovChoices"></div>
   </div>
 </div>
-<button id="settingsBtn" aria-label="Settings"><span id="gearIcon"></span></button>
+<button id="settingsBtn" aria-label="Settings"><canvas id="gearIcon" width="16" height="16" aria-hidden="true"></canvas></button>
 <div id="settings" class="hidden">
   <div id="settingsPanel">
     <div id="settingsTitle">SETTINGS</div>
@@ -934,18 +946,22 @@
 
   // ---- Settings ----
   var GEAR_PIX = [
-    "....####....",
-    "....####....",
-    "..########..",
-    ".##########.",
-    ".###....###.",
-    "####....####",
-    "####....####",
-    ".###....###.",
-    ".##########.",
-    "..########..",
-    "....####....",
-    "....####...."
+    ".....######.....",
+    ".....######.....",
+    "....########....",
+    "..############..",
+    ".##############.",
+    "################",
+    "######....######",
+    "######....######",
+    "######....######",
+    "######....######",
+    "################",
+    ".##############.",
+    "..############..",
+    "....########....",
+    ".....######.....",
+    ".....######....."
   ];
   var QUICK_TOGGLES = [
     ["sound", "SOUND"],
@@ -1014,14 +1030,25 @@
     setTimeout(renderSettings, 150);
   }
   function buildSettingsUI() {
-    if (gearIcon) {
-      var u = 2, sh = [];
-      for (var r = 0; r < GEAR_PIX.length; r++) {
-        for (var c = 0; c < GEAR_PIX[r].length; c++) {
-          if (GEAR_PIX[r].charAt(c) === "#") sh.push((c * u) + "px " + (r * u) + "px 0 #e2e8f0");
+    if (gearIcon && gearIcon.getContext) {
+      var gctx = gearIcon.getContext("2d");
+      var gw = GEAR_PIX[0].length, gh = GEAR_PIX.length;
+      gearIcon.width = gw;
+      gearIcon.height = gh;
+      if (gctx) {
+        gctx.imageSmoothingEnabled = false;
+        for (var r = 0; r < gh; r++) {
+          for (var c = 0; c < gw; c++) {
+            if (GEAR_PIX[r].charAt(c) !== "#") continue;
+            // Three-tone shading: bright top-left, steel body, dark bottom-right.
+            var col = "#cbd5e1";
+            if (r >= 12 || (c >= 12 && r >= 5)) col = "#94a3b8";
+            else if (r <= 4 || (c <= 3 && r <= 10)) col = "#f8fafc";
+            gctx.fillStyle = col;
+            gctx.fillRect(c, r, 1, 1);
+          }
         }
       }
-      gearIcon.style.boxShadow = sh.join(",");
     }
     quickBtns = [];
     if (settingsQuick) {
