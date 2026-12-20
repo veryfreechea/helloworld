@@ -255,10 +255,10 @@
 <div id="game">
   <h1 id="title">SKIBIDI SURVIVOR</h1>
   <div id="hud">
+    <div class="stat"><span class="lbl">Wave</span><span class="val" id="wave">-</span></div>
     <div class="stat"><span class="lbl">Time</span><span class="val" id="time">0:00</span></div>
     <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
     <div class="stat"><span class="lbl">Kills</span><span class="val" id="kills">0</span></div>
-    <div class="stat"><span class="lbl">Best</span><span class="val" id="best">0:00</span></div>
   </div>
   <div id="bars">
     <div id="hpBar"><div id="hpFill"></div><span id="hpText">HP 100/100</span></div>
@@ -290,6 +290,8 @@
   var VIEW_W = 320, VIEW_H = 340;
   var WORLD = 1440, WALL = 24;
   var MAX_ENEMIES = 80;
+  var WAVE_BOSS_EVERY = 5;
+  var ULT_SLOT_EVERY = 8;
   var MAX_WEAPONS = 6;
   var MAX_LVL = 5;
   var OVER_LVL = 8;
@@ -422,10 +424,10 @@
   var ovTitle = document.getElementById("ovTitle");
   var ovSub = document.getElementById("ovSub");
   var ovChoices = document.getElementById("ovChoices");
+  var elWave = document.getElementById("wave");
   var elTime = document.getElementById("time");
   var elLevel = document.getElementById("level");
   var elKills = document.getElementById("kills");
-  var elBest = document.getElementById("best");
   var elHpFill = document.getElementById("hpFill");
   var elHpText = document.getElementById("hpText");
   var elXpFill = document.getElementById("xpFill");
@@ -439,7 +441,9 @@
   var booms = [], bombs = [], bolts = [], ebullets = [], parts = [], fx = [], turrets = [], pools = [];
   var cam = { x: 0, y: 0 };
   var time = 0, kills = 0, best = 0;
-  var spawnTimer = 0, nextBoss = 60, bossCount = 0;
+  var wave = 0, waveToSpawn = 0, waveDelay = 1.2, waveCleared = false, waveSpawnTimer = 0, waveSpawnIdx = 0;
+  var bossCount = 0;
+  var pendingSlot = false;
   var pendingLevels = 0;
   var currentChoices = [];
   var breakTimer = 0, breakTotal = 2.2;
@@ -581,10 +585,11 @@
 
   function updateHud() {
     if (!player) return;
+    var left = waveToSpawn + aliveCount();
+    setText(elWave, wave > 0 ? wave + (left > 0 ? " \u00b7 " + left : "") : "-");
     setText(elTime, fmtTime(time));
     setText(elLevel, String(player.level));
     setText(elKills, String(kills));
-    setText(elBest, fmtTime(best));
     var pct = Math.max(0, player.hp) / player.maxHp * 100;
     elHpFill.style.width = pct + "%";
     elHpFill.style.background = pct > 50 ? "#22c55e" : (pct > 25 ? "#eab308" : "#ef4444");
@@ -615,9 +620,9 @@
     resetRun();
     showOverlay(
       "SKIBIDI SURVIVOR",
-      "SURVIVE THE TOILET HORDE<br>" +
-      "12 WEAPONS &middot; 12 ULTIMATES (PICK 1) &middot; 7 TOILET TYPES<br>" +
-      "YOU SHOOT BY YOURSELF &middot; JUST MOVE<br>" +
+      "CLEAR WAVES OF TOILETS &middot; EACH WAVE IS BIGGER<br>" +
+      "12 WEAPONS &middot; EXTRA ULTIMATE SLOT EVERY 8 LEVELS<br>" +
+      "BOSS EVERY 5 WAVES &middot; YOU SHOOT BY YOURSELF &middot; JUST MOVE<br>" +
       "<span style='color:#fde047'>PRESS AN ARROW KEY OR TAP TO START</span>",
       false
     );
@@ -638,8 +643,13 @@
     time = 0;
     kills = 0;
     pendingLevels = 0;
-    spawnTimer = 0.4;
-    nextBoss = 60;
+    pendingSlot = false;
+    wave = 0;
+    waveToSpawn = 0;
+    waveDelay = 1.2;
+    waveCleared = false;
+    waveSpawnTimer = 0;
+    waveSpawnIdx = 0;
     bossCount = 0;
     breakTimer = 0;
     brNum = null;
@@ -678,6 +688,8 @@
       xp: 0,
       invuln: 0,
       face: false,
+      ultSlots: 1,
+      nextSlotLvl: ULT_SLOT_EVERY,
       pas: {},
       weapons: [makeWeapon("pistol")]
     };
@@ -719,25 +731,55 @@
     updateHud();
     showOverlay(
       "GAME OVER",
-      "TIME " + fmtTime(time) + " &middot; KILLS " + kills + " &middot; LV " + player.level + "<br>" +
+      "WAVE " + wave + " &middot; TIME " + fmtTime(time) + " &middot; KILLS " + kills + " &middot; LV " + player.level + "<br>" +
       "BEST " + fmtTime(best) + "<br>PRESS SPACE OR TAP TO RETRY",
       true
     );
   }
 
   // ---- Level up cards: new weapons, weapon upgrades, ultimates, passives ----
+  function ultOwned() {
+    var n = 0;
+    for (var i = 0; i < player.weapons.length; i++) if (player.weapons[i].evolved) n++;
+    return n;
+  }
+
+  function evolveWeapon(wid) {
+    var w = findWeapon(wid);
+    if (!w) return;
+    w.evolved = true;
+    addFloater("ULTIMATE: " + WEAPONS[wid].ult + "!", player.x, player.y - 30, "#fde047", true);
+    fx.push({ x: player.x, y: player.y, r0: 8, r1: 90, life: 0.4, maxLife: 0.4, color: "#fde047", lw: 4 });
+    burst(player.x, player.y, 18, "#fde047", 170, 3.5);
+    shake = Math.max(shake, 0.25);
+    sfx("ult");
+  }
+
+  function pickSlotCards() {
+    var over = [];
+    var i;
+    for (i = 0; i < player.weapons.length; i++) {
+      var w = player.weapons[i];
+      if (!w.evolved && w.lvl > MAX_LVL) over.push(w);
+    }
+    over.sort(function (a, b) { return b.lvl - a.lvl; });
+    var cards = [];
+    for (i = 0; i < over.length && i < 3; i++) cards.push({ kind: "promote", wid: over[i].id });
+    cards.push({ kind: "skip" });
+    return cards;
+  }
+
   function pickCards() {
     var pool = [];
     var owned = {};
     var i, w, id, p;
-    var hasUlt = false;
-    for (i = 0; i < player.weapons.length; i++) if (player.weapons[i].evolved) hasUlt = true;
+    var freeSlots = Math.max(0, player.ultSlots - ultOwned());
     for (i = 0; i < player.weapons.length; i++) {
       w = player.weapons[i];
       owned[w.id] = true;
       if (w.evolved) continue;
       if (w.lvl < MAX_LVL) pool.push({ kind: "upgrade", wid: w.id, lvl: w.lvl, weight: 6 });
-      else if (!hasUlt) pool.push({ kind: "ultimate", wid: w.id, weight: 14 });
+      else if (freeSlots > 0 && w.lvl === MAX_LVL) pool.push({ kind: "ultimate", wid: w.id, weight: 14 });
       else if (w.lvl < OVER_LVL) pool.push({ kind: "overclock", wid: w.id, lvl: w.lvl, weight: 4 });
     }
     if (player.weapons.length < MAX_WEAPONS) {
@@ -779,21 +821,33 @@
     }
     if (c.kind === "ultimate") {
       var d3 = WEAPONS[c.wid];
-      return { tag: "ULTIMATE 1 OF 1", cls: "ult", name: d3.ult, desc: d3.ultTag };
+      return { tag: "ULTIMATE SLOT " + (ultOwned() + 1) + " OF " + player.ultSlots, cls: "ult", name: d3.ult, desc: d3.ultTag };
     }
     if (c.kind === "overclock") {
       var d4 = WEAPONS[c.wid];
       return { tag: "OVERCLOCK LV " + c.lvl + " > " + (c.lvl + 1), cls: "oc", name: d4.name, desc: d4.up };
+    }
+    if (c.kind === "promote") {
+      var d5 = WEAPONS[c.wid];
+      var pw = findWeapon(c.wid);
+      return { tag: "CONVERT TO ULTIMATE", cls: "ult", name: d5.ult, desc: "Convert " + d5.name + " LV " + (pw ? pw.lvl : "") + " into " + d5.ult + ". " + d5.ultTag };
+    }
+    if (c.kind === "skip") {
+      return { tag: "SKIP", cls: "pass", name: "SAVE THE ULTIMATE SLOT", desc: "Take a normal upgrade. A level 5 weapon can be made ultimate as usual." };
     }
     var p = PASSIVES[c.pid];
     return { tag: "PASSIVE", cls: "pass", name: p.name, desc: p.desc };
   }
 
   function showChoices() {
-    currentChoices = pickCards();
+    renderChoices(pickCards());
+  }
+
+  function renderChoices(list) {
+    currentChoices = list;
     ovChoices.innerHTML = "";
     ovChoices.className = "active";
-    currentChoices.forEach(function (c, i) {
+    list.forEach(function (c, i) {
       var v = cardView(c);
       var b = document.createElement("button");
       b.className = v.cls;
@@ -813,6 +867,18 @@
     joystickClear();
     sfx("level");
     var sub = pendingLevels > 1 ? "CHOOSE " + pendingLevels + " UPGRADES" : "CHOOSE AN UPGRADE";
+    if (pendingSlot) {
+      pendingSlot = false;
+      var slotCards = pickSlotCards();
+      if (slotCards.length > 1) {
+        showOverlay("EXTRA ULTIMATE SLOT!", "SLOT " + (ultOwned() + 1) + " OF " + player.ultSlots +
+          "<br>CONVERT AN OVERCLOCKED WEAPON OR SKIP", true, true);
+        renderChoices(slotCards);
+        return;
+      }
+      addFloater("ULTIMATE SLOT SAVED!", player.x, player.y - 34, "#fde047", true);
+      sub = "FREE ULTIMATE SLOT: " + (player.ultSlots - ultOwned()) + "<br>" + sub;
+    }
     showOverlay("LEVEL " + player.level + "!", sub, true, true);
     showChoices();
   }
@@ -820,6 +886,18 @@
   function chooseUpgrade(i) {
     if (state !== "levelup" || !currentChoices[i]) return;
     var c = currentChoices[i];
+    if (c.kind === "promote" || c.kind === "skip") {
+      if (c.kind === "promote") evolveWeapon(c.wid);
+      else {
+        addFloater("SLOT SAVED!", player.x, player.y - 30, "#fde047", true);
+        sfx("pickup");
+      }
+      var subSlot = pendingLevels > 1 ? "CHOOSE " + pendingLevels + " UPGRADES" : "CHOOSE AN UPGRADE";
+      showOverlay("LEVEL " + player.level + "!", subSlot + "<br>FREE ULTIMATE SLOT", true, true);
+      showChoices();
+      updateHud();
+      return;
+    }
     if (c.kind === "new") {
       player.weapons.push(makeWeapon(c.wid));
       addFloater(WEAPONS[c.wid].name + "!", player.x, player.y - 26, "#38bdf8", true);
@@ -831,13 +909,7 @@
       addFloater((oc ? "OVERCLOCK LV " : WEAPONS[c.wid].name + " LV ") + (w ? w.lvl : ""), player.x, player.y - 26, oc ? "#fb923c" : "#4ade80", false);
       sfx("pickup");
     } else if (c.kind === "ultimate") {
-      var w2 = findWeapon(c.wid);
-      if (w2) w2.evolved = true;
-      addFloater("ULTIMATE: " + WEAPONS[c.wid].ult + "!", player.x, player.y - 30, "#fde047", true);
-      fx.push({ x: player.x, y: player.y, r0: 8, r1: 90, life: 0.4, maxLife: 0.4, color: "#fde047", lw: 4 });
-      burst(player.x, player.y, 18, "#fde047", 170, 3.5);
-      shake = Math.max(shake, 0.25);
-      sfx("ult");
+      evolveWeapon(c.wid);
     } else {
       player.pas[c.pid] = (player.pas[c.pid] || 0) + 1;
       applyPassive(c.pid);
@@ -954,14 +1026,63 @@
     };
   }
 
-  function pickType() {
+  function pickType(w) {
     var r = Math.random();
-    if (time < 12) return "basic";
-    if (time < 24) return r < 0.68 ? "basic" : "fast";
-    if (time < 36) return r < 0.5 ? "basic" : (r < 0.8 ? "fast" : "splitter");
-    if (time < 50) return r < 0.36 ? "basic" : r < 0.6 ? "fast" : r < 0.8 ? "splitter" : (r < 0.92 ? "shooter" : "tank");
-    if (time < 70) return r < 0.28 ? "basic" : r < 0.5 ? "fast" : r < 0.68 ? "splitter" : r < 0.8 ? "shooter" : r < 0.9 ? "exploder" : "tank";
+    if (w < 3) return "basic";
+    if (w < 5) return r < 0.68 ? "basic" : "fast";
+    if (w < 7) return r < 0.5 ? "basic" : (r < 0.8 ? "fast" : "splitter");
+    if (w < 10) return r < 0.36 ? "basic" : r < 0.6 ? "fast" : r < 0.8 ? "splitter" : (r < 0.92 ? "shooter" : "tank");
+    if (w < 14) return r < 0.28 ? "basic" : r < 0.5 ? "fast" : r < 0.68 ? "splitter" : r < 0.8 ? "shooter" : r < 0.9 ? "exploder" : "tank";
     return r < 0.22 ? "basic" : r < 0.42 ? "fast" : r < 0.6 ? "splitter" : r < 0.72 ? "shooter" : r < 0.84 ? "exploder" : "tank";
+  }
+
+  // ---- Waves: each wave is a set number of enemies. Kill them all to start the next wave. ----
+  function waveSize(n) {
+    return Math.min(64, 5 + n * 2 + Math.floor(n * n / 22));
+  }
+
+  function aliveCount() {
+    var n = 0;
+    for (var i = 0; i < enemies.length; i++) if (!enemies[i].dead) n++;
+    return n;
+  }
+
+  function startWave(n) {
+    wave = n;
+    waveCleared = false;
+    var boss = n % WAVE_BOSS_EVERY === 0;
+    waveToSpawn = boss ? Math.max(4, Math.round(waveSize(n) * 0.6)) : waveSize(n);
+    waveSpawnTimer = 0.25;
+    waveSpawnIdx = n * 3;
+    if (boss) spawnBoss();
+    addFloater(boss ? "WAVE " + n + " - BOSS!" : "WAVE " + n, player.x, player.y - 34, boss ? "#f472b6" : "#fde047", true);
+  }
+
+  function updateWaves(dt) {
+    if (wave === 0 || waveCleared) {
+      waveDelay -= dt;
+      if (waveDelay <= 0) startWave(wave + 1);
+      return;
+    }
+    if (waveToSpawn > 0) {
+      waveSpawnTimer -= dt;
+      if (waveSpawnTimer <= 0) {
+        waveSpawnTimer = Math.max(0.22, 0.7 - wave * 0.012);
+        var alive = aliveCount();
+        var cap = Math.min(30, 8 + wave * 2);
+        var batch = 1 + Math.min(3, Math.floor(wave / 4));
+        for (var k = 0; k < batch && waveToSpawn > 0 && alive < cap; k++) {
+          spawnEnemy(pickType(wave), undefined, (waveSpawnIdx++) % 4);
+          waveToSpawn--;
+          alive++;
+        }
+      }
+    }
+    if (waveToSpawn <= 0 && aliveCount() === 0) {
+      waveCleared = true;
+      waveDelay = 1.6;
+      addFloater("WAVE " + wave + " CLEAR!", player.x, player.y - 30, "#4ade80", true);
+    }
   }
 
   // Enemies get harder as the player levels up: more HP, more damage, more speed.
@@ -974,9 +1095,9 @@
     };
   }
 
-  function spawnEnemy(type, hpOverride) {
+  function spawnEnemy(type, hpOverride, side) {
     var def = DEFS[type];
-    var pos = randSpawnPos(Math.floor(Math.random() * 4));
+    var pos = randSpawnPos(side !== undefined ? side : Math.floor(Math.random() * 4));
     var sc = scaleEnemy(def);
     var hp = hpOverride !== undefined ? hpOverride : sc.hp;
     enemies.push({
@@ -1250,17 +1371,8 @@
     cam.x = clamp(player.x - VIEW_W / 2, 0, WORLD - VIEW_W);
     cam.y = clamp(player.y - VIEW_H / 2, 0, WORLD - VIEW_H);
 
-    // Spawning
-    spawnTimer -= dt;
-    if (spawnTimer <= 0 && enemies.length < MAX_ENEMIES) {
-      spawnTimer = Math.max(0.2, 0.85 - time * 0.006);
-      var count = 1 + Math.min(2, Math.floor(time / 35));
-      for (var s = 0; s < count && enemies.length < MAX_ENEMIES; s++) spawnEnemy(pickType());
-    }
-    if (time >= nextBoss) {
-      spawnBoss();
-      nextBoss += 60;
-    }
+    // Waves: spawn the current wave, then wait until the player clears it.
+    updateWaves(dt);
 
     tickWeapons(dt);
     tickTurrets(dt);
@@ -1421,6 +1533,12 @@
           player.xp -= xpNeed();
           player.level++;
           pendingLevels++;
+          if (player.level >= player.nextSlotLvl) {
+            player.ultSlots++;
+            player.nextSlotLvl += ULT_SLOT_EVERY;
+            pendingSlot = true;
+            addFloater("ULTIMATE SLOT +1!", player.x, player.y - 42, "#fde047", true);
+          }
           burst(player.x, player.y, 8, "#7dd3fc", 120, 2.5);
         }
       }
@@ -2312,8 +2430,8 @@
       else if (state === "break" && breakTimer < breakTotal - 0.4) endBreak();
       return;
     }
-    if (state === "levelup" && (c === "Digit1" || c === "Digit2" || c === "Digit3" ||
-        c === "Numpad1" || c === "Numpad2" || c === "Numpad3")) {
+    if (state === "levelup" && (c === "Digit1" || c === "Digit2" || c === "Digit3" || c === "Digit4" ||
+        c === "Numpad1" || c === "Numpad2" || c === "Numpad3" || c === "Numpad4")) {
       chooseUpgrade(parseInt(c.slice(-1), 10) - 1);
       return;
     }
