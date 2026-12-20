@@ -557,21 +557,44 @@
 
   // ---- Pixel sprites ----
   // Cameraman: the player. Camera head with blue lens, black suit, white shirt, blue tie.
+  // Cameraman: a CCTV camera head (grey body, round cyan lens, red REC light)
+  // on a blue suit with a white shirt and red tie. 18x18 pixels.
   var CAM_ROWS = [
-    "....kkkk....",
-    "..kkggggkk..",
-    "..kgllllgk..",
-    "..kkggggkk..",
-    "...hhhhhh...",
-    "..hssssssh..",
-    "..seessees..",
-    "..ssssssss..",
-    "...ssmmss...",
-    "..kwwbbwwk..",
-    "..kwwbbwwk..",
-    "..kkkkkkkk.."
+    "........kk........",
+    "..kkkkkkkkkkkkkk..",
+    "..kGrrGGGGGGggGk..",
+    "..kgggkkkkkkgggk..",
+    "..kgggkdLLdkgggk..",
+    "..kgggkdLLdkgggk..",
+    "..kgggkkkkkkgggk..",
+    "..kkkkkkkkkkkkkk..",
+    "........ss........",
+    ".....kkkkkkkk.....",
+    "...kBBbwwwwbpPk...",
+    "..kBBbbwttwbpPPk..",
+    "..kBBbbwttwbpPPk..",
+    "...kSsbwttwbsSk...",
+    "...kpppkGGkpppk...",
+    "...kppppppppppk...",
+    "...kpppk..kpppk...",
+    "...kkggk..kggkk..."
   ];
-  var CAM_PAL = { k: "#0f172a", g: "#64748b", l: "#38bdf8", h: "#3f2a1a", s: "#f2c29b", e: "#0f172a", m: "#b91c1c", w: "#e2e8f0", b: "#2563eb", p: "#1e3a8a" };
+  var CAM_PAL = {
+    k: "#0f172a", // outline
+    g: "#94a3b8", // camera body / shoes
+    G: "#cbd5e1", // camera highlight / belt buckle
+    d: "#0b1220", // lens glass
+    L: "#38bdf8", // lens glow
+    r: "#ef4444", // REC light
+    s: "#f2c29b", // skin
+    S: "#d99a6c", // skin shade
+    b: "#2563eb", // suit
+    B: "#60a5fa", // suit highlight
+    p: "#1e3a8a", // suit shade
+    P: "#1d4ed8", // sleeve
+    w: "#f8fafc", // shirt
+    t: "#b91c1c"  // tie
+  };
 
   // Skibidi Toilet: a man's head singing in a toilet bowl, with the tank behind.
   var TOILET_ROWS = [
@@ -3149,7 +3172,7 @@
     }
 
     // Player: Cameraman. Epileptic mode keeps him steady instead of blinking.
-    drawShadow(ctx, player.x, player.y + 12, 10, 4);
+    drawShadow(ctx, player.x, player.y + 17, 11, 4);
     if (settings.epileptic || !(player.invuln > 0 && Math.floor(animTime * 16) % 2 === 0)) {
       drawSprite(ctx, CAM_ROWS, CAM_PAL, player.x, player.y, player.face, 2, false);
     }
